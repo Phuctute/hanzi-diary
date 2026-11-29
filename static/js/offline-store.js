@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v2.0.8)
+ * Hanzi Diary Offline Data Engine (v2.6.9)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */

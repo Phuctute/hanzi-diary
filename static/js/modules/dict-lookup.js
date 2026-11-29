@@ -91,7 +91,7 @@ function dictRenderAiTranslationFallback(aiTranslation) {
             </button>
         </div>
         <div class="flex items-baseline gap-2.5 flex-wrap">
-            <span class="text-xl sm:text-2xl font-black font-chinese-tc text-slate-800 leading-tight">${esc(zh)}</span>
+            <span class="text-xl sm:text-2xl font-black font-tc text-slate-800 leading-tight">${esc(zh)}</span>
             ${py ? `<span class="text-xs sm:text-sm font-bold text-primary">${esc(py)}</span>` : ''}
             ${hv}
         </div>

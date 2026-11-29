@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v2.7.0 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v2.7.1 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '2.7.0';
+    const CURRENT_APP_VER = '2.7.1';
     const storedVer = localStorage.getItem('hanzi_app_cache_ver');
     if (storedVer !== CURRENT_APP_VER) {
         localStorage.setItem('hanzi_app_cache_ver', CURRENT_APP_VER);
@@ -21,6 +21,22 @@
             });
         }
     }
+    // Áp dụng sớm chế độ chữ & font chữ Hán ngay trong <head> để triệt tiêu FOUT (flash font)
+    try {
+        var cm = localStorage.getItem('td_char_mode');
+        if (cm === 'simplified') {
+            document.documentElement.setAttribute('data-charmode', 'simplified');
+        }
+        var fm = localStorage.getItem('hanzi_font_mode');
+        if (fm === 'kai') {
+            document.documentElement.setAttribute('data-fontmode', 'kai');
+            var link = document.createElement('link');
+            link.id = 'kai-webfont-link';
+            link.rel = 'stylesheet';
+            link.href = 'https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';
+            document.head.appendChild(link);
+        }
+    } catch (e) {}
 })();
 </script>
 
@@ -334,7 +350,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=2.7.0">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=2.7.1">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -923,14 +939,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2.7.0">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=2.7.0">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=2.7.0">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=2.7.0">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=2.7.0">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=2.7.0">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=2.7.0">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=2.7.0">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2.7.1">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=2.7.1">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=2.7.1">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=2.7.1">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=2.7.1">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=2.7.1">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=2.7.1">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=2.7.1">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1118,7 +1134,7 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=2.7.0">
+    <link rel="stylesheet" href="static/css/tw.css?v=2.7.1">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
     <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
@@ -1127,13 +1143,13 @@ window.addEventListener('error', function(e) {
 
     <script src="static/js/pinyin-pro.js" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=2.7.0" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=2.7.1" defer></script>
 
     <script src="static/js/chart.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=2.7.0" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=2.7.1" defer></script>
 
-    <script src="static/js/offline-store.js?v=2.7.0" defer></script>
+    <script src="static/js/offline-store.js?v=2.7.1" defer></script>
 
     
 
@@ -1148,9 +1164,70 @@ window.addEventListener('error', function(e) {
             --font-chinese-tc: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif;
         }
 
-        .font-tc {
+        /* Chế độ Font Khải thư (<html data-fontmode="kai">): DFKai-SB ưu tiên trên Windows, BiauKai trên macOS/iOS, LXGW WenKai TC web font trên Android/khác */
+        html[data-fontmode="kai"] {
+            --font-chinese-tc: 'DFKai-SB', '標楷體', 'BiauKai', 'BiauKaiTC', 'LXGW WenKai TC', 'KaiTi', 'STKaiti', serif;
+        }
+
+        .font-tc,
+        .font-chinese-tc {
             font-family: var(--font-chinese-tc), sans-serif !important;
             letter-spacing: 0.01em;
+        }
+
+        html[data-fontmode="kai"] .font-tc,
+        html[data-fontmode="kai"] .font-chinese-tc {
+            font-family: var(--font-chinese-tc), serif !important;
+        }
+
+        .char-hanzi {
+            font-family: var(--font-chinese-tc), sans-serif;
+        }
+        html[data-fontmode="kai"] .char-hanzi {
+            font-family: var(--font-chinese-tc), serif;
+        }
+
+        .dict-char-tab {
+            font-family: var(--font-chinese-tc), sans-serif;
+        }
+        html[data-fontmode="kai"] .dict-char-tab {
+            font-family: var(--font-chinese-tc), serif;
+        }
+
+        #typing-input {
+            font-family: var(--font-chinese-tc), sans-serif;
+        }
+        html[data-fontmode="kai"] #typing-input {
+            font-family: var(--font-chinese-tc), serif;
+        }
+
+        /* Khi dùng font Khải, tắt font-synthesis để tránh bị fake-bold / nhòe nét */
+        html[data-fontmode="kai"] .font-tc,
+        html[data-fontmode="kai"] .font-chinese-tc,
+        html[data-fontmode="kai"] .char-hanzi,
+        html[data-fontmode="kai"] .dict-hanzi-big,
+        html[data-fontmode="kai"] .dict-char-tab,
+        html[data-fontmode="kai"] .vnh-word-hanzi,
+        html[data-fontmode="kai"] .gmh-detail-hanzi,
+        html[data-fontmode="kai"] .gmh-fc-hanzi,
+        html[data-fontmode="kai"] .vocab-hanzi-main {
+            font-synthesis: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Nút chuyển font trong sidebar Menu */
+        .sidebar-font-btn.active {
+            background-color: #0284c7 !important;
+            color: #ffffff !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .sidebar-font-btn:not(.active) {
+            color: rgba(255, 255, 255, 0.65);
+            background-color: transparent;
+        }
+        .sidebar-font-btn:not(.active):hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.08);
         }
 
         #sidebar-logo-img {
@@ -1264,6 +1341,11 @@ window.addEventListener('error', function(e) {
         /* Chế độ Giản thể (<html data-charmode="simplified">): dùng Noto Sans SC đồng bộ */
         html[data-charmode="simplified"] {
             --font-chinese-tc: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        /* Chế độ Font Khải thư + Giản thể */
+        html[data-fontmode="kai"][data-charmode="simplified"] {
+            --font-chinese-tc: 'KaiTi', 'STKaiti', 'DFKai-SB', '標楷體', 'LXGW WenKai TC', 'BiauKai', serif;
         }
 
         /* Chữ Hán thanh mảnh, tinh tế, vừa mắt ở weight 500 (tránh bị đậm thô) */
@@ -2686,7 +2768,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=2.7.0" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=2.7.0'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=2.7.1" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=2.7.1'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3088,7 +3170,7 @@ window.addEventListener('error', function(e) {
         <div class="h-24 flex items-center justify-center px-4 relative mb-1 w-full mt-1 shrink-0">
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=2.7.0" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=2.7.0';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=2.7.1" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=2.7.1';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3237,8 +3319,27 @@ window.addEventListener('error', function(e) {
                 <span class="font-semibold text-[14px]">Tính điểm thi</span>
             </a>
 
+            <!-- ============ TÙY CHỌN FONT CHỮ HÁN ============ -->
+            <div class="px-4 mt-auto pt-3 mb-2 border-t border-white/10">
+                <div class="px-2 mb-1.5 flex items-center justify-between text-[10px] font-extrabold text-white/40 uppercase tracking-[1.5px]">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-font text-sky-400/80"></i> Font chữ Hán</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1 p-1 bg-black/25 rounded-xl border border-white/10 select-none" id="sidebar-font-mode-group">
+                    <button type="button" id="sidebar-font-btn-standard" onclick="setChineseFontMode('standard')"
+                        class="sidebar-font-btn px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-center flex items-center justify-center cursor-pointer outline-none active"
+                        title="Font Sans chuẩn: Noto Sans TC / SC nét đều, hiện đại">
+                        <span>Chuẩn</span>
+                    </button>
+                    <button type="button" id="sidebar-font-btn-kai" onclick="setChineseFontMode('kai')"
+                        class="sidebar-font-btn px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-center flex items-center justify-center cursor-pointer outline-none"
+                        title="Font Khải thư: DFKai-SB / 標楷體 thư pháp truyền thống">
+                        <span>Khải (楷體)</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- ============ CÀI ĐẶT ỨNG DỤNG (PWA) ============ -->
-            <div id="pwa-sidebar-install" class="px-4 mt-5 mb-3 flex flex-col items-center hidden">
+            <div id="pwa-sidebar-install" class="px-4 mt-2 mb-2 flex flex-col items-center hidden">
                 <button type="button" onclick="triggerPwaInstall()" style="width: 54px !important; height: 54px !important; min-width: 54px !important; min-height: 54px !important; border-radius: 50% !important; padding: 0 !important;" class="flex items-center justify-center bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-lg shadow-sky-500/30 active:scale-95 outline-none border-2 border-sky-200/80 transition-transform cursor-pointer" title="Cài ứng dụng về máy">
                     <i class="fa-solid fa-circle-down text-2xl text-white"></i>
                 </button>
@@ -3246,8 +3347,8 @@ window.addEventListener('error', function(e) {
             </div>
 
             <!-- Phiên bản ứng dụng -->
-            <div class="px-5 mt-auto mb-4 pt-3 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v2.7.0</span>
+            <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v2.7.1</span>
             </div>
 
             </nav>
@@ -4113,7 +4214,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=2.7.1" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4273,7 +4374,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=2.7.1" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -4824,7 +4925,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=2.7.1" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -4873,7 +4974,7 @@ window.addEventListener('error', function(e) {
     </div>
     <div class="w-full max-w-xl flex flex-col items-center px-1 sm:px-0 mx-auto">
         <div class="w-full relative group">
-            <input type="text" id="typing-input" class="w-full text-center text-[20px] sm:text-[34px] font-black rounded-xl sm:rounded-2xl border-2 border-slate-200 bg-white px-8 py-2 sm:px-12 sm:py-4 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 shadow-sm transition-all text-primary placeholder:text-slate-300 placeholder:font-medium placeholder:text-xs sm:placeholder:text-xl" placeholder="Gõ Hán tự bằng Pinyin..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
+            <input type="text" id="typing-input" class="w-full text-center text-[20px] sm:text-[34px] font-black rounded-xl sm:rounded-2xl border-2 border-slate-200 bg-white px-8 py-2 sm:px-12 sm:py-4 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 shadow-sm transition-all text-primary placeholder:text-slate-300 placeholder:font-medium placeholder:text-xs sm:placeholder:text-xl font-tc" placeholder="Gõ Hán tự bằng Pinyin..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">
             <button type="button" id="typing-clear-btn" onclick="clearTypingInput()" class="hidden absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-all active:scale-95" title="Xóa nhanh">
                 <i class="fa-solid fa-xmark text-xs sm:text-sm"></i>
             </button>
@@ -4897,7 +4998,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/writing.js?v=2.7.1" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5063,7 +5164,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=2.7.1" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -6069,7 +6170,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.7.0') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.7.1') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -6597,7 +6698,7 @@ window.addEventListener('error', function(e) {
             html += `
                 <div class="flex flex-col items-center justify-center w-full mb-6 mt-2">
                     <span class="inline-block px-3 py-1 bg-td-lightBlue/30 text-primary text-[10px] font-bold uppercase tracking-widest rounded-md mb-2">${tagText}</span>
-                    <h2 class="text-center text-xl sm:text-2xl font-black text-brandNavy px-4">${getChar(data.title)}</h2>
+                    <h2 class="text-center text-xl sm:text-2xl font-black text-brandNavy px-4 font-tc">${getChar(data.title)}</h2>
                 </div>
             `;
         }
@@ -6632,15 +6733,15 @@ window.addEventListener('error', function(e) {
                 
                 html += `
                     <div class="dialogue-row flex gap-3 sm:gap-4 w-full ${isLeft ? 'justify-start' : 'justify-end'}" id="karaoke-line-${idx}" data-time="${safeT}">
-                        ${isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white" style="${avatarInlineStyle}">${getChar(line.speaker[0])}</div>` : ''}
+                        ${isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold font-tc shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white" style="${avatarInlineStyle}">${getChar(line.speaker[0])}</div>` : ''}
                         <div class="max-w-[85%] flex flex-col ${isLeft ? 'items-start' : 'items-end'}">
-                            <span class="text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 px-2 uppercase tracking-widest">${getChar(line.speaker)}</span>
+                            <span class="text-[10px] sm:text-xs font-bold font-tc text-slate-400 mb-1.5 px-2 uppercase tracking-widest">${getChar(line.speaker)}</span>
                             <div class="bubble-${isLeft ? 'left' : 'right'} ${isLeft ? 'rounded-[24px] rounded-tl-sm' : 'rounded-[24px] rounded-tr-sm'} p-3 sm:p-4">
                                 ${line.wordHtml}
                                 <div id="trans-${idx}" class="trans-text hidden mt-1.5 pt-2 border-t border-slate-200/70 text-[14px] sm:text-[15px] text-slate-700 font-medium leading-relaxed">${line.vi}</div>
                             </div>
                         </div>
-                        ${!isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white" style="${avatarInlineStyle}">${getChar(line.speaker[0])}</div>` : ''}
+                        ${!isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold font-tc shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white" style="${avatarInlineStyle}">${getChar(line.speaker[0])}</div>` : ''}
                     </div>
                 `;
             });
@@ -6724,7 +6825,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.7.0') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.7.1') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -7554,7 +7655,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=2.7.1" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -7935,7 +8036,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/radicals.js?v=2.7.1" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8045,7 +8146,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=2.7.1" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8116,7 +8217,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/measure-words.js?v=2.7.1" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -8470,7 +8571,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/shadowing.js?v=2.7.1" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -8675,7 +8776,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=2.7.0" defer></script>
+    <script src="static/js/modules/dictation.js?v=2.7.1" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -9675,6 +9776,57 @@ window.addEventListener('error', function(e) {
         // Chọn đúng font theo chế độ chữ (xem rule html[data-charmode="simplified"] ở <style> đầu
         // trang) — đặt càng sớm càng tốt để tránh flash font sai lúc mới tải trang.
         document.documentElement.setAttribute('data-charmode', charMode);
+
+        /* ===== Quản lý chế độ Font chữ Hán (Chuẩn / Khải - DFKai-SB) ===== */
+        function loadKaiWebFont() {
+            if (!document.getElementById('kai-webfont-link')) {
+                const link = document.createElement('link');
+                link.id = 'kai-webfont-link';
+                link.rel = 'stylesheet';
+                link.href = 'https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap';
+                document.head.appendChild(link);
+            }
+        }
+
+        function setChineseFontMode(mode) {
+            const isKai = (mode === 'kai');
+            const finalMode = isKai ? 'kai' : 'standard';
+            try {
+                localStorage.setItem('hanzi_font_mode', finalMode);
+            } catch (e) {}
+
+            if (isKai) {
+                document.documentElement.setAttribute('data-fontmode', 'kai');
+                loadKaiWebFont();
+            } else {
+                document.documentElement.removeAttribute('data-fontmode');
+            }
+            syncChineseFontUI(finalMode);
+        }
+
+        function syncChineseFontUI(mode) {
+            const currentMode = mode || (document.documentElement.getAttribute('data-fontmode') === 'kai' ? 'kai' : 'standard');
+            const btnStd = document.getElementById('sidebar-font-btn-standard');
+            const btnKai = document.getElementById('sidebar-font-btn-kai');
+            if (btnStd && btnKai) {
+                if (currentMode === 'kai') {
+                    btnKai.classList.add('active');
+                    btnStd.classList.remove('active');
+                } else {
+                    btnStd.classList.add('active');
+                    btnKai.classList.remove('active');
+                }
+            }
+        }
+
+        // Đồng bộ trạng thái UI nút font từ data-fontmode / localStorage lúc khởi động
+        try {
+            if (localStorage.getItem('hanzi_font_mode') === 'kai') {
+                document.documentElement.setAttribute('data-fontmode', 'kai');
+                loadKaiWebFont();
+            }
+        } catch (e) {}
+        syncChineseFontUI();
 
         let converterT2S = null;
 
@@ -13772,7 +13924,7 @@ window.addEventListener('error', function(e) {
 
             window.addEventListener('load', () => {
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=2.7.0' : '/sw.js?v=2.7.0';
+                const swUrl = isGh ? 'sw.js?v=2.7.1' : '/sw.js?v=2.7.1';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

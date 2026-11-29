@@ -408,7 +408,7 @@
                 if (!entries.length) { dd.innerHTML = '<div class="p-3 text-xs text-slate-400 font-medium">Không tìm thấy từ phù hợp.</div>'; dd.classList.remove('hidden'); return; }
                 dd.innerHTML = entries.slice(0, 10).map(function (e) {
                     return '<button type="button" class="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-slate-50 border-b border-slate-50 last:border-none text-xs" onclick="vnhAddWordToGroup(' + e.dict_id + ')">' +
-                        '<span class="font-black text-slate-700">' + e.hanzi + '</span>' +
+                        '<span class="font-black text-slate-700 font-tc">' + e.hanzi + '</span>' +
                         '<span class="text-slate-400">' + (e.pinyin || '') + '</span>' +
                         '<span class="text-slate-500 truncate flex-1">' + (e.first_meaning_vi || e.definition || '') + '</span>' +
                     '</button>';

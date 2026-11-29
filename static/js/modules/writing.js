@@ -604,8 +604,8 @@ function initWriting() {
 
         if (isCorrect) {
             let successHtml = '<span class="flex items-center gap-1.5 sm:gap-2"><i class="fa-solid fa-circle-check"></i> Chính xác!</span>';
-            if (value === correctHanziSimp && correctHanziSimp !== correctHanziTrad) successHtml += `<span class="text-[10px] sm:text-xs text-slate-500 font-medium block mt-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1 rounded-full border border-slate-200">(Phồn thể: <strong class="text-primary text-xs sm:text-sm">${correctHanziTrad}</strong>)</span>`;
-            if (value === correctHanziTrad && correctHanziSimp !== correctHanziTrad && charMode === 'simplified') successHtml += `<span class="text-[10px] sm:text-xs text-slate-500 font-medium block mt-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1 rounded-full border border-slate-200">(Giản thể: <strong class="text-primary text-xs sm:text-sm">${correctHanziSimp}</strong>)</span>`;
+            if (value === correctHanziSimp && correctHanziSimp !== correctHanziTrad) successHtml += `<span class="text-[10px] sm:text-xs text-slate-500 font-medium block mt-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1 rounded-full border border-slate-200">(Phồn thể: <strong class="text-primary text-xs sm:text-sm font-tc">${correctHanziTrad}</strong>)</span>`;
+            if (value === correctHanziTrad && correctHanziSimp !== correctHanziTrad && charMode === 'simplified') successHtml += `<span class="text-[10px] sm:text-xs text-slate-500 font-medium block mt-1.5 bg-white px-2 py-1 sm:px-3 sm:py-1 rounded-full border border-slate-200">(Giản thể: <strong class="text-primary text-xs sm:text-sm font-tc">${correctHanziSimp}</strong>)</span>`;
             
             feedback.innerHTML = successHtml;
             feedback.classList.add('text-td-green');

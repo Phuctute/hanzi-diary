@@ -6272,9 +6272,13 @@ window.addEventListener('error', function(e) {
                     }
                 }
                 if (foundSync) {
-                    let targetJIdx = jsonHanziList[jIdxFlat + bestJJump] ? jsonHanziList[jIdxFlat + bestJJump].jIdx : jsonHanziList[jIdxFlat].jIdx;
                     for (let k = 0; k < bestCJump; k++) {
-                        map[cIdx + k] = targetJIdx;
+                        if (bestJJump > 0) {
+                            let mappedJ = jsonHanziList[Math.min(jIdxFlat + k, jIdxFlat + bestJJump - 1)];
+                            map[cIdx + k] = mappedJ ? mappedJ.jIdx : jsonHanziList[jIdxFlat].jIdx;
+                        } else {
+                            map[cIdx + k] = jIdxFlat > 0 ? jsonHanziList[jIdxFlat - 1].jIdx : jsonHanziList[0].jIdx;
+                        }
                     }
                     cIdx += bestCJump; jIdxFlat += bestJJump;
                 } else {
@@ -6354,6 +6358,7 @@ window.addEventListener('error', function(e) {
             let pyIndex = 0; 
             
             let startTime = -1, endTime = -1;
+            let segIndices = [], segSet = new Set(), segCounts = {};
             let wordHtml = `<div class="flex flex-wrap items-end gap-y-2 sm:gap-y-3 leading-none">`;
 
             for (let i = 0; i < chars.length; i++) {
@@ -6374,6 +6379,8 @@ window.addEventListener('error', function(e) {
                     
                     let mappedIdx = pureHanziMap[pureHanziGlobalIdx];
                     if (mappedIdx !== undefined) currentJsonIdx = mappedIdx;
+                    if (!segSet.has(currentJsonIdx)) { segSet.add(currentJsonIdx); segIndices.push(currentJsonIdx); }
+                    segCounts[currentJsonIdx] = (segCounts[currentJsonIdx] || 0) + 1;
 
                     let t = 0;
                     if (data.script_json[currentJsonIdx]) {
@@ -6393,8 +6400,24 @@ window.addEventListener('error', function(e) {
             }
             wordHtml += `</div>`;
 
-            aligned.push({ speaker: speaker, text: text, vi: viText, startTime: startTime !== -1 ? startTime : 0, endTime: endTime !== -1 ? endTime : 0, wordHtml: wordHtml });
+            aligned.push({ speaker: speaker, text: text, vi: viText, startTime: startTime !== -1 ? startTime : 0, endTime: endTime !== -1 ? endTime : 0, wordHtml: wordHtml, _segIndices: segIndices, _segCounts: segCounts });
         });
+        for (let i = 0; i < aligned.length - 1; i++) {
+            let cur = aligned[i], nxt = aligned[i + 1];
+            if (cur.endTime > nxt.startTime) {
+                let cSegs = cur._segIndices, nSegs = nxt._segIndices;
+                let sharedSegIdx = (cSegs.length && nSegs.length && cSegs[cSegs.length - 1] === nSegs[0]) ? cSegs[cSegs.length - 1] : -1;
+                if (sharedSegIdx !== -1 && data.script_json[sharedSegIdx]) {
+                    let seg = data.script_json[sharedSegIdx];
+                    let c1 = cur._segCounts[sharedSegIdx] || 1, c2 = nxt._segCounts[sharedSegIdx] || 1;
+                    let splitTime = Math.round((seg.start_time + (seg.end_time - seg.start_time) * (c1 / (c1 + c2))) * 100) / 100;
+                    cur.endTime = Math.max(cur.startTime, Math.min(splitTime, cur.endTime));
+                    nxt.startTime = Math.min(nxt.endTime, Math.max(splitTime, nxt.startTime));
+                } else {
+                    cur.endTime = Math.max(cur.startTime, nxt.startTime);
+                }
+            }
+        }
         return aligned;
     }
 
@@ -6583,15 +6606,33 @@ window.addEventListener('error', function(e) {
             currentKaraokeLines = prepareDialogueData(data);
             firstKaraokeValidStartTime = currentKaraokeLines.length > 0 ? currentKaraokeLines[0].startTime : 0;
             let leftSpeaker = null;
+            const speakerPalette = [
+                { bg: '#027AB3', text: '#FFFFFF' }, // 0: Primary Blue
+                { bg: '#FACC15', text: '#0F172A' }, // 1: Amber / Yellow
+                { bg: '#10B981', text: '#FFFFFF' }, // 2: Emerald
+                { bg: '#F43F5E', text: '#FFFFFF' }, // 3: Rose
+                { bg: '#8B5CF6', text: '#FFFFFF' }, // 4: Violet
+                { bg: '#EA580C', text: '#FFFFFF' }, // 5: Orange
+                { bg: '#06B6D4', text: '#FFFFFF' }, // 6: Cyan
+                { bg: '#4F46E5', text: '#FFFFFF' }, // 7: Indigo
+                { bg: '#EC4899', text: '#FFFFFF' }, // 8: Pink
+                { bg: '#65A30D', text: '#FFFFFF' }  // 9: Lime
+            ];
+            const speakerColors = new Map();
 
             currentKaraokeLines.forEach((line, idx) => {
                 if (!leftSpeaker) leftSpeaker = line.speaker;
+                if (!speakerColors.has(line.speaker)) {
+                    speakerColors.set(line.speaker, speakerPalette[speakerColors.size % speakerPalette.length]);
+                }
+                const avatarStyle = speakerColors.get(line.speaker);
+                const avatarInlineStyle = `background-color:${avatarStyle.bg};color:${avatarStyle.text};`;
                 let isLeft = line.speaker === leftSpeaker;
                 let safeT = line.startTime !== -1 ? line.startTime : 0;
                 
                 html += `
                     <div class="dialogue-row flex gap-3 sm:gap-4 w-full ${isLeft ? 'justify-start' : 'justify-end'}" id="karaoke-line-${idx}" data-time="${safeT}">
-                        ${isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white">${getChar(line.speaker[0])}</div>` : ''}
+                        ${isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white" style="${avatarInlineStyle}">${getChar(line.speaker[0])}</div>` : ''}
                         <div class="max-w-[85%] flex flex-col ${isLeft ? 'items-start' : 'items-end'}">
                             <span class="text-[10px] sm:text-xs font-bold text-slate-400 mb-1.5 px-2 uppercase tracking-widest">${getChar(line.speaker)}</span>
                             <div class="bubble-${isLeft ? 'left' : 'right'} ${isLeft ? 'rounded-[24px] rounded-tl-sm' : 'rounded-[24px] rounded-tr-sm'} p-3 sm:p-4">
@@ -6599,7 +6640,7 @@ window.addEventListener('error', function(e) {
                                 <div id="trans-${idx}" class="trans-text hidden mt-1.5 pt-2 border-t border-slate-200/70 text-[14px] sm:text-[15px] text-slate-700 font-medium leading-relaxed">${line.vi}</div>
                             </div>
                         </div>
-                        ${!isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-accent text-primaryDark flex items-center justify-center font-bold shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white">${getChar(line.speaker[0])}</div>` : ''}
+                        ${!isLeft ? `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold shrink-0 text-xs sm:text-sm mt-5 shadow-sm border-2 border-white" style="${avatarInlineStyle}">${getChar(line.speaker[0])}</div>` : ''}
                     </div>
                 `;
             });
@@ -7143,7 +7184,7 @@ window.addEventListener('error', function(e) {
                 const end = isCurrentTypeDialogue ? line.endTime : line.end_time;
                 if (start === undefined || start < 0) continue;
 
-                const prevEnd = i > 0 ? ((isCurrentTypeDialogue ? currentKaraokeLines[i - 1].endTime : currentKaraokeLines[i - 1].end_time) || 0) : 0;
+                const prevEnd = i > 0 ? Math.min(start, (isCurrentTypeDialogue ? currentKaraokeLines[i - 1].endTime : currentKaraokeLines[i - 1].end_time) || 0) : 0;
                 const effectiveStart = Math.max(prevEnd, Math.max(0, start - LEAD_IN));
                 let effectiveEnd;
 

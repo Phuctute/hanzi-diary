@@ -1,78 +1,167 @@
 using System;
-using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Hanzi Diary")]
 [assembly: AssemblyProduct("Hanzi Diary")]
-[assembly: AssemblyDescription("Hanzi Diary - Học tiếng Trung Phồn thể")]
-[assembly: AssemblyVersion("2.6.4.0")]
-[assembly: AssemblyFileVersion("2.6.4.0")]
+[assembly: AssemblyDescription("Hanzi Diary - Desktop App (WebView2)")]
+[assembly: AssemblyVersion("2.6.5.0")]
+[assembly: AssemblyFileVersion("2.6.5.0")]
 
 namespace HanziDiaryApp
 {
     internal static class Program
     {
         private const string AppUrl = "https://p.vql.vn/";
+        private const string RuntimeVersion = "2.6.5";
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool SetDllDirectory(string lpPathName);
 
         [STAThread]
         private static void Main()
         {
-            string browser = FindBrowser();
-            if (!string.IsNullOrEmpty(browser))
-            {
-                string profileDir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "HanziDiary",
-                    "Profile"
-                );
-                try { Directory.CreateDirectory(profileDir); } catch { }
+            PrepareEmbeddedDependencies();
 
-                string args = string.Format(
-                    "--app=\"{0}\" --user-data-dir=\"{1}\" --class=HanziDiary --no-first-run --no-default-browser-check",
-                    AppUrl,
-                    profileDir
-                );
-
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = browser,
-                    Arguments = args,
-                    UseShellExecute = false
-                });
-                return;
-            }
-
-            // Fallback: open in default browser if neither Edge nor Chrome is found
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = AppUrl,
-                UseShellExecute = true
-            });
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new MainForm());
         }
 
-        private static string FindBrowser()
+        private static void PrepareEmbeddedDependencies()
         {
-            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string runtimeDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "HanziDiary",
+                "runtime",
+                RuntimeVersion
+            );
+            Directory.CreateDirectory(runtimeDir);
 
-            string[] candidates = new[]
+            string loaderPath = Path.Combine(runtimeDir, "WebView2Loader.dll");
+            ExtractResourceIfMissing("WebView2Loader.dll", loaderPath);
+            SetDllDirectory(runtimeDir);
+
+            AppDomain.CurrentDomain.AssemblyResolve += (sender, args) =>
             {
-                Path.Combine(pf86, @"Microsoft\Edge\Application\msedge.exe"),
-                Path.Combine(pf, @"Microsoft\Edge\Application\msedge.exe"),
-                Path.Combine(local, @"Microsoft\Edge\Application\msedge.exe"),
-                Path.Combine(pf, @"Google\Chrome\Application\chrome.exe"),
-                Path.Combine(pf86, @"Google\Chrome\Application\chrome.exe"),
-                Path.Combine(local, @"Google\Chrome\Application\chrome.exe")
+                string shortName = new AssemblyName(args.Name).Name + ".dll";
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(shortName))
+                {
+                    if (s == null) return null;
+                    byte[] data = new byte[s.Length];
+                    s.Read(data, 0, data.Length);
+                    return Assembly.Load(data);
+                }
             };
+        }
 
-            foreach (string path in candidates)
+        private static void ExtractResourceIfMissing(string resourceName, string targetPath)
+        {
+            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
             {
-                if (!string.IsNullOrEmpty(path) && File.Exists(path))
-                    return path;
+                if (s == null) return;
+                if (File.Exists(targetPath) && new FileInfo(targetPath).Length == s.Length)
+                    return;
+
+                using (FileStream fs = new FileStream(targetPath, FileMode.Create, FileAccess.Write))
+                {
+                    s.CopyTo(fs);
+                }
             }
-            return null;
+        }
+
+        private sealed class MainForm : Form
+        {
+            private readonly WebView2 _webView;
+
+            public MainForm()
+            {
+                Text = "Hanzi Diary";
+                Width = 1280;
+                Height = 840;
+                MinimumSize = new Size(420, 600);
+                StartPosition = FormStartPosition.CenterScreen;
+                BackColor = Color.FromArgb(2, 122, 179);
+
+                try
+                {
+                    Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                }
+                catch { }
+
+                _webView = new WebView2
+                {
+                    Dock = DockStyle.Fill,
+                    DefaultBackgroundColor = Color.White
+                };
+                Controls.Add(_webView);
+
+                Load += OnFormLoad;
+            }
+
+            private async void OnFormLoad(object sender, EventArgs e)
+            {
+                try
+                {
+                    string userDataDir = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "HanziDiary",
+                        "WebView2Data"
+                    );
+                    Directory.CreateDirectory(userDataDir);
+
+                    var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
+                    var env = await CoreWebView2Environment.CreateAsync(null, userDataDir, options);
+                    await _webView.EnsureCoreWebView2Async(env);
+
+                    var core = _webView.CoreWebView2;
+                    core.Settings.IsStatusBarEnabled = false;
+                    core.Settings.AreDefaultContextMenusEnabled = true;
+                    core.Settings.IsZoomControlEnabled = true;
+
+                    core.DocumentTitleChanged += (s, ev) =>
+                    {
+                        if (!string.IsNullOrWhiteSpace(core.DocumentTitle))
+                            Text = core.DocumentTitle;
+                    };
+
+                    core.NewWindowRequested += (s, ev) =>
+                    {
+                        if (!string.IsNullOrEmpty(ev.Uri) && ev.Uri.StartsWith("https://p.vql.vn", StringComparison.OrdinalIgnoreCase))
+                        {
+                            ev.Handled = true;
+                            core.Navigate(ev.Uri);
+                        }
+                    };
+
+                    _webView.Source = new Uri(AppUrl);
+                }
+                catch (WebView2RuntimeNotFoundException)
+                {
+                    MessageBox.Show(
+                        "Máy tính chưa cài Microsoft Edge WebView2 Runtime.\nHệ thống sẽ mở trang tải chính thức của Microsoft để bạn cài đặt (chỉ mất vài giây).",
+                        "Hanzi Diary",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information
+                    );
+                    System.Diagnostics.Process.Start("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
+                    Close();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        "Không thể khởi tạo Hanzi Diary:\n" + ex.Message,
+                        "Hanzi Diary",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error
+                    );
+                }
+            }
         }
     }
 }

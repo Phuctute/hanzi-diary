@@ -1,0 +1,2708 @@
+{
+  "91": {
+    "content": "美心：你怎麼了？為什麼不去吃午飯？\n良介：今天早上起來的時候，覺得背很疼，我想休息一下。\n美心：要是明天還是很疼，最好去看醫生或是去藥房買藥。\n良介：謝謝妳。對了！我最近在網路上認識了一個女生，她不但很溫柔，也很客氣。我每天都給她打電話，我們聊得很愉快。\n美心：你們認識多久了？\n良介：差不多一個月了。\n美心：見過面了嗎？\n良介：還沒，她說她不好意思跟我見面，所以我不知道怎麼辦。\n美心：也許她覺得一個人跟你見面不安全。這個禮拜六學校有舞會，你要不要請她跟她的朋友一起來參加？\n良介：這個辦法不錯，妳以前也有這樣的經驗嗎？\n美心：當然有啊！以前有一個男生要跟我約會，我也很害怕，不敢自己跟他見面。\n良介：後來呢？\n美心：那個時候我剛好要跟同學去動物園玩，我就約他一起去。那天大家在動物園裡看看動物、開開玩笑，後來我就敢一個人跟他約會了。\n良介：聽妳說完了以後，我想我知道應該怎麼做了。\n美心：現在你的背好一點兒了嗎？\n良介：好像不疼了。",
+    "vietnamese": "Mỹ Tâm: Cậu bị sao thế? Sao không đi ăn trưa?\nLương Giới: Sáng nay lúc thức dậy mình thấy lưng rất đau, mình muốn nghỉ ngơi một chút.\nMỹ Tâm: Nếu ngày mai vẫn còn đau, tốt nhất là đi khám bác sĩ hoặc ra hiệu thuốc mua thuốc nhé.\nLương Giới: Cảm ơn cậu. À đúng rồi! Gần đây mình quen một bạn nữ trên mạng, cô ấy không những rất dịu dàng mà còn rất lịch sự nữa. Ngày nào mình cũng gọi điện cho cô ấy, bọn mình nói chuyện rất vui vẻ.\nMỹ Tâm: Hai người quen nhau bao lâu rồi?\nLương Giới: Khoảng một tháng rồi.\nMỹ Tâm: Đã gặp mặt chưa?\nLương Giới: Vẫn chưa, cô ấy nói cô ấy ngại gặp mặt mình, nên mình không biết phải làm sao.\nMỹ Tâm: Có lẽ cô ấy thấy đi gặp cậu một mình không an toàn. Thứ Bảy tuần này trường có buổi dạ hội, cậu có muốn mời cô ấy và bạn của cô ấy cùng đến tham gia không?\nLương Giới: Cách này hay đấy, trước đây cậu cũng từng có kinh nghiệm như vậy à?\nMỹ Tâm: Đương nhiên là có rồi! Trước đây có một bạn nam muốn hẹn hò với mình, mình cũng rất sợ, không dám đi gặp cậu ấy một mình.\nLương Giới: Thế sau đó thì sao?\nMỹ Tâm: Lúc đó mình vừa hay định đi sở thú chơi với các bạn cùng lớp, nên mình rủ cậu ấy đi cùng. Hôm đó mọi người trong sở thú vừa ngắm thú, vừa nói đùa, sau đó mình mới dám đi hẹn hò riêng với cậu ấy.\nLương Giới: Nghe cậu nói xong, mình nghĩ mình biết nên làm thế nào rồi.\nMỹ Tâm: Bây giờ lưng cậu đã đỡ đau hơn chút nào chưa?\nLương Giới: Hình như hết đau rồi.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "你怎麼了？",
+        "start_time": 0.0,
+        "end_time": 2.86
+      },
+      {
+        "id": 2,
+        "text": "為什麼不去吃午飯？",
+        "start_time": 2.86,
+        "end_time": 6.5
+      },
+      {
+        "id": 3,
+        "text": "今天早上起來的時候，覺得背很疼，我想休息一下。",
+        "start_time": 6.5,
+        "end_time": 14.34
+      },
+      {
+        "id": 4,
+        "text": "要是明天還是很疼，最好去看醫生或是去藥房買藥。",
+        "start_time": 14.34,
+        "end_time": 22.38
+      },
+      {
+        "id": 5,
+        "text": "謝謝妳。對了！我最近在網路上認識了一個女生，她不但很溫柔，也很客氣。我每天都給她打電話，我們聊得很愉快。",
+        "start_time": 22.38,
+        "end_time": 40.22
+      },
+      {
+        "id": 6,
+        "text": "你們認識多久了？",
+        "start_time": 40.22,
+        "end_time": 43.02
+      },
+      {
+        "id": 7,
+        "text": "差不多一個月了。",
+        "start_time": 43.02,
+        "end_time": 45.58
+      },
+      {
+        "id": 8,
+        "text": "見過面了嗎？",
+        "start_time": 45.58,
+        "end_time": 47.42
+      },
+      {
+        "id": 9,
+        "text": "還沒，她說她不好意思跟我見面，所以我不知道怎麼辦。",
+        "start_time": 47.42,
+        "end_time": 56.3
+      },
+      {
+        "id": 10,
+        "text": "也許她覺得一個人跟你見面不安全。",
+        "start_time": 56.3,
+        "end_time": 61.62
+      },
+      {
+        "id": 11,
+        "text": "這個禮拜六學校有舞會，你要不要請她跟她的朋友一起來參加？",
+        "start_time": 61.62,
+        "end_time": 70.5
+      },
+      {
+        "id": 12,
+        "text": "這個辦法不錯，妳以前也有這樣的經驗嗎？",
+        "start_time": 70.5,
+        "end_time": 76.62
+      },
+      {
+        "id": 13,
+        "text": "當然有啊！以前有一個男生要跟我約會，我也很害怕，不敢自己跟他見面。",
+        "start_time": 76.62,
+        "end_time": 87.18
+      },
+      {
+        "id": 14,
+        "text": "後來呢？",
+        "start_time": 87.18,
+        "end_time": 89.18
+      },
+      {
+        "id": 15,
+        "text": "那個時候我剛好要跟同學去動物園玩，我就約他一起去。",
+        "start_time": 89.18,
+        "end_time": 97.38
+      },
+      {
+        "id": 16,
+        "text": "那天大家在動物園裡看看動物、開開玩笑，",
+        "start_time": 97.38,
+        "end_time": 103.58
+      },
+      {
+        "id": 17,
+        "text": "後來我就敢一個人跟他約會了。",
+        "start_time": 103.58,
+        "end_time": 107.82
+      },
+      {
+        "id": 18,
+        "text": "聽妳說完了以後，我想我知道應該怎麼做了。",
+        "start_time": 107.82,
+        "end_time": 114.98
+      },
+      {
+        "id": 19,
+        "text": "現在你的背好一點兒了嗎？",
+        "start_time": 114.7,
+        "end_time": 117.5
+      },
+      {
+        "id": 20,
+        "start_time": 118.2,
+        "end_time": 119.65,
+        "text": "好像不疼了。"
+      }
+    ]
+  },
+  "92": {
+    "content": "良介：今天是開學的第一天，功課不多，我們一起去看球賽或是電影吧！\n同學：我不能去。我得先去我父母的餐廳幫忙，把桌子擦了，再把碗筷、刀叉洗一洗。\n良介：做那些事情要多久？\n同學：客人多的時候差不多要兩個小時。\n良介：要那麼久啊？\n同學：對啊，因為碗筷洗完了還得擦乾。有時候客人丟了東西，非常著急，我就得幫他們找一找，把東西拿給他們。\n良介：那些事情做完以後，你就有空去看球賽了，對吧？\n同學：不，我得趕快回家。媽媽說我的房間太髒了，叫我今天一定要打掃。\n良介：你的房間有多髒啊？晚一點兒再打掃，應該沒關係吧？\n同學：我已經三個月沒掃地了。\n良介：太久了吧！暑假那麼長，你什麼事都沒做嗎？\n同學：我先去日本玩了十天，回台灣以後，又跟朋友去南部玩了兩個星期。\n良介：你玩了這麼多天，功課做了沒有？\n同學：暑假快結束的時候，我才看完老師要我們看的書，當然就沒時間打掃了。\n良介：可是如果房間太亂，我會覺得不舒服，也沒辦法念書。\n同學：對了，我家裡有一些中文小說，我覺得把那些書都丟了很可惜，送給你好嗎？\n良介：好啊！那些書對我學中文很有用。我先回宿舍把功課寫完，就去你家拿。\n同學：太好了！這樣你就可以跟我一起打掃了。",
+    "vietnamese": "Lương Giới: Hôm nay là ngày đầu tiên khai giảng, bài tập không nhiều, chúng mình cùng đi xem trận đấu bóng hoặc xem phim đi!\nBạn học: Mình không đi được. Mình phải đến nhà hàng của bố mẹ giúp trước, lau bàn rồi rửa bát đũa, dao dĩa.\nLương Giới: Làm những việc đó mất bao lâu?\nBạn học: Lúc đông khách thì mất khoảng hai tiếng.\nLương Giới: Mất lâu thế cơ à?\nBạn học: Đúng vậy, vì rửa bát đũa xong còn phải lau khô nữa. Có lúc khách làm mất đồ, rất lo lắng, mình lại phải giúp họ tìm rồi mang trả cho họ.\nLương Giới: Làm xong những việc đó rồi thì cậu có thời gian đi xem bóng đá rồi, đúng không?\nBạn học: Không, mình phải về nhà ngay. Mẹ bảo phòng mình bẩn quá rồi, bắt hôm nay mình nhất định phải dọn dẹp.\nLương Giới: Phòng cậu bẩn đến mức nào thế? Để muộn hơn chút nữa rồi dọn chắc cũng không sao đâu nhỉ?\nBạn học: Mình đã ba tháng không quét nhà rồi.\nLương Giới: Lâu quá rồi đấy! Nghỉ hè dài như thế mà cậu chẳng làm việc gì sao?\nBạn học: Đầu tiên mình đi Nhật Bản chơi mười ngày, về Đài Loan xong lại đi miền Nam chơi với bạn hai tuần.\nLương Giới: Cậu đi chơi nhiều ngày thế, bài tập đã làm chưa?\nBạn học: Lúc nghỉ hè sắp kết thúc mình mới đọc xong cuốn sách thầy bảo bọn mình đọc, đương nhiên là không có thời gian dọn dẹp rồi.\nLương Giới: Nhưng nếu phòng bừa bộn quá mình sẽ thấy khó chịu, cũng không thể học bài được.\nBạn học: À đúng rồi, ở nhà mình có mấy cuốn tiểu thuyết tiếng Trung, mình thấy vứt mấy cuốn đó đi thì tiếc quá, tặng cậu nhé?\nLương Giới: Được đấy! Những cuốn sách đó rất hữu ích cho việc học tiếng Trung của mình. Mình về ký túc xá làm xong bài tập trước rồi sẽ qua nhà cậu lấy.\nBạn học: Tuyệt quá! Thế là cậu có thể dọn dẹp cùng mình luôn rồi.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "今天是开学的第一天。功课不多。",
+        "start_time": 0.0,
+        "end_time": 7.86
+      },
+      {
+        "id": 2,
+        "text": "我们一起去看球赛,或是电影吧。",
+        "start_time": 7.86,
+        "end_time": 12.86
+      },
+      {
+        "id": 3,
+        "text": "我不能去。我得先去我父母的餐厅帮忙。",
+        "start_time": 12.86,
+        "end_time": 18.46
+      },
+      {
+        "id": 4,
+        "text": "把桌子擦了,再把碗块刀擦洗一洗。",
+        "start_time": 18.46,
+        "end_time": 24.46
+      },
+      {
+        "id": 5,
+        "text": "做那些事情要多久。",
+        "start_time": 24.46,
+        "end_time": 27.66
+      },
+      {
+        "id": 6,
+        "text": "客人多的时候,差不多要两个小时。",
+        "start_time": 27.66,
+        "end_time": 32.66
+      },
+      {
+        "id": 7,
+        "text": "要那么久啊。",
+        "start_time": 32.66,
+        "end_time": 34.66
+      },
+      {
+        "id": 8,
+        "text": "对呀,因为碗块洗完了,还得擦干。",
+        "start_time": 34.66,
+        "end_time": 39.86
+      },
+      {
+        "id": 9,
+        "text": "有时候,客人丢了东西,非常着急,我就得帮他们找一找,",
+        "start_time": 39.86,
+        "end_time": 46.66
+      },
+      {
+        "id": 10,
+        "text": "把东西拿给他们。",
+        "start_time": 46.66,
+        "end_time": 49.66
+      },
+      {
+        "id": 11,
+        "text": "那些事情做完以后,你就有空去看球赛了。对吧。",
+        "start_time": 49.66,
+        "end_time": 56.66
+      },
+      {
+        "id": 12,
+        "text": "不,我得赶快回家。",
+        "start_time": 56.66,
+        "end_time": 60.26
+      },
+      {
+        "id": 13,
+        "text": "妈妈说,我的房间太脏了。叫我今天一定要打扫。",
+        "start_time": 60.26,
+        "end_time": 66.86
+      },
+      {
+        "id": 14,
+        "text": "你的房间有多脏啊。晚一点再打扫,应该没关系吧。",
+        "start_time": 66.86,
+        "end_time": 74.66
+      },
+      {
+        "id": 15,
+        "text": "我已经三个月没扫地了。太久了吧。",
+        "start_time": 74.66,
+        "end_time": 80.26
+      },
+      {
+        "id": 16,
+        "text": "数价那么长,你什么事都没做吗?",
+        "start_time": 80.26,
+        "end_time": 85.26
+      },
+      {
+        "id": 17,
+        "text": "我先去日本玩了十天。",
+        "start_time": 85.26,
+        "end_time": 88.26
+      },
+      {
+        "id": 18,
+        "text": "回台湾以后,又跟朋友去南部玩了两个星期。",
+        "start_time": 88.26,
+        "end_time": 94.06
+      },
+      {
+        "id": 19,
+        "text": "你玩了这么多天,功课做了没有。",
+        "start_time": 94.06,
+        "end_time": 98.86
+      },
+      {
+        "id": 20,
+        "text": "数价快结束的时候,我才看完老师要我们看的书。",
+        "start_time": 98.86,
+        "end_time": 104.86
+      },
+      {
+        "id": 21,
+        "text": "当然就没时间打扫了。",
+        "start_time": 104.86,
+        "end_time": 108.46
+      },
+      {
+        "id": 22,
+        "text": "可是,如果房间太乱,我会觉得不舒服,也没办法念书。",
+        "start_time": 108.46,
+        "end_time": 116.86
+      },
+      {
+        "id": 23,
+        "text": "对了,我家里有一些中文小说,",
+        "start_time": 116.86,
+        "end_time": 121.46
+      },
+      {
+        "id": 24,
+        "text": "我觉得把那些书都丢了很可惜。",
+        "start_time": 121.46,
+        "end_time": 125.46
+      },
+      {
+        "id": 25,
+        "text": "送给你,好吗?",
+        "start_time": 125.46,
+        "end_time": 127.46
+      },
+      {
+        "id": 26,
+        "text": "好啊。那些书,对我学中文很有用。",
+        "start_time": 127.46,
+        "end_time": 133.06
+      },
+      {
+        "id": 27,
+        "text": "我先回宿舍,把功课写完,就去你家拿。",
+        "start_time": 133.06,
+        "end_time": 138.46
+      },
+      {
+        "id": 28,
+        "text": "太好了。这样,你就可以跟我一起打扫了。",
+        "start_time": 138.46,
+        "end_time": 145.06
+      }
+    ]
+  },
+  "93": {
+    "content": "可欣：王太太，您好。我是陳可欣。這位是我的朋友山本良介，我陪他來看房子。\n王太太：你們好！這棟公寓一共有六層，我要出租的房子在四樓，我們一起上去看看吧！\n可欣：好的。對了，請問有家具嗎？\n王太太：有。臥室有床、書桌、椅子、沙發，還有一個大衣櫃，可以掛很多衣服，而且冰箱、洗衣機都是新的。\n王太太：請進！我給你們介紹介紹。這是客廳，右邊是廚房，臥室和浴室在那邊。\n良介：房間看起來很好！請問附近有超級市場嗎？\n王太太：有啊！從這裡出去，走五分鐘就有超市和便利商店了。\n良介：這裡有網路嗎？\n王太太：沒有，我可以替你裝網路，可是每個月的費用要自己付。\n良介：聽起來不錯。請問房租一個月多少錢？\n王太太：一個月一萬五千塊，不包括水費、電費，還要兩個月的押金。\n良介：好，我先跟我朋友討論一下，請您等一會兒。\n可欣：你覺得這裡怎麼樣？\n良介：這邊的環境不錯，可是付了房租以後，我的獎學金就只剩一萬塊了。\n可欣：這樣的房子都不便宜。你問問王太太，房租能不能便宜一點兒。\n良介：王太太，這個公寓我很滿意，可是房租有一點兒貴，可以便宜一點兒嗎？\n王太太：我想想……你是留學生吧？我兒子也去法國留學了，我知道外國人找房子不太容易。\n良介：對啊！我看了好幾個地方，有的環境很好，可是房租太貴；有些房東一看我是外國人，就不願意租給我了。\n王太太：好吧！你那麼喜歡，那就一個月一萬兩千塊。\n良介：太好了！謝謝您，我決定租半年。下個星期一可以簽約嗎？\n王太太：可以，你過來簽約的時候請帶護照、房租和兩個月的押金。簽約以後會給你鑰匙，你就可以搬進來了。",
+    "vietnamese": "Khả Hân: Chào bà Vương ạ. Cháu là Trần Khả Hân. Vị này là bạn cháu, Yamamoto Ryosuke, cháu đi cùng bạn ấy đến xem nhà.\nBà Vương: Chào các cháu! Tòa chung cư này có tất cả sáu tầng, căn nhà bác muốn cho thuê ở tầng bốn, chúng ta cùng lên xem nhé!\nKhả Hân: Vâng ạ. À, xin hỏi có đồ nội thất không ạ?\nBà Vương: Có chứ. Phòng ngủ có giường, bàn học, ghế, ghế sofa, còn có một tủ quần áo lớn treo được rất nhiều đồ, hơn nữa tủ lạnh và máy giặt đều là đồ mới.\nBà Vương: Mời vào! Để bác giới thiệu cho các cháu. Đây là phòng khách, bên phải là nhà bếp, phòng ngủ và phòng tắm ở phía kia.\nLương Giới: Căn phòng trông đẹp quá! Xin hỏi gần đây có siêu thị không ạ?\nBà Vương: Có chứ! Từ đây đi ra, đi bộ năm phút là có siêu thị và cửa hàng tiện lợi rồi.\nLương Giới: Ở đây có mạng internet không ạ?\nBà Vương: Không có, bác có thể lắp mạng giúp cháu, nhưng tiền cước hằng tháng cháu phải tự trả.\nLương Giới: Nghe cũng được đấy ạ. Xin hỏi tiền thuê nhà một tháng bao nhiêu ạ?\nBà Vương: Một tháng mười lăm nghìn tệ, chưa bao gồm tiền nước, tiền điện, và phải đặt cọc hai tháng.\nLương Giới: Vâng, để cháu bàn bạc với bạn một chút trước ạ, xin bác đợi một lát.\nKhả Hân: Cậu thấy ở đây thế nào?\nLương Giới: Môi trường ở đây khá tốt, nhưng trả tiền nhà xong thì tiền học bổng của mình chỉ còn lại mười nghìn tệ thôi.\nKhả Hân: Những căn nhà như thế này đều không rẻ đâu. Cậu thử hỏi bà Vương xem tiền thuê nhà có thể bớt một chút không.\nLương Giới: Bà Vương ơi, cháu rất hài lòng với căn hộ này, nhưng tiền thuê hơi đắt một chút, bác có thể bớt chút không ạ?\nBà Vương: Để bác nghĩ xem... cháu là lưu học sinh phải không? Con trai bác cũng đi du học ở Pháp rồi, bác biết người nước ngoài tìm nhà không dễ dàng gì.\nLương Giới: Đúng ạ! Cháu đã xem mấy chỗ rồi, có chỗ môi trường rất tốt nhưng tiền thuê quá đắt; có mấy chủ nhà vừa thấy cháu là người nước ngoài đã không muốn cho thuê rồi.\nBà Vương: Được rồi! Cháu thích như vậy thì một tháng mười hai nghìn tệ nhé.\nLương Giới: Tuyệt quá! Cảm ơn bác ạ, cháu quyết định thuê nửa năm. Thứ Hai tuần sau ký hợp đồng được không ạ?\nBà Vương: Được chứ, lúc cháu qua ký hợp đồng nhớ mang theo hộ chiếu, tiền thuê nhà và hai tháng tiền cọc. Ký hợp đồng xong bác sẽ đưa chìa khóa cho cháu, cháu có thể dọn vào ở ngay.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "王太太，您好，我是陳可欣。這位是我的朋友...",
+        "start_time": 0.0,
+        "end_time": 4.54
+      },
+      {
+        "id": 2,
+        "text": "这位是我的朋友,山等梁界,我陪他来看房子。",
+        "start_time": 4.54,
+        "end_time": 10.34
+      },
+      {
+        "id": 3,
+        "text": "你们好,这种公寓一共有六层,我要出租的房子在四楼。",
+        "start_time": 10.34,
+        "end_time": 18.04
+      },
+      {
+        "id": 4,
+        "text": "我们一起上去看看吧。",
+        "start_time": 18.04,
+        "end_time": 21.44
+      },
+      {
+        "id": 5,
+        "text": "好的,对了,请问有家具吗?",
+        "start_time": 21.44,
+        "end_time": 26.24
+      },
+      {
+        "id": 6,
+        "text": "有,或是有床,书桌,椅子,沙发,还有一个大衣柜,可以挂很多衣服。",
+        "start_time": 26.24,
+        "end_time": 37.44
+      },
+      {
+        "id": 7,
+        "text": "而且冰箱,洗衣机都是新的。",
+        "start_time": 37.44,
+        "end_time": 42.95
+      },
+      {
+        "id": 8,
+        "text": "请进,我给你们介绍介绍。",
+        "start_time": 42.95,
+        "end_time": 46.15
+      },
+      {
+        "id": 9,
+        "text": "只是客厅,右边是厨房,窝视和预视在那边。",
+        "start_time": 46.15,
+        "end_time": 53.75
+      },
+      {
+        "id": 10,
+        "text": "房间看起来很好。请问,附近有超级市场吗?",
+        "start_time": 53.75,
+        "end_time": 60.55
+      },
+      {
+        "id": 11,
+        "text": "有啊,从这里出去,走五分钟,就有超市和便利商店了。",
+        "start_time": 60.55,
+        "end_time": 68.35
+      },
+      {
+        "id": 12,
+        "text": "这里有网路吗?",
+        "start_time": 68.35,
+        "end_time": 70.75
+      },
+      {
+        "id": 13,
+        "text": "没有,我可以替你装网路。",
+        "start_time": 70.75,
+        "end_time": 74.75
+      },
+      {
+        "id": 14,
+        "text": "可是每个月的费用,要自己付。",
+        "start_time": 74.75,
+        "end_time": 78.35
+      },
+      {
+        "id": 15,
+        "text": "听起来不错。请问房租一个月多少钱?",
+        "start_time": 78.35,
+        "end_time": 84.95
+      },
+      {
+        "id": 16,
+        "text": "一个月一万五千块,不包括水费、电费,还要两个月的压经。",
+        "start_time": 84.95,
+        "end_time": 93.55
+      },
+      {
+        "id": 17,
+        "text": "好,我先跟我朋友讨论一下。请您等一会儿。",
+        "start_time": 93.55,
+        "end_time": 100.95
+      },
+      {
+        "id": 18,
+        "text": "你觉得这里怎么样?",
+        "start_time": 100.95,
+        "end_time": 103.75
+      },
+      {
+        "id": 19,
+        "text": "这边的环境不错。可是,付了房租以后,我的奖学金就只剩一万块了。",
+        "start_time": 103.75,
+        "end_time": 113.55
+      },
+      {
+        "id": 20,
+        "text": "这样的房子都不便宜。你问问王太太,房租能不能便宜一点?",
+        "start_time": 113.55,
+        "end_time": 121.55
+      },
+      {
+        "id": 21,
+        "text": "王太太,这个公寓我很满意,可是房租有一点贵。可以便宜一点吗?",
+        "start_time": 121.55,
+        "end_time": 132.15
+      },
+      {
+        "id": 22,
+        "text": "我想想,你是留学生吧。我儿子也去法国留学了,我知道外国人找房子不太容易。",
+        "start_time": 132.15,
+        "end_time": 143.75
+      },
+      {
+        "id": 23,
+        "text": "对啊,我看了好几个地方,有的环境很好,可是房租太贵。",
+        "start_time": 143.75,
+        "end_time": 152.75
+      },
+      {
+        "id": 24,
+        "text": "有些房东一看我是外国人,就不愿意租给我了。",
+        "start_time": 152.75,
+        "end_time": 159.35
+      },
+      {
+        "id": 25,
+        "text": "好吧,你那么喜欢,那就一个月一万两千块。",
+        "start_time": 159.35,
+        "end_time": 165.15
+      },
+      {
+        "id": 26,
+        "text": "太好了,谢谢您。我决定租半年,下个星期一可以签约吗?",
+        "start_time": 165.15,
+        "end_time": 174.35
+      },
+      {
+        "id": 27,
+        "text": "可以,你过来签约的时候,请带护照,房租和两个月的压经。",
+        "start_time": 174.35,
+        "end_time": 182.15
+      },
+      {
+        "id": 28,
+        "text": "签约以后会给你钥匙,你就可以搬进来了。",
+        "start_time": 182.15,
+        "end_time": 189.98
+      }
+    ]
+  },
+  "94": {
+    "content": "美心：妳平常不愛逛夜市，今天怎麼忽然想去啊？\n可欣：因為良介說他跟朋友都想到夜市看看，請我給他們介紹介紹台灣的小吃。\n美心：你們在哪裡見面呢？\n可欣：在捷運站二號出口。他們應該快到了。\n良介：不好意思，妳們等了很久了嗎？\n可欣：我們也剛到。良介，給我們介紹一下你的朋友吧！\n良介：他是我的好朋友龍介，這幾天到台灣來旅行。\n龍介：妳們好，我叫九十九龍介。\n可欣：你好，我是陳可欣，良介的大學同學。她是我室友王美心。\n美心：很高興認識你。你的姓真特別！\n龍介：是啊！姓九十九的日本人很少。我一直想來夜市逛逛，今天請妳們帶我去吃好吃的台灣小吃。\n可欣：沒問題，夜市就在前面。\n良介：我聽說台灣的夜市很有意思，有各種小吃跟點心，買東西還可以殺價呢！\n可欣：沒錯，有時候我在夜市買衣服也會殺價。對了！等一下你會看到一些招牌上有英文、日文，就是希望外國遊客也看得懂。\n美心：這裡有臭豆腐、炸雞排、蚵仔煎……，這些小吃都很好吃。當然，還有有名的珍珠奶茶。\n龍介：聽說這裡的珍珠奶茶喝起來又香又甜，可是我不習慣喝太甜的飲料。\n可欣：在台灣，你可以請他們少放一點兒糖，或是選無糖的、半糖的，也可以決定加多少冰塊。\n龍介：太好了！妳們還推薦我們吃什麼？\n美心：要是你們想吃特別的，我就推薦你們吃臭豆腐，辣的更好吃。你們聞，這就是臭豆腐的味道，臭不臭？\n龍介：這種味道我不討厭。其實我什麼小吃都想試試，特別是炸雞排，聽說又大又好吃。\n良介：我不敢吃臭豆腐，可是很想吃雞排。\n可欣：好，那麼我們先去買雞排，我再帶你們去喝非常好喝的香蕉牛奶。",
+    "vietnamese": "Mỹ Tâm: Bình thường cậu không thích đi chợ đêm, sao hôm nay tự dưng lại muốn đi thế?\nKhả Hân: Vì Lương Giới nói cậu ấy và bạn đều muốn đến chợ đêm xem thử, nhờ mình giới thiệu cho họ các món ăn vặt Đài Loan.\nMỹ Tâm: Các cậu hẹn gặp nhau ở đâu thế?\nKhả Hân: Ở cửa ra số 2 ga tàu điện ngầm. Họ chắc sắp đến rồi.\nLương Giới: Xin lỗi nhé, hai cậu đợi lâu chưa?\nKhả Hân: Bọn mình cũng mới đến thôi. Lương Giới, giới thiệu bạn của cậu cho bọn mình đi!\nLương Giới: Cậu ấy là bạn thân của mình, Long Giới, mấy hôm nay sang Đài Loan du lịch.\nLong Giới: Chào hai bạn, mình tên là Tsukumo Ryusuke (Cửu Thập Cửu Long Giới).\nKhả Hân: Chào cậu, mình là Trần Khả Hân, bạn học đại học của Lương Giới. Còn đây là bạn cùng phòng của mình, Vương Mỹ Tâm.\nMỹ Tâm: Rất vui được quen cậu. Họ của cậu thật đặc biệt!\nLong Giới: Đúng vậy! Người Nhật mang họ Cửu Thập Cửu rất ít. Mình luôn muốn đến chợ đêm dạo chơi, hôm nay nhờ hai bạn dẫn mình đi ăn các món ăn vặt ngon của Đài Loan nhé.\nKhả Hân: Không thành vấn đề, chợ đêm ngay phía trước kìa.\nLương Giới: Mình nghe nói chợ đêm Đài Loan rất thú vị, có đủ loại đồ ăn vặt và điểm tâm, mua đồ còn có thể mặc cả nữa!\nKhả Hân: Đúng rồi, thỉnh thoảng mình mua quần áo ở chợ đêm cũng mặc cả đấy. À đúng rồi! Lát nữa cậu sẽ thấy một số biển hiệu có tiếng Anh, tiếng Nhật, là để hy vọng du khách nước ngoài cũng đọc hiểu được.\nMỹ Tâm: Ở đây có đậu phụ thối, gà rán miếng, trứng chiên hàu..., những món ăn vặt này đều rất ngon. Đương nhiên còn có trà sữa trân châu nổi tiếng nữa.\nLong Giới: Nghe nói trà sữa trân châu ở đây uống vừa thơm vừa ngọt, nhưng mình không quen uống đồ uống ngọt quá.\nKhả Hân: Ở Đài Loan, cậu có thể bảo họ cho ít đường hơn một chút, hoặc chọn không đường, nửa đường, cũng có thể tự chọn lượng đá nữa.\nLong Giới: Tuyệt quá! Hai bạn còn gợi ý bọn mình ăn gì nữa không?\nMỹ Tâm: Nếu các cậu muốn ăn món đặc biệt thì mình gợi ý ăn đậu phụ thối, ăn cay càng ngon hơn. Các cậu ngửi thử xem, đây chính là mùi đậu phụ thối đấy, có thối không?\nLong Giới: Mùi này mình không ghét đâu. Thật ra món ăn vặt nào mình cũng muốn thử, đặc biệt là gà rán miếng, nghe nói vừa to vừa ngon.\nLương Giới: Mình không dám ăn đậu phụ thối, nhưng rất muốn ăn gà rán miếng.\nKhả Hân: Được, vậy chúng ta đi mua gà rán miếng trước, rồi mình dẫn các cậu đi uống sữa chuối siêu ngon nhé.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "你平常不愛逛夜市，今天怎麼忽然想去啊？",
+        "start_time": 0.0,
+        "end_time": 6.68
+      },
+      {
+        "id": 2,
+        "text": "因为梁界说,他跟朋友都想到夜市看看,请我给他们介绍介绍台湾的小吃。",
+        "start_time": 6.68,
+        "end_time": 15.28
+      },
+      {
+        "id": 3,
+        "text": "你们在哪里见面呢?",
+        "start_time": 15.28,
+        "end_time": 18.68
+      },
+      {
+        "id": 4,
+        "text": "在节运站2号出口,他们应该快到了。",
+        "start_time": 18.68,
+        "end_time": 24.68
+      },
+      {
+        "id": 5,
+        "text": "不好意思,你们等了很久了吗?",
+        "start_time": 24.68,
+        "end_time": 29.28
+      },
+      {
+        "id": 6,
+        "text": "我们也刚到。梁界,给我们介绍一下你的朋友吧。",
+        "start_time": 29.28,
+        "end_time": 35.48
+      },
+      {
+        "id": 7,
+        "text": "他是我的好朋友龙届。这几天到台湾来旅行。",
+        "start_time": 35.48,
+        "end_time": 43.08
+      },
+      {
+        "id": 8,
+        "text": "你们好,我叫99龙届。",
+        "start_time": 43.08,
+        "end_time": 47.08
+      },
+      {
+        "id": 9,
+        "text": "你好,我是陈可欣。梁界的大学同学,他是我是有王美欣。",
+        "start_time": 47.08,
+        "end_time": 55.28
+      },
+      {
+        "id": 10,
+        "text": "很高兴认识你,你的心真特别。",
+        "start_time": 55.28,
+        "end_time": 60.08
+      },
+      {
+        "id": 11,
+        "text": "是啊,幸99的日本人很少。",
+        "start_time": 60.08,
+        "end_time": 64.08
+      },
+      {
+        "id": 12,
+        "text": "我一直想来夜市逛逛,今天请你们带我去吃好吃的台湾小吃。",
+        "start_time": 64.08,
+        "end_time": 71.88
+      },
+      {
+        "id": 13,
+        "text": "没问题,夜市就在前面。",
+        "start_time": 71.88,
+        "end_time": 76.08
+      },
+      {
+        "id": 14,
+        "text": "我听说,台湾的夜市很有意思,有各种小吃跟点心。",
+        "start_time": 76.08,
+        "end_time": 83.48
+      },
+      {
+        "id": 15,
+        "text": "买东西还可以杀价呢。",
+        "start_time": 83.48,
+        "end_time": 87.48
+      },
+      {
+        "id": 16,
+        "text": "没错,有时候我在夜市买衣服,也会杀价。",
+        "start_time": 87.48,
+        "end_time": 93.28
+      },
+      {
+        "id": 17,
+        "text": "对了,等一下,你会看到一些招牌上,有英文,日文。",
+        "start_time": 93.28,
+        "end_time": 99.68
+      },
+      {
+        "id": 18,
+        "text": "就是希望外国游客也看得懂。",
+        "start_time": 99.68,
+        "end_time": 103.68
+      },
+      {
+        "id": 19,
+        "text": "这里有臭豆腐,炸鸡排,儿子间。",
+        "start_time": 103.68,
+        "end_time": 110.08
+      },
+      {
+        "id": 20,
+        "text": "这些小吃都很好吃。当然,还有有名的珍珠奶茶。",
+        "start_time": 110.08,
+        "end_time": 119.08
+      },
+      {
+        "id": 21,
+        "text": "听说,这里的珍珠奶茶喝起来又香又甜。",
+        "start_time": 119.28,
+        "end_time": 124.48
+      },
+      {
+        "id": 22,
+        "text": "可是,我不习惯喝太甜的饮料。",
+        "start_time": 124.48,
+        "end_time": 129.28
+      },
+      {
+        "id": 23,
+        "text": "在台湾,你可以请他们少放一点汤,或是选无糖的,半糖的。",
+        "start_time": 129.28,
+        "end_time": 136.88
+      },
+      {
+        "id": 24,
+        "text": "也可以决定加多少冰块。",
+        "start_time": 136.88,
+        "end_time": 140.28
+      },
+      {
+        "id": 25,
+        "text": "太好了,你们还推荐我们吃什么?",
+        "start_time": 140.28,
+        "end_time": 146.36
+      },
+      {
+        "id": 26,
+        "text": "要是你们想吃特别的,我就推荐你们吃臭豆腐,辣的更好吃。",
+        "start_time": 146.36,
+        "end_time": 154.76
+      },
+      {
+        "id": 27,
+        "text": "你们文,这就是臭豆腐的味道,臭不臭。",
+        "start_time": 154.76,
+        "end_time": 160.36
+      },
+      {
+        "id": 28,
+        "text": "这种味道我不讨厌,其实我什么小吃都想试试,特别是炸鸡排,听说又大又好吃。",
+        "start_time": 160.36,
+        "end_time": 172.96
+      },
+      {
+        "id": 29,
+        "text": "我不敢吃臭豆腐,可是很想吃鸡排。",
+        "start_time": 172.96,
+        "end_time": 178.76
+      },
+      {
+        "id": 30,
+        "text": "好,那么我们先去买鸡排,我在带你们去喝非常好喝的香椒牛奶,短文。",
+        "start_time": 178.76,
+        "end_time": 192.59
+      }
+    ]
+  },
+  "95": {
+    "content": "明生：歡迎你們來，我就住在這個社區的A棟七樓。\n美心：這個社區好大啊！比我住的大多了。\n明生：這個社區又大又舒服，可是上個月有一輛汽車被小偷偷了，因為警察來幫忙，所以很快就找到汽車了。現在白天、晚上都有人負責社區的安全。\n美心：社區安全真的很重要。對了，我在大門那邊看到一大片草地，你們會在那裡辦活動嗎？\n明生：會啊！晴天的時候，我們會在那裡曬太陽、踢足球；有時候也會在那裡野餐、露營，好玩得不得了。\n美心：真的嗎？我很喜歡露營，以後我也可以來這裡露營嗎？\n明生：可以啊！上個週末我跟可欣就在那裡露營。晚上沒有雲的時候，躺在草地上聊天、看星星，感覺好輕鬆，我們聊著聊著就睡著了。\n可欣：我想住在這裡的人，早上看到陽光、聞到花香，再聽到幾隻鳥在唱歌，應該就不想去上班了。\n美心：聽妳這麼說，我也好想搬來這裡住。\n明生：歡迎，歡迎。這裡環境很好，還有兩座球場和游泳池。有一個校友也住在這個社區，我常跟他一起打網球呢！\n美心：我也會打網球，可是打得不好。\n可欣：打得不好沒關係，只要有機會運動就好了。\n明生：對啊！我平常下班回來，有時候去游泳，有時候去打球，所以身體越來越健康了。\n可欣：聊了這麼久，我有一點兒餓了。\n明生：那今天我請客，請你們去附近的餐廳吃牛排。從這裡往前走，看到紅綠燈，往右轉就到了。",
+    "vietnamese": "Minh Sinh: Hoan nghênh hai em đến chơi, anh ở tầng 7 tòa A trong khu chung cư này.\nMỹ Tâm: Khu dân cư này lớn quá đi mất! Lớn hơn chỗ em ở nhiều.\nMinh Sinh: Khu này vừa rộng vừa thoải mái, nhưng tháng trước có một chiếc ô tô bị kẻ trộm lấy mất, nhờ cảnh sát đến giúp nên rất nhanh đã tìm lại được xe. Bây giờ cả ngày lẫn đêm đều có người phụ trách an ninh cho khu dân cư.\nMỹ Tâm: An ninh khu dân cư thật sự rất quan trọng. À đúng rồi, em thấy bên cổng chính có một bãi cỏ lớn, mọi người có tổ chức hoạt động ở đó không ạ?\nMinh Sinh: Có chứ! Những ngày nắng đẹp, bọn anh hay ra đó tắm nắng, đá bóng; thỉnh thoảng cũng dã ngoại, cắm trại ở đó, vui không tả xiết.\nMỹ Tâm: Thật không ạ? Em rất thích cắm trại, sau này em cũng có thể đến đây cắm trại không ạ?\nMinh Sinh: Được chứ! Cuối tuần trước anh với Khả Hân vừa cắm trại ở đó đấy. Buổi tối lúc trời không mây, nằm trên bãi cỏ trò chuyện, ngắm sao, cảm giác thật thư thái, bọn anh nói chuyện một hồi rồi ngủ quên luôn.\nKhả Hân: Em nghĩ những người sống ở đây, buổi sáng ngắm ánh nắng, ngửi hương hoa, lại nghe mấy chú chim hót, chắc là chẳng muốn đi làm nữa đâu.\nMỹ Tâm: Nghe cậu nói thế, mình cũng muốn chuyển đến đây ở quá.\nMinh Sinh: Hoan nghênh, hoan nghênh. Môi trường ở đây rất tốt, còn có hai sân bóng và bể bơi nữa. Có một cựu sinh viên cũng sống ở khu này, anh hay chơi quần vợt cùng anh ấy lắm!\nMỹ Tâm: Em cũng biết chơi quần vợt, nhưng chơi không giỏi.\nKhả Hân: Chơi không giỏi cũng không sao, chỉ cần có cơ hội vận động là tốt rồi.\nMinh Sinh: Đúng đấy! Bình thường anh đi làm về, lúc thì đi bơi, lúc thì đi đánh bóng, nên sức khỏe ngày càng tốt lên.\nKhả Hân: Nói chuyện nãy giờ, em thấy hơi đói rồi.\nMinh Sinh: Vậy hôm nay anh mời, mời hai em đi nhà hàng gần đây ăn bít tết. Từ đây đi thẳng về phía trước, thấy đèn giao thông thì rẽ phải là tới.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "歡迎你們來，我就住在這個社區的A棟七樓。",
+        "start_time": 0.4,
+        "end_time": 6.0
+      },
+      {
+        "id": 2,
+        "text": "这个社区好大,比我住的大多了。",
+        "start_time": 6.0,
+        "end_time": 11.4
+      },
+      {
+        "id": 3,
+        "text": "这个社区又大又舒服,可是上个月有一辆汽车被小偷偷了。",
+        "start_time": 11.4,
+        "end_time": 21.0
+      },
+      {
+        "id": 4,
+        "text": "因为警察来帮忙,所以很快就找到汽车了。",
+        "start_time": 21.0,
+        "end_time": 27.2
+      },
+      {
+        "id": 5,
+        "text": "现在白天,晚上,都有人负责社区的安全。",
+        "start_time": 27.2,
+        "end_time": 34.0
+      },
+      {
+        "id": 6,
+        "text": "社区安全真的很重要。对了,我在大门那边看到一大片草地,你们会在那里办活动吗?",
+        "start_time": 34.0,
+        "end_time": 45.8
+      },
+      {
+        "id": 7,
+        "text": "会啊,晴天的时候,我们会在那里晒太阳,踢足球,有时候,也会在那里也参录影,好玩的不得了。",
+        "start_time": 45.8,
+        "end_time": 59.0
+      },
+      {
+        "id": 8,
+        "text": "真的吗?我很喜欢录影。以后,我也可以来这里录影吗?",
+        "start_time": 59.0,
+        "end_time": 67.0
+      },
+      {
+        "id": 9,
+        "text": "可以啊。上个周末,我跟可心就在那里录影。晚上没有云的时候,躺在草地上聊天,看心心,感觉好轻松。",
+        "start_time": 67.0,
+        "end_time": 82.0
+      },
+      {
+        "id": 10,
+        "text": "我们聊着聊着就睡着了。",
+        "start_time": 82.0,
+        "end_time": 86.0
+      },
+      {
+        "id": 11,
+        "text": "我想住在这里的人,早上看到阳光,文道花的香味,在听到几只鸟在唱歌,",
+        "start_time": 86.0,
+        "end_time": 96.0
+      },
+      {
+        "id": 12,
+        "text": "应该就不想去上班了。听你这么说,我也好想班来这里住。",
+        "start_time": 96.0,
+        "end_time": 104.0
+      },
+      {
+        "id": 13,
+        "text": "欢迎欢迎,这里环境很好,还有两座球场和游泳池,有一个校友也住在这个社区,我常跟他一起打网球呢。",
+        "start_time": 104.0,
+        "end_time": 118.6
+      },
+      {
+        "id": 14,
+        "text": "我也会打网球,可是打得不好。打得不好,没关系,只要有机会运动就好了。",
+        "start_time": 118.6,
+        "end_time": 129.0
+      },
+      {
+        "id": 15,
+        "text": "对啊,我平常下班回来,有时候去游泳,有时候去打球,所以身体越来越健康了。",
+        "start_time": 129.0,
+        "end_time": 140.2
+      },
+      {
+        "id": 16,
+        "text": "聊了这么久,我有点饿了。",
+        "start_time": 140.2,
+        "end_time": 143.6
+      },
+      {
+        "id": 17,
+        "text": "那今天我请客,请你们区附近的餐厅吃牛排。",
+        "start_time": 143.6,
+        "end_time": 149.6
+      },
+      {
+        "id": 18,
+        "text": "从这里往前走,看到红绿灯,往右转就到了。",
+        "start_time": 149.6,
+        "end_time": 156.4
+      }
+    ]
+  },
+  "96": {
+    "content": "美心：下星期六是可欣的生日，我們要怎麼慶祝呢？\n明生：她愛唱歌，去KTV幫她過生日，好不好？\n良介：太好了！我很想看看台灣的KTV，聽說跟日本的有一點兒不同。\n明生：我覺得都差不多，可是很多台灣的KTV可以吃到飽。\n良介：真的嗎？我沒聽過日本有吃到飽的KTV，不過，我去KTV的目的不是吃東西，是唱歌。\n美心：我聽說，日本人跟朋友去KTV的時候，每個人一次只能點一首歌，點好了就換下一個人，是真的嗎？\n良介：沒錯，跟台灣不一樣嗎？\n美心：我們喜歡大家合唱，這樣比較熱鬧，唱錯了也沒關係。\n明生：有一次我們在KTV唱歌，隔壁的人唱得好開心，又唱又跳，感覺地板都動起來了。\n良介：聽美心說你很會唱歌，可以教我唱中文歌嗎？\n明生：沒問題，我先教你唱簡單的，你一定很快就學會了。\n美心：台灣的KTV也有很多日文歌曲，你可以選幾首拿手的，在可欣生日那天，唱給大家聽。\n良介：可是我很容易緊張，要是唱不好怎麼辦？\n美心：沒關係。我每次去KTV，總是把自己當歌星，想像那是我的演唱會，想唱什麼就唱什麼，自己開心最重要。\n明生：我看過一個日本的電視節目，在KTV唱歌的時候，用機器給唱歌的人打分數，這樣就可以知道自己唱得怎麼樣。\n美心：聽起來好像是考試，好可怕！\n良介：那種機器常常弄錯，有時候我覺得唱得不差，可是分數很低。\n明生：我們去KTV那天，我教你一些唱歌的方法吧！\n良介：太棒了！我一定會好好練習的，這樣就不怕機器給我打分數了。\n美心：對了，我們要買什麼禮物送給可欣呢？\n美心：我想到了！可欣很喜歡香水，我們送她一瓶香水吧。\n明生：我還要送她巧克力跟一大束紅玫瑰，九十九朵喔！\n良介：別忘了買蛋糕跟幾罐啤酒喔！\n明生：那麼等可欣下課以後，我就告訴她這個好消息。",
+    "vietnamese": "Mỹ Tâm: Thứ Bảy tuần sau là sinh nhật Khả Hân rồi, chúng ta tổ chức thế nào đây?\nMinh Sinh: Cô ấy thích hát, đi KTV tổ chức sinh nhật cho cô ấy, được không?\nLương Giới: Tuyệt quá! Mình rất muốn xem thử KTV ở Đài Loan, nghe nói hơi khác với ở Nhật Bản.\nMinh Sinh: Anh thấy cũng na ná nhau thôi, nhưng nhiều quán KTV ở Đài Loan có buffet ăn thỏa thích.\nLương Giới: Thật sao? Mình chưa từng nghe Nhật Bản có KTV ăn thỏa thích, nhưng mục đích mình đi KTV không phải để ăn mà là để hát.\nMỹ Tâm: Mình nghe nói người Nhật khi đi KTV với bạn, mỗi người mỗi lần chỉ được chọn một bài, chọn xong thì đến lượt người tiếp theo, có thật không?\nLương Giới: Đúng vậy, khác với Đài Loan sao?\nMỹ Tâm: Bọn mình thích mọi người cùng hát chung, như vậy vui và náo nhiệt hơn, hát sai cũng chẳng sao.\nMinh Sinh: Có lần bọn anh đi hát ở KTV, người phòng bên cạnh hát vui quá trời, vừa hát vừa nhảy, cảm giác như sàn nhà cũng rung lên theo.\nLương Giới: Nghe Mỹ Tâm nói anh hát rất hay, anh có thể dạy em hát nhạc tiếng Trung không?\nMinh Sinh: Không thành vấn đề, anh dạy em bài đơn giản trước, em nhất định sẽ học được rất nhanh.\nMỹ Tâm: KTV ở Đài Loan cũng có rất nhiều bài hát tiếng Nhật, cậu có thể chọn mấy bài tủ để hôm sinh nhật Khả Hân hát cho mọi người nghe.\nLương Giới: Nhưng mình rất dễ bị căng thẳng, nhỡ hát không hay thì sao?\nMỹ Tâm: Không sao đâu. Mỗi lần đi KTV, mình luôn coi mình là ca sĩ, tưởng tượng đó là buổi hòa nhạc của mình, muốn hát gì thì hát, bản thân thấy vui là quan trọng nhất.\nMinh Sinh: Anh từng xem một chương trình truyền hình Nhật Bản, lúc hát ở KTV họ dùng máy chấm điểm cho người hát, như vậy có thể biết mình hát thế nào.\nMỹ Tâm: Nghe cứ như đi thi ấy, đáng sợ quá!\nLương Giới: Loại máy đó hay nhầm lắm, có lúc mình thấy hát không tệ mà điểm lại rất thấp.\nMinh Sinh: Hôm đi KTV anh sẽ dạy em mấy cách hát nhé!\nLương Giới: Tuyệt quá! Em nhất định sẽ chăm chỉ luyện tập, như vậy sẽ không sợ máy chấm điểm nữa.\nMỹ Tâm: À đúng rồi, chúng ta nên mua quà gì tặng Khả Hân nhỉ?\nMỹ Tâm: Mình nghĩ ra rồi! Khả Hân rất thích nước hoa, chúng ta tặng cậu ấy một chai nước hoa đi.\nMinh Sinh: Anh còn muốn tặng cô ấy sô-cô-la và một bó hoa hồng đỏ thật to, chín mươi chín bông nhé!\nLương Giới: Đừng quên mua bánh kem và mấy lon bia nhé!\nMinh Sinh: Vậy đợi Khả Hân tan học xong, anh sẽ báo cho cô ấy tin vui này.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "下星期六是可欣的生日。",
+        "start_time": 0.0,
+        "end_time": 3.72
+      },
+      {
+        "id": 2,
+        "text": "我们要怎么庆祝呢?",
+        "start_time": 3.72,
+        "end_time": 6.72
+      },
+      {
+        "id": 3,
+        "text": "他爱唱歌,去KTV帮他过生日好不好。",
+        "start_time": 6.72,
+        "end_time": 12.12
+      },
+      {
+        "id": 4,
+        "text": "太好了,我很想看看台湾的KTV,听说跟日本的有一点不同。",
+        "start_time": 12.12,
+        "end_time": 21.72
+      },
+      {
+        "id": 5,
+        "text": "我觉得都差不多,可是很多台湾的KTV可以吃到饱。",
+        "start_time": 21.72,
+        "end_time": 28.92
+      },
+      {
+        "id": 6,
+        "text": "真的吗?我没听过日本有吃到饱的KTV,",
+        "start_time": 28.92,
+        "end_time": 34.92
+      },
+      {
+        "id": 7,
+        "text": "不过我去KTV的目的不是吃东西,是唱歌。",
+        "start_time": 34.92,
+        "end_time": 41.52
+      },
+      {
+        "id": 8,
+        "text": "我听说,日本人跟朋友去KTV的时候,每个人一次只能点一首歌。",
+        "start_time": 41.52,
+        "end_time": 51.12
+      },
+      {
+        "id": 9,
+        "text": "点好了,就换下一个人,是真的吗?",
+        "start_time": 51.32,
+        "end_time": 55.92
+      },
+      {
+        "id": 10,
+        "text": "没错,跟台湾不一样吗?",
+        "start_time": 55.92,
+        "end_time": 60.32
+      },
+      {
+        "id": 11,
+        "text": "我们喜欢大家合唱,这样比较热闹,唱错了,也没关系。",
+        "start_time": 60.32,
+        "end_time": 68.32
+      },
+      {
+        "id": 12,
+        "text": "有一次,我们在KTV唱歌,隔壁的人唱得好开心,又唱又跳,",
+        "start_time": 68.32,
+        "end_time": 76.72
+      },
+      {
+        "id": 13,
+        "text": "感觉地板都动起来了。",
+        "start_time": 76.92,
+        "end_time": 80.32
+      },
+      {
+        "id": 14,
+        "text": "听美心说,你很会唱歌,可以教我唱中文歌吗?",
+        "start_time": 80.32,
+        "end_time": 87.72
+      },
+      {
+        "id": 15,
+        "text": "没问题,我先教你唱简单的,你一定很快就学会了。",
+        "start_time": 87.72,
+        "end_time": 95.52
+      },
+      {
+        "id": 16,
+        "text": "台湾的KTV,也有很多日文歌曲。",
+        "start_time": 95.52,
+        "end_time": 100.12
+      },
+      {
+        "id": 17,
+        "text": "你可以选几首拿首的,在可心生日那天,唱给大家听。",
+        "start_time": 100.12,
+        "end_time": 107.52
+      },
+      {
+        "id": 18,
+        "text": "可是我很容易紧张,要是唱不好,怎么办?",
+        "start_time": 107.52,
+        "end_time": 113.72
+      },
+      {
+        "id": 19,
+        "text": "没关系,我每次去KTV,总是把自己当歌星,想象那是我的演唱会。",
+        "start_time": 113.72,
+        "end_time": 124.32
+      },
+      {
+        "id": 20,
+        "text": "想唱什么,就唱什么,自己开心最重要。",
+        "start_time": 124.32,
+        "end_time": 130.72
+      },
+      {
+        "id": 21,
+        "text": "我看过一个日本的电视节目,在KTV唱歌的时候,用机器给唱歌的人打分数,这样就可以知道自己唱的怎么样。",
+        "start_time": 130.72,
+        "end_time": 144.92
+      },
+      {
+        "id": 22,
+        "text": "听起来,好像是考试,好可怕。",
+        "start_time": 144.92,
+        "end_time": 149.72
+      },
+      {
+        "id": 23,
+        "text": "那种机器常常弄错。有时候,我觉得唱的不差,可是分数很低。",
+        "start_time": 149.72,
+        "end_time": 161.12
+      },
+      {
+        "id": 24,
+        "text": "我们去KTV那天,我教你一些唱歌的方法吧。",
+        "start_time": 161.12,
+        "end_time": 167.32
+      },
+      {
+        "id": 25,
+        "text": "太棒了,我一定会好好练习的,这样就不怕机器给我打分数了。",
+        "start_time": 167.32,
+        "end_time": 175.52
+      },
+      {
+        "id": 26,
+        "text": "对了,我们要买什么礼物,送给可心呢?",
+        "start_time": 175.52,
+        "end_time": 181.32
+      },
+      {
+        "id": 27,
+        "text": "我想到了,可心很喜欢香水,我们送它一瓶香水吧。",
+        "start_time": 181.32,
+        "end_time": 189.92
+      },
+      {
+        "id": 28,
+        "text": "我还要送它巧克力,跟一大树红玫瑰,99朵。",
+        "start_time": 189.92,
+        "end_time": 197.12
+      },
+      {
+        "id": 29,
+        "text": "别忘了买蛋糕,跟几块啤酒。",
+        "start_time": 197.12,
+        "end_time": 201.32
+      },
+      {
+        "id": 30,
+        "text": "那么,等可心下课以后,我就告诉它这个好消息。",
+        "start_time": 201.32,
+        "end_time": 207.32
+      }
+    ]
+  },
+  "97": {
+    "content": "良介：還有一個星期就要放假了，我打算到花蓮去旅行，好好看看台灣東部的風景。\n可欣：前年我去花蓮玩，住在朋友的民宿，他不但請我吃飯，還送給我好幾包當地的名產跟風景明信片呢！\n良介：真好！你可以幫我訂那家民宿嗎？\n可欣：可以啊！他的民宿有游泳池，也有免費的無線網路，最棒的是，從房間往外看，還可以看到美麗的大海，你一定會喜歡的。\n良介：住一個晚上要多少錢？要是太貴，我就住不起了。\n可欣：別擔心，我會跟他說你是學生，請他算便宜一點兒。\n良介：你看！我只剩下一塊錢，沒錢吃飯了。\n可欣：你比我好，我今天出門時忘了帶錢包，現在一毛錢都沒有，我們中午讓美心請客吧。\n美心：你們在聊什麼？聊得這麼開心？\n良介：我們正在聊去花蓮旅行的事，可欣要幫我訂民宿。\n美心：住民宿不錯，你要怎麼去呢？\n良介：我還沒決定。聽說蘇花公路有一點兒危險，下大雨的時候，山上的大石頭可能會掉下來。\n美心：蘇花公路是比較危險，搭火車去比較安全，可是假日的票很難買，一下子就賣光了，你最好趕快上網訂票。\n良介：我上過台灣鐵路局的網站，可是看不懂網頁，覺得訂票很難。\n美心：在台灣，上網訂票、訂位一點兒都不難，我現在就幫你訂。你要訂什麼時候的？\n良介：大概六月底。火車票貴不貴？\n美心：太魯閣號比較貴，可是只停幾個站，兩個多鐘頭就到花蓮了。\n良介：貴一點兒沒關係，要是訂得到第一班太魯閣號，早上從台北出發，中午就可以去太魯閣國家公園爬山了。\n可欣：我前年就是搭太魯閣號去的，真的又快又方便！\n良介：不好意思，我想坐在窗戶旁邊，可以自己選座位嗎？\n美心：沒辦法，位子都是電腦選的。訂好了！你把訂票號碼記下來，這個日期以前去便利商店付錢，就可以拿到票了。",
+    "vietnamese": "Lương Giới: Còn một tuần nữa là được nghỉ rồi, mình định đi du lịch Hoa Liên, ngắm kỹ phong cảnh miền đông Đài Loan.\nKhả Hân: Năm kia mình đi Hoa Liên chơi, ở homestay của bạn, anh ấy không những mời mình ăn cơm mà còn tặng mình mấy gói đặc sản địa phương và bưu thiếp phong cảnh nữa!\nLương Giới: Thích quá! Cậu có thể giúp mình đặt homestay đó không?\nKhả Hân: Được chứ! Homestay của anh ấy có bể bơi, có cả Wi-Fi miễn phí, tuyệt nhất là nhìn từ phòng ra còn thấy biển xanh tuyệt đẹp nữa, cậu nhất định sẽ thích.\nLương Giới: Ở một đêm hết bao nhiêu tiền? Nếu đắt quá thì mình không ở nổi đâu.\nKhả Hân: Đừng lo, mình sẽ nói với anh ấy cậu là sinh viên, nhờ anh ấy tính rẻ hơn một chút.\nLương Giới: Cậu xem này! Mình chỉ còn đúng một đồng, hết tiền ăn cơm rồi.\nKhả Hân: Cậu còn khá hơn mình, hôm nay lúc ra khỏi nhà mình quên mang ví, giờ một xu cũng không có, trưa nay bảo Mỹ Tâm khao đi.\nMỹ Tâm: Hai cậu đang nói chuyện gì thế? Nói chuyện vui thế?\nLương Giới: Bọn mình đang bàn chuyện đi du lịch Hoa Liên, Khả Hân sẽ giúp mình đặt homestay.\nMỹ Tâm: Ở homestay hay đấy, cậu định đi bằng gì?\nLương Giới: Mình chưa quyết định. Nghe nói đường cao tốc Tô Hoa hơi nguy hiểm, lúc trời mưa to đá lớn trên núi có thể rơi xuống.\nMỹ Tâm: Đường Tô Hoa đúng là khá nguy hiểm, đi tàu hỏa an toàn hơn, nhưng vé ngày nghỉ rất khó mua, nhoáng cái là bán hết sạch, tốt nhất cậu nên lên mạng đặt vé sớm đi.\nLương Giới: Mình đã vào trang web của Cục Đường sắt Đài Loan rồi, nhưng không đọc hiểu trang web, thấy đặt vé khó quá.\nMỹ Tâm: Ở Đài Loan, đặt vé đặt chỗ trên mạng chẳng khó chút nào đâu, giờ mình đặt giúp cậu luôn. Cậu muốn đặt ngày nào?\nLương Giới: Khoảng cuối tháng Sáu. Vé tàu có đắt không?\nMỹ Tâm: Tàu Taroko hơi đắt hơn một chút, nhưng chỉ dừng vài ga, hơn hai tiếng là tới Hoa Liên rồi.\nLương Giới: Đắt hơn một chút cũng không sao, nếu đặt được chuyến tàu Taroko đầu tiên, sáng xuất phát từ Đài Bắc thì trưa đã có thể đi Công viên Quốc gia Taroko leo núi rồi.\nKhả Hân: Năm kia mình cũng đi bằng tàu Taroko đấy, thật sự vừa nhanh vừa tiện!\nLương Giới: Xin lỗi, mình muốn ngồi cạnh cửa sổ, có thể tự chọn chỗ ngồi không?\nMỹ Tâm: Không được đâu, chỗ ngồi đều do máy tính chọn. Đặt xong rồi! Cậu ghi lại mã đặt vé đi, trước ngày này ra cửa hàng tiện lợi thanh toán là lấy được vé rồi.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "還有一個星期就要放假了。",
+        "start_time": 0.0,
+        "end_time": 4.17
+      },
+      {
+        "id": 2,
+        "text": "我打算到花脸去旅行。好好看看台湾东部的风景。",
+        "start_time": 4.17,
+        "end_time": 11.57
+      },
+      {
+        "id": 3,
+        "text": "前年我去花脸玩,住在朋友的民宿。",
+        "start_time": 11.57,
+        "end_time": 15.97
+      },
+      {
+        "id": 4,
+        "text": "他不但请我吃饭,还送给我好几包当地的名产跟风景明星片呢。",
+        "start_time": 15.97,
+        "end_time": 23.77
+      },
+      {
+        "id": 5,
+        "text": "真好,你可以帮我定那家民宿吗?",
+        "start_time": 23.77,
+        "end_time": 28.97
+      },
+      {
+        "id": 6,
+        "text": "可以啊,他的民宿有有用吃,也有免费的无线网路。",
+        "start_time": 28.97,
+        "end_time": 34.97
+      },
+      {
+        "id": 7,
+        "text": "最棒的是,从房间往外看,还可以看到美丽的大海。",
+        "start_time": 34.97,
+        "end_time": 40.37
+      },
+      {
+        "id": 8,
+        "text": "你一定会喜欢的。",
+        "start_time": 40.37,
+        "end_time": 42.77
+      },
+      {
+        "id": 9,
+        "text": "住一个晚上要多少钱?",
+        "start_time": 42.77,
+        "end_time": 46.17
+      },
+      {
+        "id": 10,
+        "text": "要是太贵,我就住不起了。",
+        "start_time": 46.17,
+        "end_time": 50.57
+      },
+      {
+        "id": 11,
+        "text": "别担心,我会跟他说你是学生,请他算便宜一点。",
+        "start_time": 50.57,
+        "end_time": 56.57
+      },
+      {
+        "id": 12,
+        "text": "你看,我只剩下一块钱,没钱吃饭了。",
+        "start_time": 56.57,
+        "end_time": 62.37
+      },
+      {
+        "id": 13,
+        "text": "你比我好,我今天出门时,忘了带钱包,现在一毛钱都没有。",
+        "start_time": 62.37,
+        "end_time": 69.17
+      },
+      {
+        "id": 14,
+        "text": "我们中午让美星请客吧。",
+        "start_time": 69.17,
+        "end_time": 72.77
+      },
+      {
+        "id": 15,
+        "text": "你们在聊什么,聊得这么开心。",
+        "start_time": 72.77,
+        "end_time": 76.97
+      },
+      {
+        "id": 16,
+        "text": "我们正在聊去花脸旅行的事,可心要帮我定民宿。",
+        "start_time": 76.97,
+        "end_time": 84.57
+      },
+      {
+        "id": 17,
+        "text": "住民宿不错,你要怎么去呢?",
+        "start_time": 84.57,
+        "end_time": 88.97
+      },
+      {
+        "id": 18,
+        "text": "我还没决定,听说苏花公路有一点危险。",
+        "start_time": 88.97,
+        "end_time": 95.57
+      },
+      {
+        "id": 19,
+        "text": "下大雨的时候,山上的大石头,可能会掉下来。",
+        "start_time": 95.57,
+        "end_time": 102.17
+      },
+      {
+        "id": 20,
+        "text": "苏花公路是比较危险,打火车去比较安全。",
+        "start_time": 102.17,
+        "end_time": 108.17
+      },
+      {
+        "id": 21,
+        "text": "可是,假日的票很难买,一下子就卖光了。",
+        "start_time": 108.17,
+        "end_time": 113.97
+      },
+      {
+        "id": 22,
+        "text": "你最好赶快上网定票。",
+        "start_time": 113.97,
+        "end_time": 117.37
+      },
+      {
+        "id": 23,
+        "text": "我上过台湾铁路局的网站,",
+        "start_time": 117.37,
+        "end_time": 120.77
+      },
+      {
+        "id": 24,
+        "text": "可是看不懂网页,觉得定票很难。",
+        "start_time": 120.77,
+        "end_time": 127.17
+      },
+      {
+        "id": 25,
+        "text": "在台湾,上网定票定位一点都不难。",
+        "start_time": 127.17,
+        "end_time": 132.37
+      },
+      {
+        "id": 26,
+        "text": "我现在就帮你定,你要定什么时候的?",
+        "start_time": 132.37,
+        "end_time": 137.97
+      },
+      {
+        "id": 27,
+        "text": "大概六月底,火车票贵不贵。",
+        "start_time": 137.97,
+        "end_time": 143.17
+      },
+      {
+        "id": 28,
+        "text": "泰路格号比较贵。",
+        "start_time": 143.17,
+        "end_time": 145.57
+      },
+      {
+        "id": 29,
+        "text": "可是,只停几个站,两个多钟头,就到花林了。",
+        "start_time": 145.57,
+        "end_time": 151.57
+      },
+      {
+        "id": 30,
+        "text": "贵一点没关系,要是定得到第一班泰路格号,",
+        "start_time": 151.57,
+        "end_time": 157.77
+      },
+      {
+        "id": 31,
+        "text": "早上从台北出发,中午就可以去泰路格国家公园爬山了。",
+        "start_time": 157.77,
+        "end_time": 165.57
+      },
+      {
+        "id": 32,
+        "text": "我前年就是搭泰路格号去的,真的又快又方便。",
+        "start_time": 165.57,
+        "end_time": 171.97
+      },
+      {
+        "id": 33,
+        "text": "不好意思,我想坐在窗户旁边,可以自己选择位吗?",
+        "start_time": 172.57,
+        "end_time": 180.37
+      },
+      {
+        "id": 34,
+        "text": "没办法,位子都是电脑选的。",
+        "start_time": 180.37,
+        "end_time": 184.97
+      },
+      {
+        "id": 35,
+        "text": "定好了,你把定票号码记下来。",
+        "start_time": 184.97,
+        "end_time": 189.37
+      },
+      {
+        "id": 36,
+        "text": "这个日期以前,去便利商店付钱,就可以拿到票了。",
+        "start_time": 189.37,
+        "end_time": 194.97
+      }
+    ]
+  },
+  "98": {
+    "content": "美心：以凡，你貼在豆漿盒子上的那張貼紙，可以給我嗎？\n以凡：妳說的貼紙是便利商店店員給我的這張嗎？\n美心：是啊！我只差一張，就能換一個史努比（Snoopy）娃娃了！\n以凡：給妳吧！我覺得它很可愛，才把它貼在盒子上，其實我不知道店員為什麼給我貼紙。\n美心：這是便利商店的活動，買東西只要滿八十元，就會有一張貼紙，四十張貼紙就可以換一個娃娃，而且不用錢。\n以凡：免費？真的連一塊錢都不用付，就可以得到像史努比那樣的娃娃嗎？\n美心：當然是真的。下次你去便利商店，看看門口貼的海報就知道了。這次送的娃娃非常可愛，我擔心很快就換完了！\n以凡：這次？妳的意思是像這樣的活動不只一次嗎？為什麼便利商店要辦這樣的活動呢？\n美心：因為很多人容易被可愛的小東西吸引，所以商人就利用這種心理，做了像尺、牙刷、杯子、盤子這樣的小禮物，上面都有可愛的卡通人物，讓大家常常想去買東西。\n以凡：那麼，有些人想要快點兒得到喜愛的小禮物，只好多花錢買一些不需要的東西吧？\n美心：你說對了！一開始是商人為了吸引顧客，才想出這個辦法的。沒想到小禮物太有吸引力了，後來就變成台灣便利商店的文化了。\n以凡：台灣所有的便利商店都有這樣的活動嗎？\n美心：差不多都有。這類活動對生意的影響很大，只要有「拿貼紙、送禮物」的活動，就會增加不少顧客。\n以凡：聽起來真有趣！以後我也要注意可以換什麼小禮物，這會是我在台灣生活的紀念。\n美心：沒錯。不過，現在請你把貼紙給我，讓我去換史努比吧！",
+    "vietnamese": "Mỹ Tâm: Dĩ Phàm, cái tem dán trên hộp sữa đậu nành của cậu, cho mình được không?\nDĩ Phàm: Cái tem cậu nói là cái nhân viên cửa hàng tiện lợi đưa cho mình đây à?\nMỹ Tâm: Đúng rồi! Mình chỉ thiếu đúng một cái nữa là đổi được một con búp bê Snoopy rồi!\nDĩ Phàm: Cho cậu đấy! Mình thấy nó dễ thương quá nên mới dán lên hộp, thật ra mình chẳng biết sao nhân viên lại đưa tem cho mình.\nMỹ Tâm: Đây là chương trình khuyến mãi của cửa hàng tiện lợi, cứ mua đồ đủ 80 tệ là được một cái tem, 40 cái tem thì đổi được một con búp bê, lại còn không mất tiền nữa.\nDĩ Phàm: Miễn phí á? Thật sự không phải trả dù chỉ một đồng mà có được con búp bê như Snoopy sao?\nMỹ Tâm: Đương nhiên là thật rồi. Lần sau cậu ra cửa hàng tiện lợi, nhìn áp phích dán trước cửa là biết ngay. Búp bê tặng lần này cực kỳ dễ thương, mình sợ nhanh hết hàng lắm!\nDĩ Phàm: Lần này á? Ý cậu là chương trình như thế này không chỉ tổ chức một lần sao? Tại sao cửa hàng tiện lợi lại tổ chức chương trình như vậy?\nMỹ Tâm: Vì nhiều người rất dễ bị thu hút bởi mấy món đồ nhỏ xinh, nên người kinh doanh tận dụng tâm lý này, làm ra những món quà nhỏ như thước kẻ, bàn chải, cốc, đĩa có in hình nhân vật hoạt hình dễ thương để mọi người hay muốn đến mua đồ.\nDĩ Phàm: Thế thì có những người muốn nhanh chóng có được món quà yêu thích, đành phải bỏ tiền mua mấy thứ không cần thiết nhỉ?\nMỹ Tâm: Cậu nói chuẩn luôn! Ban đầu là do người kinh doanh muốn thu hút khách hàng nên mới nghĩ ra cách này. Không ngờ quà nhỏ lại có sức hút lớn quá, sau này trở thành văn hóa cửa hàng tiện lợi ở Đài Loan luôn.\nDĩ Phàm: Tất cả các cửa hàng tiện lợi ở Đài Loan đều có chương trình như vậy sao?\nMỹ Tâm: Hầu như đều có cả. Loại hoạt động này ảnh hưởng rất lớn đến việc kinh doanh, cứ có chương trình 'tích tem, tặng quà' là lượng khách tăng lên đáng kể.\nDĩ Phàm: Nghe thú vị thật đấy! Sau này mình cũng phải để ý xem có thể đổi món quà nhỏ nào, đó sẽ là kỷ niệm thời gian mình sống ở Đài Loan.\nMỹ Tâm: Đúng rồi. Nhưng mà bây giờ cậu đưa tem cho mình trước đi, để mình đi đổi Snoopy nhé!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "宜文，妳貼在豆漿盒子上的那張貼紙，可以給我嗎？",
+        "start_time": 0.0,
+        "end_time": 6.81
+      },
+      {
+        "id": 2,
+        "text": "你说的贴纸是便利商店店员给我的这张吗?",
+        "start_time": 6.81,
+        "end_time": 12.21
+      },
+      {
+        "id": 3,
+        "text": "是啊,我只差一张,就能换一个石奴笔网网了。",
+        "start_time": 12.21,
+        "end_time": 17.81
+      },
+      {
+        "id": 4,
+        "text": "给你吧,我觉得他很可爱,才把它贴在盒子上。",
+        "start_time": 17.81,
+        "end_time": 24.01
+      },
+      {
+        "id": 5,
+        "text": "其实,我不知道店员为什么给我贴纸。",
+        "start_time": 24.01,
+        "end_time": 29.21
+      },
+      {
+        "id": 6,
+        "text": "这是便利商店的活动。买东西,只要买80元,就会有一张贴纸。",
+        "start_time": 29.21,
+        "end_time": 37.21
+      },
+      {
+        "id": 7,
+        "text": "40张贴纸,就可以换一个网网,而且不用钱。",
+        "start_time": 37.21,
+        "end_time": 42.81
+      },
+      {
+        "id": 8,
+        "text": "免费,真的连一块钱都不用付,就可以得到像是奴笔那样的娃娃吗?",
+        "start_time": 42.81,
+        "end_time": 50.81
+      },
+      {
+        "id": 9,
+        "text": "当然是真的。下次,你去便利商店看看门口贴的海报,就知道了。",
+        "start_time": 50.81,
+        "end_time": 58.81
+      },
+      {
+        "id": 10,
+        "text": "这次送的娃娃非常可爱,我担心,很快就换完了。",
+        "start_time": 58.81,
+        "end_time": 65.21
+      },
+      {
+        "id": 11,
+        "text": "这次,你的意思是像这样的活动不止一次吗?",
+        "start_time": 65.21,
+        "end_time": 70.81
+      },
+      {
+        "id": 12,
+        "text": "为什么便利商店要版这样的活动呢?",
+        "start_time": 70.81,
+        "end_time": 74.81
+      },
+      {
+        "id": 13,
+        "text": "因为,很多人容易被可爱的小东西吸引,所以商人就利用这种心理,做了像纸、牙刷、杯子、盘子,这样的小礼物。",
+        "start_time": 74.81,
+        "end_time": 89.61
+      },
+      {
+        "id": 14,
+        "text": "上面都有可爱的卡通人物,让大家常常想去买东西。",
+        "start_time": 89.61,
+        "end_time": 96.01
+      },
+      {
+        "id": 15,
+        "text": "那么,有些人想要快点得到喜爱的小礼物,只好多花钱,买一些不需要的东西吧。",
+        "start_time": 96.01,
+        "end_time": 105.21
+      },
+      {
+        "id": 16,
+        "text": "你说对了,一开始,是商人为了吸引顾客才想出这个办法的。",
+        "start_time": 105.21,
+        "end_time": 113.01
+      },
+      {
+        "id": 17,
+        "text": "没想到,小礼物太有吸引力了。后来,就变成台湾便利商店的文化了。",
+        "start_time": 113.01,
+        "end_time": 121.61
+      },
+      {
+        "id": 18,
+        "text": "台湾所有的便利商店都有这样吸引人的活动吗?",
+        "start_time": 121.61,
+        "end_time": 126.81
+      },
+      {
+        "id": 19,
+        "text": "差不多都有,这类活动对生意的影响很大,只要有拿贴纸送礼物的活动,这会增加不少顾客。",
+        "start_time": 126.81,
+        "end_time": 138.81
+      },
+      {
+        "id": 20,
+        "text": "听起来真有趣,以后,我也要注意可以换什么小礼物,这会是我在台湾生活的纪念。",
+        "start_time": 139.21,
+        "end_time": 148.41
+      },
+      {
+        "id": 21,
+        "text": "没错,不过,现在请你把贴纸给我,让我去换史奴笔吧。",
+        "start_time": 148.41,
+        "end_time": 156.01
+      }
+    ]
+  },
+  "99": {
+    "content": "美心：可欣，已經十二點多了，妳明天早上不是有課嗎？快點兒去睡吧！\n可欣：我還不能睡。後天日本歷史的考試要從第五課考到第八課，我還有十幾頁沒念完。\n美心：可是妳最近都只吃三明治，又很晚才睡，這樣對身體不好吧？\n可欣：沒辦法。這門課除了有課堂小考，期末還要考口試和寫一篇作文。要是不用功一點兒，就會被當的！\n美心：聽起來很辛苦，妳為什麼要修這門課呢？\n可欣：因為那位教授的知識很豐富，教法也很好。\n美心：我們義大利文系的課好像比較輕鬆。這學期我沒修多少課，只有一門文法課要考筆試，其他兩門課只要交報告就好了。\n可欣：如果沒有期末考，教授怎麼給你們成績呢？\n美心：只要平常認真上課，多查字典，把他要我們翻譯的文章翻好，期末成績就不會太差。\n可欣：怎麼這麼好！上次考試我太緊張，有幾題沒寫完，考得比較差，這次我一定要更努力！\n美心：我小時候也很怕考試，有時候一緊張就吃不下飯，現在好多了。\n可欣：我覺得平常就應該多讀書，讓自己的能力更好，將來才比較容易找到好工作。\n美心：念書當然很重要，可是妳今天念的書已經夠多了，現在最重要的是睡覺喔！\n可欣：好好好，我把這一頁念完就去洗澡、睡覺，明天再加油吧！",
+    "vietnamese": "Mỹ Tâm: Khả Hân ơi, đã hơn mười hai giờ rồi, sáng mai cậu chẳng phải có tiết học sao? Mau đi ngủ đi!\nKhả Hân: Mình chưa ngủ được. Ngày kia thi lịch sử Nhật Bản thi từ bài 5 đến bài 8, mình vẫn còn hơn chục trang chưa học xong.\nMỹ Tâm: Nhưng gần đây cậu toàn ăn bánh mì kẹp, lại ngủ rất muộn, như vậy không tốt cho sức khỏe đâu nhé?\nKhả Hân: Hết cách rồi. Môn này ngoài bài kiểm tra nhỏ trên lớp, cuối kỳ còn phải thi vấn đáp và viết một bài luận nữa. Nếu không chăm chỉ hơn chút là bị trượt ngay!\nMỹ Tâm: Nghe vất vả quá, sao cậu lại đăng ký học môn này thế?\nKhả Hân: Vì vị giáo sư đó kiến thức rất uyên bác, cách dạy cũng rất hay.\nMỹ Tâm: Các môn ở khoa tiếng Ý bọn mình có vẻ nhẹ nhàng hơn. Học kỳ này mình không học nhiều môn, chỉ có một môn ngữ pháp phải thi viết, hai môn kia chỉ cần nộp báo cáo là được rồi.\nKhả Hân: Nếu không có thi cuối kỳ thì giáo sư chấm điểm cho các cậu thế nào?\nMỹ Tâm: Chỉ cần bình thường chăm chú nghe giảng, chịu khó tra từ điển, dịch tốt bài thầy giao là điểm cuối kỳ sẽ không tệ đâu.\nKhả Hân: Sướng thế! Lần thi trước mình căng thẳng quá, có mấy câu chưa làm kịp nên điểm hơi kém, lần này mình nhất định phải cố gắng hơn!\nMỹ Tâm: Hồi nhỏ mình cũng rất sợ thi cử, có lúc căng thẳng đến mức ăn không nổi, giờ đỡ nhiều rồi.\nKhả Hân: Mình nghĩ bình thường nên chịu khó đọc sách, nâng cao năng lực của bản thân, sau này mới dễ tìm được công việc tốt.\nMỹ Tâm: Học hành đương nhiên rất quan trọng, nhưng hôm nay cậu học thế là đủ nhiều rồi, việc quan trọng nhất bây giờ là đi ngủ đấy!\nKhả Hân: Rồi rồi rồi, mình đọc nốt trang này rồi đi tắm, đi ngủ, mai lại cố gắng tiếp vậy!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "可惜已经十二点多了。你明天早上不是有课吗?",
+        "start_time": 0.0,
+        "end_time": 7.0
+      },
+      {
+        "id": 2,
+        "text": "快点去睡吧。",
+        "start_time": 7.0,
+        "end_time": 9.0
+      },
+      {
+        "id": 3,
+        "text": "我还不能睡,后天日本历史的考试要从第五课考到第八课。",
+        "start_time": 9.0,
+        "end_time": 16.0
+      },
+      {
+        "id": 4,
+        "text": "我还有十几夜没念完。",
+        "start_time": 16.0,
+        "end_time": 19.0
+      },
+      {
+        "id": 5,
+        "text": "可是你最近都只吃三明治,又很晚才睡,这样对身体不好吧。",
+        "start_time": 19.0,
+        "end_time": 27.0
+      },
+      {
+        "id": 6,
+        "text": "没办法,这门课除了有课堂小考,期末还要考考考试和写一篇作文。",
+        "start_time": 27.0,
+        "end_time": 35.0
+      },
+      {
+        "id": 7,
+        "text": "要是不用公一点,就会被淡的。",
+        "start_time": 35.0,
+        "end_time": 39.0
+      },
+      {
+        "id": 8,
+        "text": "听起来很辛苦,你为什么要收这门课呢?",
+        "start_time": 39.0,
+        "end_time": 43.0
+      },
+      {
+        "id": 9,
+        "text": "因为那位教授的知识很丰富,教法也很好。",
+        "start_time": 43.0,
+        "end_time": 49.0
+      },
+      {
+        "id": 10,
+        "text": "我们意大利文系的课,好像比较轻松。",
+        "start_time": 49.0,
+        "end_time": 54.0
+      },
+      {
+        "id": 11,
+        "text": "这学期我没修多少课,只有一门文法课要考比试,其他两门课只要交报告就好了。",
+        "start_time": 54.0,
+        "end_time": 64.0
+      },
+      {
+        "id": 12,
+        "text": "如果没有期末考,教授怎么给你们成绩呢?",
+        "start_time": 64.0,
+        "end_time": 69.0
+      },
+      {
+        "id": 13,
+        "text": "只要平常认真上课,多查字点。",
+        "start_time": 69.0,
+        "end_time": 73.0
+      },
+      {
+        "id": 14,
+        "text": "把它要我们翻译的文章翻好,期末成绩就不会太差。",
+        "start_time": 73.0,
+        "end_time": 80.0
+      },
+      {
+        "id": 15,
+        "text": "怎么这么好?上次考试我太紧张,有几题没写完,考的比较差,这次我一定要更努力。",
+        "start_time": 80.0,
+        "end_time": 91.0
+      },
+      {
+        "id": 16,
+        "text": "我小时候也很怕考试,有时候一紧张就吃不下饭,现在好多了。",
+        "start_time": 91.0,
+        "end_time": 99.0
+      },
+      {
+        "id": 17,
+        "text": "我觉得平常就应该多读书,让自己的能力更好,将来才比较容易找到好工作。",
+        "start_time": 99.0,
+        "end_time": 108.0
+      },
+      {
+        "id": 18,
+        "text": "念书当然很重要,可是你今天念的书已经够多了。",
+        "start_time": 108.0,
+        "end_time": 114.0
+      },
+      {
+        "id": 19,
+        "text": "现在最重要的是睡觉哦。",
+        "start_time": 114.0,
+        "end_time": 117.0
+      },
+      {
+        "id": 20,
+        "text": "好,好,我把这一夜念完就去洗澡睡觉,明天再加油吧。",
+        "start_time": 117.0,
+        "end_time": 124.0
+      }
+    ]
+  },
+  "100": {
+    "content": "可欣：妳怎麼了？生病了嗎？\n美心：我鼻子很不舒服，感冒一個星期了。不但頭痛，而且還拉肚子。等一下要去看病。\n可欣：我陪妳去吧！不過妳老是不運動，對身體不好喔！\n美心：我知道這樣的壞習慣應該改一改，可是……\n良介：我要去健身房運動，要不要一起去？\n美心：我從小就最討厭運動，每次上體育課，老師都要我們在操場上，一下子跑、一下子跳，我的腿跟脖子都痛死了。\n良介：妳太誇張了！體育課都是比較輕鬆的運動啊！\n美心：可是有一次老師要我們跑一千五百公尺，跑到一半，我就覺得好像快死了，老師趕快叫救護車把我送到醫院，才救了我一命呢！\n可欣：現在我知道妳為什麼這麼討厭運動了！\n良介：其實健身沒有妳想的那麼難，只要每天照健身教練說的做，就會越做越輕鬆的。\n可欣：我最近變胖了，健身能讓我瘦一點兒嗎？\n良介：健身也許能讓妳的體重減一、兩公斤，不過，最重要的目的是讓妳身體健康啊！\n美心：我覺得健身太累了，要我跳幾下還可以，跑操場就沒辦法了。\n可欣：對啊！我不是十七、八歲的年輕人，太累的運動我也不喜歡。\n良介：妳還是年輕人啊！而且健身跟年紀沒什麼關係，男人、女人、老人、小孩都應該多運動。\n可欣：聽說常健身的人不能亂吃，應該吃什麼？要吃多少？他們都非常注意。\n美心：這個我知道！比如說，多吃新鮮的青菜、水果，少吃漢堡、薯條、餅乾。\n良介：飲食最好也要少油、少鹽、少糖。如果渴了，也別喝可樂，喝開水比較健康，還可以省錢呢！\n可欣：好的生活習慣也是很重要的，像我哥哥常常開夜車，早上來不及吃早餐就去上班了。\n良介：這樣對身體不好喔！三餐很重要，特別是早餐。我聽德國人說，早餐要吃得像國王一樣好。\n可欣：說了這麼多，美心，妳到底要不要跟我們去健身呢？\n美心：要啊！等感冒好了就去，希望我們都可以健健康康地活到一百歲喔！\n良介：太好了！我就先訓練妳慢跑吧。",
+    "vietnamese": "Khả Hân: Cậu bị sao thế? Ốm rồi à?\nMỹ Tâm: Mũi mình khó chịu lắm, cảm cúm cả tuần rồi. Không những đau đầu mà còn bị đau bụng đi ngoài nữa. Lát nữa mình phải đi khám bệnh.\nKhả Hân: Để mình đi cùng cậu! Nhưng mà cậu cứ lười vận động mãi thế không tốt cho sức khỏe đâu nhé!\nMỹ Tâm: Mình biết thói quen xấu này nên sửa đi, nhưng mà...\nLương Giới: Mình sắp đi phòng gym tập thể dục, hai cậu có đi cùng không?\nMỹ Tâm: Từ nhỏ mình đã ghét nhất là thể thao, mỗi lần học thể dục, thầy đều bắt bọn mình ra sân tập, lúc thì chạy, lúc thì nhảy, chân với cổ mình đau muốn chết luôn.\nLương Giới: Cậu nói quá rồi! Tiết thể dục toàn là mấy bài vận động nhẹ nhàng mà!\nMỹ Tâm: Nhưng có một lần thầy bắt bọn mình chạy 1.500 mét, chạy được nửa đường mình thấy cứ như sắp chết đến nơi, thầy vội vàng gọi xe cấp cứu đưa mình vào bệnh viện mới cứu được mạng mình đấy!\nKhả Hân: Giờ thì mình hiểu sao cậu lại ghét thể thao đến thế rồi!\nLương Giới: Thật ra tập gym không khó như cậu nghĩ đâu, chỉ cần mỗi ngày làm theo lời huấn luyện viên thì tập càng ngày sẽ càng thấy nhẹ nhàng.\nKhả Hân: Gần đây mình béo lên rồi, tập gym có giúp mình gầy đi chút nào không?\nLương Giới: Tập gym có thể giúp cậu giảm được một hai cân, nhưng mục đích quan trọng nhất vẫn là giúp cơ thể cậu khỏe mạnh mà!\nMỹ Tâm: Mình thấy tập gym mệt quá, bảo mình nhảy vài cái thì còn được, chứ chạy quanh sân thì chịu thôi.\nKhả Hân: Đúng đấy! Mình đâu phải thanh niên mười bảy mười tám tuổi nữa, mấy môn vận động mệt quá mình cũng không thích.\nLương Giới: Cậu vẫn còn trẻ mà! Hơn nữa tập thể dục chẳng liên quan gì đến tuổi tác cả, đàn ông, phụ nữ, người già, trẻ nhỏ đều nên vận động nhiều.\nKhả Hân: Nghe nói người hay tập gym không được ăn lung tung, nên ăn gì, ăn bao nhiêu họ đều rất chú ý.\nMỹ Tâm: Cái này mình biết! Ví dụ như ăn nhiều rau xanh, hoa quả tươi, ăn ít bánh mì kẹp thịt, khoai tây chiên, bánh quy.\nLương Giới: Ăn uống tốt nhất cũng nên ít dầu, ít muối, ít đường. Nếu khát cũng đừng uống nước ngọt có ga, uống nước lọc vừa tốt cho sức khỏe lại còn tiết kiệm tiền nữa!\nKhả Hân: Thói quen sinh hoạt tốt cũng rất quan trọng, như anh trai mình hay thức khuya làm việc, sáng chẳng kịp ăn sáng đã phải đi làm rồi.\nLương Giới: Như vậy không tốt cho sức khỏe đâu nhé! Ba bữa ăn rất quan trọng, đặc biệt là bữa sáng. Mình nghe người Đức nói, bữa sáng phải ăn ngon như một vị vua.\nKhả Hân: Nói nãy giờ rồi, Mỹ Tâm, rốt cuộc cậu có đi tập gym với bọn mình không?\nMỹ Tâm: Có chứ! Đợi khỏi cảm là đi ngay, hy vọng tất cả chúng ta đều có thể sống khỏe mạnh đến một trăm tuổi nhé!\nLương Giới: Tuyệt quá! Vậy mình sẽ huấn luyện cậu chạy bộ trước nhé.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "你怎麼了？生病了嗎？",
+        "start_time": 0.0,
+        "end_time": 3.47
+      },
+      {
+        "id": 2,
+        "text": "我鼻子很不舒服,感冒一个星期了,不但头痛,而且还拉肚子,等一下要去看病。",
+        "start_time": 3.47,
+        "end_time": 13.47
+      },
+      {
+        "id": 3,
+        "text": "我陪你去吧,不过你老师不运动,对身体不好哦。",
+        "start_time": 13.47,
+        "end_time": 19.47
+      },
+      {
+        "id": 4,
+        "text": "我知道这样的坏习惯应该改一改,可是...",
+        "start_time": 19.47,
+        "end_time": 25.47
+      },
+      {
+        "id": 5,
+        "text": "我要去健身房运动,要不要一起去?",
+        "start_time": 25.47,
+        "end_time": 30.47
+      },
+      {
+        "id": 6,
+        "text": "我从小就最讨厌运动,每次上体育课,老师都要我们在操场上,一下子跑,一下子跳。",
+        "start_time": 30.47,
+        "end_time": 41.47
+      },
+      {
+        "id": 7,
+        "text": "我的腿跟脖子都痛死了。",
+        "start_time": 41.47,
+        "end_time": 44.47
+      },
+      {
+        "id": 8,
+        "text": "你太夸张了,体育课都是比较轻松的运动了。",
+        "start_time": 44.47,
+        "end_time": 50.47
+      },
+      {
+        "id": 9,
+        "text": "可是,有一次,老师要我们跑1500公尺。好到一半,我就觉得好像快死了。",
+        "start_time": 50.47,
+        "end_time": 60.47
+      },
+      {
+        "id": 10,
+        "text": "老师,赶快叫救护车,把我送到医院,才救了我一命呢。",
+        "start_time": 60.47,
+        "end_time": 67.47
+      },
+      {
+        "id": 11,
+        "text": "现在我知道你为什么这么讨厌运动了。",
+        "start_time": 67.47,
+        "end_time": 72.47
+      },
+      {
+        "id": 12,
+        "text": "其实,健身没有你想得那么难,只要每天照健身教练说的做,就会越做越轻松的。",
+        "start_time": 72.47,
+        "end_time": 84.47
+      },
+      {
+        "id": 13,
+        "text": "我最近变胖了,健身能让我受一点吗?",
+        "start_time": 84.47,
+        "end_time": 89.47
+      },
+      {
+        "id": 14,
+        "text": "健身也许能让你的体重简易两公斤。",
+        "start_time": 89.47,
+        "end_time": 94.47
+      },
+      {
+        "id": 15,
+        "text": "不过,最重要的目的是让你身体健康啊。",
+        "start_time": 94.47,
+        "end_time": 99.47
+      },
+      {
+        "id": 16,
+        "text": "我觉得,健身太累了,要我跳几下还可以,好操场就没办法了。",
+        "start_time": 99.47,
+        "end_time": 109.94
+      },
+      {
+        "id": 17,
+        "text": "对啊,我不是17、8岁的年轻人,太累的运动,我也不喜欢。",
+        "start_time": 109.94,
+        "end_time": 116.94
+      },
+      {
+        "id": 18,
+        "text": "你还是年轻人啊,而且健身跟年纪没什么关系。",
+        "start_time": 116.94,
+        "end_time": 123.94
+      },
+      {
+        "id": 19,
+        "text": "男人、女人、老人、小孩都应该多运动。",
+        "start_time": 123.94,
+        "end_time": 130.94
+      },
+      {
+        "id": 20,
+        "text": "听说,常健身的人不能乱吃,应该吃什么,要吃多少,他们都非常注意。",
+        "start_time": 130.94,
+        "end_time": 139.94
+      },
+      {
+        "id": 21,
+        "text": "这个我知道,比如说,多吃新鲜的青菜水果,少吃汉堡、树条、饼干。",
+        "start_time": 139.94,
+        "end_time": 149.94
+      },
+      {
+        "id": 22,
+        "text": "饮食最好也要少油、少盐、少糖。",
+        "start_time": 149.94,
+        "end_time": 155.94
+      },
+      {
+        "id": 23,
+        "text": "如果可乐,也别喝可乐。喝开水比较健康,还可以省钱呢。",
+        "start_time": 155.94,
+        "end_time": 163.94
+      },
+      {
+        "id": 24,
+        "text": "好的生活习惯也是很重要的。",
+        "start_time": 163.94,
+        "end_time": 166.94
+      },
+      {
+        "id": 25,
+        "text": "像我哥哥长开夜车,早上就起不来,有时候来不及吃早餐就去上班了。",
+        "start_time": 166.94,
+        "end_time": 174.94
+      },
+      {
+        "id": 26,
+        "text": "这样对身体不好哦,三餐很重要,特别是早餐。",
+        "start_time": 174.94,
+        "end_time": 181.94
+      },
+      {
+        "id": 27,
+        "text": "我听德国人说,早餐要吃的像国王一样好。",
+        "start_time": 181.94,
+        "end_time": 188.94
+      },
+      {
+        "id": 28,
+        "text": "说了这么多,美心,你到底要不要跟我们去健身呢?",
+        "start_time": 188.94,
+        "end_time": 194.94
+      },
+      {
+        "id": 29,
+        "text": "要啊,等感冒好了,就去。",
+        "start_time": 194.94,
+        "end_time": 198.94
+      },
+      {
+        "id": 30,
+        "text": "希望我们都可以健健康康的活到一百岁哦。",
+        "start_time": 198.94,
+        "end_time": 204.94
+      }
+    ]
+  },
+  "101": {
+    "content": "以凡：最近校園裡擺了很多攤子，攤子前面站了不少學生，他們在做什麼啊？\n良介：每個學期開學的時候，學生社團的社員都會給新生介紹自己的社團，讓新生知道他們有什麼活動。\n以凡：聽起來很有意思，我們過去看看吧！\n良介：這麼多社團，我不知道怎麼選擇。\n以凡：對啊！每個社團看起來都很吸引人，真的很難立刻決定。除了鋼琴社，我也想參加書法社和中國功夫社。\n良介：看不出來你對中華文化這麼感興趣！\n以凡：我覺得中國書法是一種藝術。參加書法社可以讓我認識更多漢字。\n良介：那中國功夫社呢？\n以凡：中國功夫社嘛……我覺得中國功夫好厲害，如果學會了就可以保護自己，讓自己變得更勇敢。你呢？\n良介：我想參加吉他社或是愛心服務社。\n以凡：這兩個社團非常不一樣，你為什麼都有興趣？\n良介：我以前學過吉他，但是太久沒練習，很多技巧都忘了，我想複習複習。愛心服務社嘛……\n以凡：我知道，你想幫助需要幫助的人。\n良介：沒錯，我們都生活在同一個地球上，本來就應該互相幫助。\n以凡：沒想到你想得這麼多！那麼要跟誰談戀愛，你想好了沒有？\n良介：你別開玩笑了！",
+    "vietnamese": "Dĩ Phàm: Gần đây trong khuôn viên trường bày rất nhiều gian hàng, trước gian hàng có không ít sinh viên đứng, họ đang làm gì thế?\nLương Giới: Mỗi dịp đầu học kỳ, thành viên các câu lạc bộ sinh viên đều giới thiệu câu lạc bộ của mình cho tân sinh viên, để các bạn mới biết họ có những hoạt động gì.\nDĩ Phàm: Nghe thú vị đấy, chúng mình qua xem thử đi!\nLương Giới: Nhiều câu lạc bộ thế này, mình chẳng biết chọn cái nào.\nDĩ Phàm: Đúng vậy! Câu lạc bộ nào trông cũng hấp dẫn, thật khó để quyết định ngay. Ngoài câu lạc bộ piano, mình còn muốn tham gia câu lạc bộ thư pháp và câu lạc bộ võ thuật Trung Quốc nữa.\nLương Giới: Không ngờ cậu lại hứng thú với văn hóa Trung Hoa đến thế!\nDĩ Phàm: Mình thấy thư pháp Trung Quốc là một loại hình nghệ thuật. Tham gia câu lạc bộ thư pháp giúp mình biết thêm nhiều chữ Hán hơn.\nLương Giới: Thế còn câu lạc bộ võ thuật Trung Quốc thì sao?\nDĩ Phàm: Câu lạc bộ võ thuật Trung Quốc à... Mình thấy võ thuật Trung Quốc rất lợi hại, nếu học được thì có thể tự bảo vệ bản thân, giúp mình trở nên dũng cảm hơn. Còn cậu thì sao?\nLương Giới: Mình muốn tham gia câu lạc bộ guitar hoặc câu lạc bộ tình nguyện.\nDĩ Phàm: Hai câu lạc bộ này khác hẳn nhau, sao cậu lại hứng thú cả hai thế?\nLương Giới: Trước đây mình từng học guitar, nhưng lâu quá không luyện tập nên quên hết nhiều kỹ thuật rồi, mình muốn ôn lại. Còn câu lạc bộ tình nguyện thì...\nDĩ Phàm: Mình biết rồi, cậu muốn giúp đỡ những người cần giúp đỡ.\nLương Giới: Đúng vậy, chúng ta đều sống trên cùng một Trái Đất, vốn dĩ nên giúp đỡ lẫn nhau.\nDĩ Phàm: Không ngờ cậu lại suy nghĩ sâu sắc như vậy! Thế còn chuyện yêu đương với ai, cậu đã nghĩ xong chưa?\nLương Giới: Cậu đừng có trêu mình nữa!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "最近校园里摆了很多摊子,摊子前面占了不少学生。",
+        "start_time": 0.0,
+        "end_time": 6.0
+      },
+      {
+        "id": 2,
+        "text": "他们在做什么?",
+        "start_time": 6.0,
+        "end_time": 9.0
+      },
+      {
+        "id": 3,
+        "text": "每个学期开学的时候,学生社团的社员都会给新生介绍自己的社团,",
+        "start_time": 9.0,
+        "end_time": 19.0
+      },
+      {
+        "id": 4,
+        "text": "让新生知道他们有什么活动。",
+        "start_time": 19.0,
+        "end_time": 23.0
+      },
+      {
+        "id": 5,
+        "text": "听起来很有意思,我们过去看看吧。",
+        "start_time": 23.0,
+        "end_time": 28.0
+      },
+      {
+        "id": 6,
+        "text": "这么多社团,我不知道怎么选择。",
+        "start_time": 28.0,
+        "end_time": 33.0
+      },
+      {
+        "id": 7,
+        "text": "对呀,每个社团看起来都很吸引人,真的很难立刻决定。",
+        "start_time": 33.0,
+        "end_time": 40.0
+      },
+      {
+        "id": 8,
+        "text": "除了钢琴社,我也想参加书法社和中国功夫社。",
+        "start_time": 40.0,
+        "end_time": 47.0
+      },
+      {
+        "id": 9,
+        "text": "看不出来,你对中华文化这么感兴趣。",
+        "start_time": 47.0,
+        "end_time": 52.0
+      },
+      {
+        "id": 10,
+        "text": "我觉得中国书法是一种艺术,参加书法社,可以让我认识更多汉字。",
+        "start_time": 52.0,
+        "end_time": 61.0
+      },
+      {
+        "id": 11,
+        "text": "那中国功夫社呢?",
+        "start_time": 61.0,
+        "end_time": 65.0
+      },
+      {
+        "id": 12,
+        "text": "中国功夫社吗?",
+        "start_time": 65.0,
+        "end_time": 68.0
+      },
+      {
+        "id": 13,
+        "text": "我觉得中国功夫好厉害,如果学会了,就可以保护自己,让自己变得更勇敢。",
+        "start_time": 68.0,
+        "end_time": 78.0
+      },
+      {
+        "id": 14,
+        "text": "你呢?",
+        "start_time": 78.0,
+        "end_time": 80.0
+      },
+      {
+        "id": 15,
+        "text": "我想参加吉他社,或是爱心服务社。",
+        "start_time": 80.0,
+        "end_time": 86.0
+      },
+      {
+        "id": 16,
+        "text": "这两个社团非常不一样,你为什么都有兴趣。",
+        "start_time": 86.0,
+        "end_time": 92.0
+      },
+      {
+        "id": 17,
+        "text": "我以前学过吉他,但是太久没练习,很多技巧都忘了。",
+        "start_time": 92.0,
+        "end_time": 100.0
+      },
+      {
+        "id": 18,
+        "text": "我想复习复习。",
+        "start_time": 100.0,
+        "end_time": 102.0
+      },
+      {
+        "id": 19,
+        "text": "爱心服务社吗?",
+        "start_time": 102.0,
+        "end_time": 105.0
+      },
+      {
+        "id": 20,
+        "text": "我知道,你想帮助需要帮助的人。",
+        "start_time": 105.0,
+        "end_time": 110.0
+      },
+      {
+        "id": 21,
+        "text": "没错,我们都生活在同一个地球上,本来就应该互相帮助。",
+        "start_time": 110.0,
+        "end_time": 118.0
+      },
+      {
+        "id": 22,
+        "text": "没想到你想得这么多。",
+        "start_time": 118.0,
+        "end_time": 121.0
+      },
+      {
+        "id": 23,
+        "text": "那么要跟谁谈恋爱,你想好了没有,你别开玩笑了。",
+        "start_time": 121.0,
+        "end_time": 129.0
+      }
+    ]
+  },
+  "102": {
+    "content": "美心：我大哥今年六月就大學畢業了，他計畫去英國念研究所。\n可欣：他想研究什麼呢？\n美心：他對藝術、文化很有興趣，英國的大學有很多這樣的課程，等收到學校的通知，就要去留學了。\n可欣：出國念書很好啊！念了研究所，將來也比較容易找到工作。\n美心：聽說有些念廣告或是服裝設計的人，還沒畢業就找到工作了。\n可欣：好厲害喔！不過，我覺得興趣也很重要，如果工作太無聊，我一定會想換工作的。\n美心：妳對日語有興趣，而且成績很好，應該繼續念研究所，將來當教授啊！\n可欣：我是有這樣的想法。妳呢？妳的課上得怎麼樣？\n美心：除了翻譯課比較難，聽力跟會話課的成績都不錯。\n可欣：台灣好像只有一、兩所大學的外語學院有義大利文系，畢業後應該不難找工作吧？\n美心：也許不像念哲學、歷史的那麼難，可是沒有其他的專業能力，想找到好工作也是很困難的。\n可欣：我覺得日語老師是很好的職業，所以從下個月起，我就要去當王教授的助理，向他學習怎麼教日文。妳呢？妳希望將來的職業是什麼？\n美心：說真的，我只想去貿易公司上班，當一個小職員就好了。\n可欣：真的？妳不想自己當老闆嗎？\n美心：當老闆太累了！像我爸爸是保險公司的經理，管理三十多個員工，不但常常開會、加班，還要做市場研究。\n可欣：他要負責這麼多事情，真的太累了，難怪妳不想當老闆。\n美心：最近他也覺得體力越來越差，做不了那麼多事了，所以想要早一點兒退休。\n可欣：快上課了，我們別想那麼多了。到底要找什麼工作，等大四再說吧。",
+    "vietnamese": "Mỹ Tâm: Anh cả mình tháng Sáu năm nay tốt nghiệp đại học rồi, anh ấy dự định sang Anh học cao học.\nKhả Hân: Anh ấy muốn nghiên cứu ngành gì thế?\nMỹ Tâm: Anh ấy rất hứng thú với nghệ thuật và văn hóa, các trường đại học ở Anh có nhiều khóa học như vậy lắm, đợi nhận được giấy báo của trường là sẽ đi du học thôi.\nKhả Hân: Đi du học tốt quá! Học cao học xong sau này cũng dễ tìm việc hơn.\nMỹ Tâm: Nghe nói có mấy người học quảng cáo hay thiết kế thời trang chưa tốt nghiệp đã tìm được việc rồi đấy.\nKhả Hân: Giỏi thật đấy! Nhưng mà mình thấy đam mê cũng rất quan trọng, nếu công việc nhàm chán quá mình nhất định sẽ muốn đổi việc.\nMỹ Tâm: Cậu có hứng thú với tiếng Nhật, lại học rất giỏi, nên học tiếp cao học để sau này làm giáo sư đi!\nKhả Hân: Mình cũng có suy nghĩ đó. Còn cậu thì sao? Việc học trên lớp của cậu thế nào rồi?\nMỹ Tâm: Ngoài môn dịch hơi khó ra thì điểm môn nghe và hội thoại đều khá tốt.\nKhả Hân: Đài Loan hình như chỉ có một hai trường đại học có khoa tiếng Ý trong học viện ngoại ngữ, tốt nghiệp xong chắc không khó tìm việc đâu nhỉ?\nMỹ Tâm: Có lẽ không khó bằng học triết học hay lịch sử, nhưng nếu không có năng lực chuyên môn khác thì muốn tìm được việc tốt cũng khó lắm.\nKhả Hân: Mình thấy giáo viên tiếng Nhật là một nghề rất tốt, nên từ tháng sau mình sẽ đi làm trợ giảng cho giáo sư Vương để học cách dạy tiếng Nhật từ thầy. Còn cậu? Cậu mong muốn tương lai làm nghề gì?\nMỹ Tâm: Nói thật, mình chỉ muốn vào công ty thương mại đi làm, làm một nhân viên bình thường là được rồi.\nKhả Hân: Thật á? Cậu không muốn tự làm sếp sao?\nMỹ Tâm: Làm sếp mệt lắm! Như bố mình làm giám đốc công ty bảo hiểm, quản lý hơn ba mươi nhân viên, không những suốt ngày họp hành, tăng ca mà còn phải nghiên cứu thị trường nữa.\nKhả Hân: Bác ấy phải chịu trách nhiệm nhiều việc như vậy, đúng là mệt thật, thảo nào cậu không muốn làm sếp.\nMỹ Tâm: Gần đây bố mình cũng thấy sức khỏe ngày càng yếu đi, không làm nổi nhiều việc như trước nữa nên muốn nghỉ hưu sớm một chút.\nKhả Hân: Sắp vào lớp rồi, bọn mình đừng nghĩ nhiều quá nữa. Rốt cuộc tìm công việc gì thì đợi đến năm tư rồi tính sau đi.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "我大哥今年六月就大学毕业了。",
+        "start_time": 0.0,
+        "end_time": 4.0
+      },
+      {
+        "id": 2,
+        "text": "他计划去英国念研究所,他想研究什么呢?",
+        "start_time": 4.0,
+        "end_time": 10.0
+      },
+      {
+        "id": 3,
+        "text": "他对艺术、文化很有兴趣。英国的大学有很多这样的课程。",
+        "start_time": 10.0,
+        "end_time": 18.0
+      },
+      {
+        "id": 4,
+        "text": "等收到学校的通知,就要去留学了。",
+        "start_time": 18.0,
+        "end_time": 22.0
+      },
+      {
+        "id": 5,
+        "text": "出国念书很好啊。",
+        "start_time": 22.0,
+        "end_time": 25.0
+      },
+      {
+        "id": 6,
+        "text": "捏了研究所,将来也比较容易找到工作。",
+        "start_time": 25.0,
+        "end_time": 29.0
+      },
+      {
+        "id": 7,
+        "text": "听说有些念广告,或是服装设计的人,还没毕业,就找到工作了。",
+        "start_time": 29.0,
+        "end_time": 37.0
+      },
+      {
+        "id": 8,
+        "text": "好厉害哦!",
+        "start_time": 37.0,
+        "end_time": 39.0
+      },
+      {
+        "id": 9,
+        "text": "不过,我觉得兴趣也很重要。",
+        "start_time": 39.0,
+        "end_time": 42.0
+      },
+      {
+        "id": 10,
+        "text": "如果工作太无聊,我一定会想换工作的。",
+        "start_time": 42.0,
+        "end_time": 47.0
+      },
+      {
+        "id": 11,
+        "text": "你对日语有兴趣,而且成绩很好。",
+        "start_time": 47.0,
+        "end_time": 51.0
+      },
+      {
+        "id": 12,
+        "text": "应该继续念研究所,将来当教授啊。",
+        "start_time": 51.0,
+        "end_time": 55.0
+      },
+      {
+        "id": 13,
+        "text": "我是有这样的想法。你呢?你的课上的怎么样?",
+        "start_time": 55.0,
+        "end_time": 60.0
+      },
+      {
+        "id": 14,
+        "text": "除了翻译课比较难,听力跟汇华课的成绩都不错。",
+        "start_time": 60.0,
+        "end_time": 66.0
+      },
+      {
+        "id": 15,
+        "text": "台湾好像只有一两所大学的外语学院有意大利文系。",
+        "start_time": 66.0,
+        "end_time": 72.0
+      },
+      {
+        "id": 16,
+        "text": "毕业后应该不难找工作吧。",
+        "start_time": 72.0,
+        "end_time": 75.0
+      },
+      {
+        "id": 17,
+        "text": "也许,不像念哲学类似的那么难,",
+        "start_time": 75.0,
+        "end_time": 80.0
+      },
+      {
+        "id": 18,
+        "text": "可是,没有其他的专业能力,想找到好工作,也是很困难的。",
+        "start_time": 80.0,
+        "end_time": 86.0
+      },
+      {
+        "id": 19,
+        "text": "我觉得,日语老师是很好的职业,所以从下个月起,",
+        "start_time": 86.0,
+        "end_time": 92.0
+      },
+      {
+        "id": 20,
+        "text": "我就要去当网教授的助理,向他学习怎么教日文。",
+        "start_time": 92.0,
+        "end_time": 97.0
+      },
+      {
+        "id": 21,
+        "text": "你呢?你希望将来的职业是什么?",
+        "start_time": 97.0,
+        "end_time": 101.0
+      },
+      {
+        "id": 22,
+        "text": "说真的,我只想去贸易公司上班,当一个小职员就好了。",
+        "start_time": 102.0,
+        "end_time": 108.0
+      },
+      {
+        "id": 23,
+        "text": "真的?你不想自己当老板吗?",
+        "start_time": 108.0,
+        "end_time": 112.0
+      },
+      {
+        "id": 24,
+        "text": "当老板太累了。向我爸爸是保险公司的经理,管理三十多个员工。",
+        "start_time": 112.0,
+        "end_time": 120.0
+      },
+      {
+        "id": 25,
+        "text": "不但常常开会,加班,还要做市场研究。",
+        "start_time": 120.0,
+        "end_time": 125.0
+      },
+      {
+        "id": 26,
+        "text": "他要负责这么多事情,真的太累了。难怪你不想当老板。",
+        "start_time": 125.0,
+        "end_time": 131.0
+      },
+      {
+        "id": 27,
+        "text": "最近,他也觉得体力越来越差,做不了那么多事了。",
+        "start_time": 131.0,
+        "end_time": 137.0
+      },
+      {
+        "id": 28,
+        "text": "所以,想要早一点退休。",
+        "start_time": 137.0,
+        "end_time": 140.0
+      },
+      {
+        "id": 29,
+        "text": "快上课了,我们别想那么多了。",
+        "start_time": 140.0,
+        "end_time": 144.0
+      },
+      {
+        "id": 30,
+        "text": "到底要找什么工作?等大事再说吧。",
+        "start_time": 144.0,
+        "end_time": 148.0
+      }
+    ]
+  },
+  "103": {
+    "content": "店員：您好，要找哪種產品？筆電還是平板？\n良介：你好，請問這兩種有什麼差別？你可以說明一下嗎？\n店員：其實功能都差不多，可是平板比較輕，不少上班族出差時，得隨時處理公司的事情，所以他們比較喜歡買平板。\n良介：你的意思是，帶著筆電出門很麻煩，不如買平板？\n店員：也不一定，大多數的大學生把筆電放在背包裡，不管去圖書館還是咖啡廳，隨時都能做功課、寫報告。\n良介：我好像比較需要這樣的產品。那有沒有輕一點兒的筆電？\n店員：有，請跟我來。您看，這部筆電是最新的，牌子很有名，也非常輕。\n良介：看起來很好用，拿起來也很輕，可是最近電視新聞說這個牌子的筆電不好，很多人都抱怨電池有問題。\n店員：電腦用久了，有問題是正常的。以後有問題的話，您就帶著保證書來，我們會幫您免費修理的。\n良介：這樣啊，不過三萬六千塊貴了一點兒，恐怕我買不起。我改天再來看看，謝謝。\n店員：請等一下！除了傳真機，我們的產品這個禮拜都打八五折，還有「滿三萬送三千」的活動。\n良介：你的意思是打折以後要是超過三萬元，還可以再便宜三千塊嗎？\n店員：沒錯，而且這個活動下禮拜就結束了，請把握機會喔！\n良介：那麼，我只要付大約兩萬八，就能夠把這部筆電帶回家，是嗎？\n店員：是的。我們有白色、黑色、紅色等三種顏色讓客人選擇。\n良介：我要黑色的。\n店員：好的。打折後是兩萬七千六百元，再送您一個真皮的背包。\n良介：謝謝，再見。\n店員：先生，這支手機是您的嗎？",
+    "vietnamese": "Nhân viên: Xin chào quý khách, anh đang tìm loại sản phẩm nào ạ? Laptop hay máy tính bảng?\nLương Giới: Chào bạn, xin hỏi hai loại này có gì khác nhau? Bạn có thể giải thích một chút không?\nNhân viên: Thật ra tính năng đều gần giống nhau, nhưng máy tính bảng nhẹ hơn, nhiều nhân viên văn phòng khi đi công tác phải xử lý việc công ty bất cứ lúc nào nên họ thích mua máy tính bảng hơn.\nLương Giới: Ý bạn là mang laptop ra ngoài rất bất tiện, chi bằng mua máy tính bảng à?\nNhân viên: Cũng không hẳn ạ, phần lớn sinh viên đại học đều để laptop trong ba lô, dù đi thư viện hay quán cà phê đều có thể làm bài tập, viết báo cáo bất cứ lúc nào.\nLương Giới: Mình có vẻ cần loại sản phẩm như thế hơn. Vậy có chiếc laptop nào nhẹ hơn một chút không?\nNhân viên: Có ạ, mời anh đi theo tôi. Anh xem, chiếc laptop này là mẫu mới nhất, thương hiệu rất nổi tiếng, lại cực kỳ nhẹ.\nLương Giới: Trông có vẻ dễ dùng, cầm lên cũng rất nhẹ, nhưng gần đây tin tức trên TV nói laptop hãng này không tốt, nhiều người phàn nàn pin có vấn đề.\nNhân viên: Máy tính dùng lâu rồi có vấn đề là chuyện bình thường ạ. Sau này nếu có trục trặc gì, anh cứ mang theo phiếu bảo hành đến, chúng tôi sẽ sửa chữa miễn phí cho anh.\nLương Giới: Ra vậy, nhưng 36.000 tệ hơi đắt một chút, e là mình không mua nổi. Hôm khác mình quay lại xem nhé, cảm ơn.\nNhân viên: Xin đợi một chút ạ! Ngoại trừ máy fax, tất cả sản phẩm của chúng tôi tuần này đều giảm 15%, còn có chương trình 'mua đủ 30.000 tặng 3.000' nữa.\nLương Giới: Ý bạn là sau khi giảm giá mà vẫn trên 30.000 tệ thì còn được giảm thêm 3.000 tệ nữa sao?\nNhân viên: Đúng vậy ạ, hơn nữa chương trình này tuần sau là kết thúc rồi, anh hãy nắm bắt cơ hội nhé!\nLương Giới: Thế thì mình chỉ cần trả khoảng 28.000 là mang được chiếc laptop này về nhà rồi, đúng không?\nNhân viên: Vâng ạ. Chúng tôi có ba màu trắng, đen, đỏ cho khách hàng lựa chọn.\nLương Giới: Mình lấy màu đen.\nNhân viên: Vâng ạ. Sau khi giảm giá là 27.600 tệ, tặng kèm thêm cho anh một chiếc ba lô da thật nữa.\nLương Giới: Cảm ơn, tạm biệt.\nNhân viên: Thưa anh, chiếc điện thoại này có phải của anh không ạ?",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "您好,要找哪种产品,筆店还是平败。",
+        "start_time": 0.0,
+        "end_time": 5.0
+      },
+      {
+        "id": 2,
+        "text": "你好,请问这两种有什么差别?",
+        "start_time": 5.0,
+        "end_time": 9.0
+      },
+      {
+        "id": 3,
+        "text": "你可以说明一下吗?",
+        "start_time": 9.0,
+        "end_time": 12.0
+      },
+      {
+        "id": 4,
+        "text": "其实功能都差不多,可是平败比较轻,",
+        "start_time": 12.0,
+        "end_time": 16.0
+      },
+      {
+        "id": 5,
+        "text": "不少上班族出差时,得随时处理公司的事情,",
+        "start_time": 16.0,
+        "end_time": 21.0
+      },
+      {
+        "id": 6,
+        "text": "所以他们比较喜欢买平败。",
+        "start_time": 21.0,
+        "end_time": 24.0
+      },
+      {
+        "id": 7,
+        "text": "你的意思是,带着筆店出门很麻烦,不如买平败。",
+        "start_time": 24.0,
+        "end_time": 31.0
+      },
+      {
+        "id": 8,
+        "text": "也不一定。大多数的大学生把筆店放在背包里,",
+        "start_time": 31.0,
+        "end_time": 36.0
+      },
+      {
+        "id": 9,
+        "text": "不管去图书馆还是咖啡厅,随时都能做功课,写报告。",
+        "start_time": 36.0,
+        "end_time": 43.0
+      },
+      {
+        "id": 10,
+        "text": "我好像比较需要这样的产品,那有没有轻一点的筆店?",
+        "start_time": 43.0,
+        "end_time": 50.0
+      },
+      {
+        "id": 11,
+        "text": "有,请跟我来。您看,这部筆店是最新的,",
+        "start_time": 50.0,
+        "end_time": 55.0
+      },
+      {
+        "id": 12,
+        "text": "牌子很有名,也非常轻。",
+        "start_time": 55.0,
+        "end_time": 59.0
+      },
+      {
+        "id": 13,
+        "text": "看起来很好用,拿起来也很轻。",
+        "start_time": 59.0,
+        "end_time": 64.0
+      },
+      {
+        "id": 14,
+        "text": "可是最近电视新闻说,这个牌子的筆店不好,",
+        "start_time": 64.0,
+        "end_time": 69.0
+      },
+      {
+        "id": 15,
+        "text": "很多人都抱怨电池有问题。",
+        "start_time": 69.0,
+        "end_time": 73.0
+      },
+      {
+        "id": 16,
+        "text": "电脑用久了,有问题是正常的。",
+        "start_time": 73.0,
+        "end_time": 76.0
+      },
+      {
+        "id": 17,
+        "text": "以后有问题的话,您就带着保证书来,我们会帮您免费修理的。",
+        "start_time": 76.0,
+        "end_time": 83.0
+      },
+      {
+        "id": 18,
+        "text": "这样啊,不过三万六千块贵了一点,恐怕我买不起。",
+        "start_time": 83.0,
+        "end_time": 91.0
+      },
+      {
+        "id": 19,
+        "text": "我改天再来看看,谢谢。",
+        "start_time": 91.0,
+        "end_time": 95.0
+      },
+      {
+        "id": 20,
+        "text": "请等一下,除了传真机,我们的产品这个礼拜都打八五折,",
+        "start_time": 95.0,
+        "end_time": 101.0
+      },
+      {
+        "id": 21,
+        "text": "还有满三万送三千的活动。",
+        "start_time": 101.0,
+        "end_time": 105.0
+      },
+      {
+        "id": 22,
+        "text": "你的意思是,打折以后要是超过三万元,还可以再便宜三千块吗?",
+        "start_time": 105.0,
+        "end_time": 113.0
+      },
+      {
+        "id": 23,
+        "text": "没错,而且这个活动下礼拜就结束了,请把握机会哦。",
+        "start_time": 113.0,
+        "end_time": 120.0
+      },
+      {
+        "id": 24,
+        "text": "那么,我只要付大约两万八,就能够把这部笔店带回家,是吗?",
+        "start_time": 120.0,
+        "end_time": 128.0
+      },
+      {
+        "id": 25,
+        "text": "是的,我们有白色、黑色、红色等三种颜色,让客人选择。",
+        "start_time": 128.0,
+        "end_time": 135.0
+      },
+      {
+        "id": 26,
+        "text": "我要黑色的。",
+        "start_time": 135.0,
+        "end_time": 138.0
+      },
+      {
+        "id": 27,
+        "text": "好的,打折后是两万七千六百元,再送您一个针皮的背包。",
+        "start_time": 138.0,
+        "end_time": 144.0
+      },
+      {
+        "id": 28,
+        "text": "谢谢,再见。",
+        "start_time": 144.0,
+        "end_time": 147.0
+      },
+      {
+        "id": 29,
+        "text": "先生,这支手机是您的吗?",
+        "start_time": 147.0,
+        "end_time": 149.0
+      }
+    ]
+  },
+  "104": {
+    "content": "可欣：老師對報告的要求真多，所以我的期末報告修改了好幾次，還好最後都完成了，可以開心地放寒假了！\n美心：是啊！我一回去就要幫媽媽打掃，準備過年。\n以凡：過年？我想起來了，是不是中國新年？\n可欣：對，就是中國新年，也叫春節。義大利人不過年嗎？\n以凡：我們過的是一月一號的新年。十二月三十一號跨年那天，熱鬧極了。\n美心：原來是這樣。不過，你知道中國人是怎麼過年的嗎？\n以凡：從來沒聽過……妳們給我介紹一下吧！\n可欣：春節的前一天是「除夕」，除夕前幾天，得把房子打掃乾淨……\n美心：除夕那天下午，我們回到爺爺、奶奶家以後，要先拜拜；等拜完了祖先，家人就聚在一起吃「年夜飯」。\n以凡：年夜飯跟平常吃的飯不一樣嗎？\n可欣：年夜飯特別豐富喔！我媽媽會炸年糕、煮水餃、炒米粉，還會煎一條好吃的魚，可是不能吃完。\n以凡：為什麼不能吃完？\n可欣：因為要「年年有餘」，「餘」跟「魚」都唸yú，有「剩下」的意思。如果年夜飯有剩下的魚，新的一年就會有很多食物。\n美心：除了魚，像年糕、發糕、蘿蔔糕等等，也是過年會吃的食物。\n以凡：這些東西也有特別的意思嗎？\n美心：有啊！年糕代表「年年高升」、發糕是「發財」的意思；吃了蘿蔔糕就會很幸運喔！\n可欣：還要準備「平平安安」的蘋果跟「大吉大利」的橘子。\n以凡：我了解了，真是又特別又豐富的大餐！\n美心：如果你跟我去爺爺奶奶家過年，今年的除夕就更加熱鬧了！\n以凡：我媽媽說，她訂不到機票，寒假不能來看我了。\n可欣：沒關係，等過完年，我帶你去找我舅舅、舅媽，他們很親切，而且舅媽會做義大利麵，你可以吃吃看。\n以凡：好啊！太感謝妳了！\n美心：對了！元宵節那天，我可以帶你去看燈會，有的燈籠上面還畫了十二生肖。\n以凡：十二生肖？\n可欣：對啊！就是鼠、牛、虎、兔、龍、蛇、馬、羊、猴、雞、狗、豬。\n以凡：妳說了這麼多動物，怎麼沒有貓呢？\n美心：有空我們再告訴你十二生肖的故事。你不知道我是屬虎的吧？\n以凡：是嗎？難怪妳那麼愛生氣！",
+    "vietnamese": "Khả Hân: Thầy yêu cầu về bài báo cáo nhiều thật đấy, nên bài báo cáo cuối kỳ của mình phải sửa đi sửa lại mấy lần, may mà cuối cùng cũng xong hết, có thể vui vẻ nghỉ đông rồi!\nMỹ Tâm: Đúng thế! Mình vừa về là phải giúp mẹ dọn dẹp chuẩn bị đón Tết ngay.\nDĩ Phàm: Đón Tết á? Mình nhớ ra rồi, có phải là Tết Nguyên Đán của người Hoa không?\nKhả Hân: Đúng rồi, chính là Tết Nguyên Đán, còn gọi là Xuân Tiết. Người Ý không đón Tết à?\nDĩ Phàm: Bọn mình đón năm mới ngày 1 tháng 1. Hôm giao thừa 31 tháng 12 náo nhiệt cực kỳ.\nMỹ Tâm: Thì ra là thế. Nhưng cậu có biết người Hoa đón Tết thế nào không?\nDĩ Phàm: Chưa nghe bao giờ... Hai cậu giới thiệu cho mình nghe đi!\nKhả Hân: Ngày trước Tết là 'Đêm Giao Thừa (Trừ Tịch)', mấy ngày trước Giao Thừa phải dọn dẹp nhà cửa sạch sẽ...\nMỹ Tâm: Chiều hôm Giao Thừa, sau khi về nhà ông bà nội, bọn mình phải cúng bái trước; cúng tổ tiên xong cả nhà quây quần ăn 'bữa cơm tất niên'.\nDĩ Phàm: Bữa cơm tất niên có khác với bữa cơm bình thường không?\nKhả Hân: Bữa cơm tất niên đặc biệt phong phú nhé! Mẹ mình sẽ rán bánh tổ, luộc sủi cảo, xào miến, còn rán một con cá thật ngon, nhưng không được ăn hết.\nDĩ Phàm: Sao lại không được ăn hết?\nKhả Hân: Vì mong 'niên niên hữu dư', chữ 'dư' và chữ 'ngư' (cá) đều đọc là yú, có nghĩa là 'dư dả'. Nếu bữa tất niên có cá ăn dư lại thì năm mới sẽ có thật nhiều đồ ăn.\nMỹ Tâm: Ngoài cá ra, những món như bánh tổ, bánh phát tài, bánh củ cải... cũng là đồ ăn dịp Tết.\nDĩ Phàm: Mấy món này cũng có ý nghĩa đặc biệt sao?\nMỹ Tâm: Có chứ! Bánh tổ tượng trưng cho 'năm năm thăng tiến', bánh phát tài mang nghĩa 'phát tài'; ăn bánh củ cải thì sẽ rất may mắn đấy!\nKhả Hân: Còn phải chuẩn bị táo mang nghĩa 'bình bình an an' và quýt mang nghĩa 'đại cát đại lợi' nữa.\nDĩ Phàm: Mình hiểu rồi, đúng là một bữa tiệc vừa đặc biệt vừa thịnh soạn!\nMỹ Tâm: Nếu cậu về nhà ông bà mình đón Tết cùng mình thì Giao Thừa năm nay sẽ càng náo nhiệt hơn đấy!\nDĩ Phàm: Mẹ mình bảo mẹ không đặt được vé máy bay, kỳ nghỉ đông không sang thăm mình được rồi.\nKhả Hân: Không sao đâu, đợi qua Tết mình dẫn cậu sang nhà cậu mợ mình chơi, cậu mợ rất thân thiện, lại còn biết nấu mì Ý nữa, cậu ăn thử xem.\nDĩ Phàm: Được đấy! Cảm ơn cậu nhiều lắm!\nMỹ Tâm: À đúng rồi! Hôm Tết Nguyên Tiêu mình có thể dẫn cậu đi xem lễ hội đèn lồng, trên một số đèn lồng còn vẽ mười hai con giáp nữa.\nDĩ Phàm: Mười hai con giáp á?\nKhả Hân: Đúng rồi! Là Chuột, Trâu, Hổ, Thỏ, Rồng, Rắn, Ngựa, Dê, Khỉ, Gà, Chó, Lợn.\nDĩ Phàm: Cậu kể nhiều con vật thế, sao lại không có con mèo nhỉ?\nMỹ Tâm: Lúc nào rảnh bọn mình kể cho cậu nghe sự tích mười hai con giáp. Cậu chưa biết mình tuổi Hổ đúng không?\nDĩ Phàm: Thật á? Thảo nào cậu hay nổi nóng thế!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "老師對報告的要求真多，所以我的期末報告修改了好幾次，",
+        "start_time": 0.0,
+        "end_time": 5.69
+      },
+      {
+        "id": 2,
+        "text": "还好最后都完成了,可以开心的放含价了。",
+        "start_time": 5.69,
+        "end_time": 10.69
+      },
+      {
+        "id": 3,
+        "text": "是啊,我一回去就要帮妈妈打扫,准备过年。",
+        "start_time": 10.69,
+        "end_time": 15.69
+      },
+      {
+        "id": 4,
+        "text": "过年,我想起来了,是不是中国新年?",
+        "start_time": 15.69,
+        "end_time": 21.69
+      },
+      {
+        "id": 5,
+        "text": "对,就是中国新年,也叫春节,意大利人不过年吗?",
+        "start_time": 21.69,
+        "end_time": 28.69
+      },
+      {
+        "id": 6,
+        "text": "我们过的是1月1号的新年,是2月31号跨年那天热闹几了。",
+        "start_time": 28.69,
+        "end_time": 36.69
+      },
+      {
+        "id": 7,
+        "text": "原来是这样,不过你知道中国人是怎么过年的吗?",
+        "start_time": 36.69,
+        "end_time": 43.69
+      },
+      {
+        "id": 8,
+        "text": "从来没听过,你们给我介绍一下吧。",
+        "start_time": 43.69,
+        "end_time": 48.69
+      },
+      {
+        "id": 9,
+        "text": "春节的前一天是除夕。除夕前几天,没把房子打扫干净。",
+        "start_time": 48.69,
+        "end_time": 56.69
+      },
+      {
+        "id": 10,
+        "text": "除夕那天下午,我们回到爷爷奶奶家以后,要先拜拜。",
+        "start_time": 56.69,
+        "end_time": 62.69
+      },
+      {
+        "id": 11,
+        "text": "等拜拜完了祖先,扎人就聚在一起吃年夜饭。",
+        "start_time": 62.69,
+        "end_time": 68.69
+      },
+      {
+        "id": 12,
+        "text": "年夜饭跟平常吃的饭不一样吗?",
+        "start_time": 68.69,
+        "end_time": 73.69
+      },
+      {
+        "id": 13,
+        "text": "年夜饭特别丰富哦,我妈妈会炸年糕,煮谁叫,炒米粉。",
+        "start_time": 73.69,
+        "end_time": 80.69
+      },
+      {
+        "id": 14,
+        "text": "还会尽一条好吃的鱼,可是不能吃完。",
+        "start_time": 80.69,
+        "end_time": 88.69
+      },
+      {
+        "id": 15,
+        "text": "因为要年年有鱼,鱼跟鱼都念鱼,有剩下的意思。",
+        "start_time": 88.69,
+        "end_time": 95.69
+      },
+      {
+        "id": 16,
+        "text": "如果年夜饭有剩下的鱼,新的一年就会有很多食物。",
+        "start_time": 95.69,
+        "end_time": 101.69
+      },
+      {
+        "id": 17,
+        "text": "除了鱼,像年糕、发糕、萝卜糕等等,也是过年会吃的食物。",
+        "start_time": 101.69,
+        "end_time": 109.69
+      },
+      {
+        "id": 18,
+        "text": "这些东西也有特别的意思吗?",
+        "start_time": 109.69,
+        "end_time": 113.69
+      },
+      {
+        "id": 19,
+        "text": "有啊,年糕代表年年糕生。发糕是发财的意思。",
+        "start_time": 113.69,
+        "end_time": 120.69
+      },
+      {
+        "id": 20,
+        "text": "吃了萝卜糕,就会很幸运哦。",
+        "start_time": 120.69,
+        "end_time": 124.69
+      },
+      {
+        "id": 21,
+        "text": "还要准备平平安安的苹果跟大吉大利的橘子。",
+        "start_time": 124.69,
+        "end_time": 129.69
+      },
+      {
+        "id": 22,
+        "text": "我了解了,真是又特别有丰富的大餐。",
+        "start_time": 129.69,
+        "end_time": 135.69
+      },
+      {
+        "id": 23,
+        "text": "如果你跟我去爷爷奶奶家过年,今年的厨戏就更加热闹了。",
+        "start_time": 135.69,
+        "end_time": 142.69
+      },
+      {
+        "id": 24,
+        "text": "我妈妈说,她定不到机票,韩家不能来看我了。",
+        "start_time": 142.69,
+        "end_time": 150.69
+      },
+      {
+        "id": 25,
+        "text": "没关系,本过完年我带你去找我舅舅舅舅妈,他们很亲切。",
+        "start_time": 150.69,
+        "end_time": 157.69
+      },
+      {
+        "id": 26,
+        "text": "而且舅舅妈会做意大利面,你可以吃吃看。",
+        "start_time": 157.69,
+        "end_time": 161.69
+      },
+      {
+        "id": 27,
+        "text": "好啊,太感谢你了。",
+        "start_time": 161.69,
+        "end_time": 164.69
+      },
+      {
+        "id": 28,
+        "text": "对了,元宵节那天我可以带你去看登会,有的登龙上面还画了十二生孝。",
+        "start_time": 164.69,
+        "end_time": 173.69
+      },
+      {
+        "id": 29,
+        "text": "十二生孝。",
+        "start_time": 173.69,
+        "end_time": 175.69
+      },
+      {
+        "id": 30,
+        "text": "对呀,就是属牛、虎、兔、龙、蛇、马、羊、猴、鸡、狗、猪。",
+        "start_time": 175.69,
+        "end_time": 189.69
+      },
+      {
+        "id": 31,
+        "text": "你说了这么多动物,怎么没有猫呢?",
+        "start_time": 189.69,
+        "end_time": 194.69
+      },
+      {
+        "id": 32,
+        "text": "有空,我们再告诉你十二生孝的故事。",
+        "start_time": 194.69,
+        "end_time": 199.69
+      },
+      {
+        "id": 33,
+        "text": "你不知道,我是属虎的吧?",
+        "start_time": 199.69,
+        "end_time": 202.69
+      },
+      {
+        "id": 34,
+        "text": "是吗?难怪你那么爱生气。",
+        "start_time": 202.69,
+        "end_time": 206.69
+      }
+    ]
+  },
+  "105": {
+    "content": "可欣：良介，你知道我們學校九月二十八號為什麼放假嗎？\n良介：我不知道。為什麼呢？\n美心：因為那天是孔子的生日，也是台灣的「教師節」。\n良介：我聽過孔子，可是知道的不多。\n可欣：那我就給你們說一個孔子的故事吧。\n良介：太棒了！我雖然是日本人，但是對中國文化可有興趣了。快點兒說！\n可欣：有一天，孔子和學生子路到了一個美麗的地方，遇到了兩個小孩……\n孔子：子路，把船停在那座橋旁邊，我們休息一下。\n子路：是，老師。\n孔子：路邊的那棵大樹下有兩個小孩在吵架，不知道在吵什麼？\n子路：他們兩個你看我一眼、我踢你一腳，你推我、我推你，看起來很激動，好像快打架了。\n孔子：小朋友，你們在吵什麼啊？\n小孩A：我們在討論「太陽什麼時候離我們比較遠？什麼時候離我們比較近？」\n小孩B：老先生，請您聽聽看，到底誰對誰錯。\n孔子：這個問題很有意思，你們都說說看。\n小孩A：我認為早上太陽剛從東方出來的時候，離我們比較遠，因為溫度比較低、給人的感覺比較涼快；中午的時候比較近，因為感覺比較熱。\n小孩B：不對！不對！早上太陽剛出來的時候離我們比較近，因為太陽比較大；中午的時候比較遠，因為太陽比較小。\n子路：老師，他們說的都很有道理，那您的回答是什麼？\n孔子：我也不知道，因為他們說的都對。\n良介：這個故事真有意思，我一定要記下來。\n美心：連孔子都有不知道的事，我們一般人不懂的就更多了。\n可欣：是啊，知識是永遠學不完的。孔子常用這個例子來教育學生，要他們一直努力地學習，這也是他最大的希望。\n美心：聽完了孔子的故事，想不想看看孔廟啊？有空的時候，我們可以一起去走走。\n可欣：現在有空啊！要不要馬上去？\n良介：沒問題，說走就走！",
+    "vietnamese": "Khả Hân: Lương Giới, cậu có biết tại sao trường mình được nghỉ ngày 28 tháng 9 không?\nLương Giới: Mình không biết. Tại sao thế?\nMỹ Tâm: Vì ngày đó là sinh nhật Khổng Tử, cũng là 'Ngày Nhà giáo' của Đài Loan.\nLương Giới: Mình có nghe đến Khổng Tử rồi, nhưng không biết nhiều lắm.\nKhả Hân: Vậy để mình kể cho các cậu nghe một câu chuyện về Khổng Tử nhé.\nLương Giới: Tuyệt quá! Tuy mình là người Nhật nhưng mình cực kỳ hứng thú với văn hóa Trung Quốc. Mau kể đi!\nKhả Hân: Một ngày nọ, Khổng Tử cùng học trò Tử Lộ đi đến một nơi rất đẹp, gặp hai đứa trẻ...\nKhổng Tử: Tử Lộ, dừng thuyền bên cây cầu kia, chúng ta nghỉ ngơi một lát.\nTử Lộ: Vâng, thưa thầy.\nKhổng Tử: Dưới gốc cây lớn bên đường có hai đứa trẻ đang cãi nhau, không biết chúng cãi nhau chuyện gì?\nTử Lộ: Hai đứa chúng nó đứa lườm một cái, đứa đá một phát, đẩy qua đẩy lại, trông kích động lắm, hình như sắp đánh nhau rồi.\nKhổng Tử: Các cháu nhỏ, các cháu đang cãi nhau chuyện gì thế?\nĐứa trẻ A: Chúng cháu đang tranh luận 'Lúc nào mặt trời cách chúng ta xa hơn? Lúc nào cách chúng ta gần hơn?'\nĐứa trẻ B: Thưa cụ, xin cụ nghe thử xem rốt cuộc ai đúng ai sai.\nKhổng Tử: Câu hỏi này rất thú vị, hai cháu cứ nói thử xem.\nĐứa trẻ A: Cháu cho rằng buổi sáng lúc mặt trời mới mọc từ hướng đông là cách chúng ta xa hơn, vì nhiệt độ thấp hơn, cảm giác mát mẻ hơn; buổi trưa thì gần hơn vì cảm giác nóng hơn.\nĐứa trẻ B: Không đúng! Không đúng! Buổi sáng lúc mặt trời mới mọc cách chúng ta gần hơn, vì mặt trời trông to hơn; buổi trưa thì xa hơn vì mặt trời trông nhỏ hơn.\nTử Lộ: Thưa thầy, cả hai đứa nói đều rất có lý, vậy câu trả lời của thầy là gì ạ?\nKhổng Tử: Ta cũng không biết, vì cả hai đứa nói đều đúng cả.\nLương Giới: Câu chuyện này thú vị thật đấy, mình nhất định phải ghi nhớ lại.\nMỹ Tâm: Đến cả Khổng Tử cũng có điều không biết, người bình thường như chúng ta những điều không hiểu còn nhiều hơn nữa.\nKhả Hân: Đúng vậy, kiến thức là thứ học mãi không hết. Khổng Tử thường dùng ví dụ này để giáo dục học trò, khuyên họ phải luôn nỗ lực học tập, đó cũng là mong muốn lớn nhất của ngài.\nMỹ Tâm: Nghe xong câu chuyện về Khổng Tử rồi, các cậu có muốn đi xem Văn Miếu (Khổng Miếu) không? Lúc nào rảnh chúng mình cùng đi dạo nhé.\nKhả Hân: Bây giờ đang rảnh mà! Có muốn đi luôn không?\nLương Giới: Không thành vấn đề, nói đi là đi!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "良介，你知道我們學校九月二十八號，為什麼放假嗎？",
+        "start_time": 0.94,
+        "end_time": 7.94
+      },
+      {
+        "id": 2,
+        "text": "我不知道,为什么呢?",
+        "start_time": 7.94,
+        "end_time": 10.94
+      },
+      {
+        "id": 3,
+        "text": "因为那天是孔子的生日,也是台湾的教师节。",
+        "start_time": 10.94,
+        "end_time": 17.94
+      },
+      {
+        "id": 4,
+        "text": "我听过孔子,可是知道的不多。",
+        "start_time": 17.94,
+        "end_time": 22.94
+      },
+      {
+        "id": 5,
+        "text": "那我就给你们说一个孔子的故事吧。",
+        "start_time": 22.94,
+        "end_time": 27.94
+      },
+      {
+        "id": 6,
+        "text": "太棒了,我虽然是日本人,但是对中国文化可有兴趣了,快点说。",
+        "start_time": 27.94,
+        "end_time": 38.94
+      },
+      {
+        "id": 7,
+        "text": "有一天,孔子和学生子路到了一个美丽的地方,遇到了两个小孩。",
+        "start_time": 38.94,
+        "end_time": 47.94
+      },
+      {
+        "id": 8,
+        "text": "子路,把船停在那座桥旁边,我们休息一下。",
+        "start_time": 47.94,
+        "end_time": 59.1
+      },
+      {
+        "id": 9,
+        "text": "是,老师,路冰的那颗大树下有两个小孩在吵架,不知道在吵什么。",
+        "start_time": 59.1,
+        "end_time": 68.1
+      },
+      {
+        "id": 10,
+        "text": "他们两个,你看我一眼,我踢你一脚,你推我,我推你,看起来很激动,好像快打架了。",
+        "start_time": 68.1,
+        "end_time": 80.1
+      },
+      {
+        "id": 11,
+        "text": "小朋友,你们在吵什么?",
+        "start_time": 80.1,
+        "end_time": 84.1
+      },
+      {
+        "id": 12,
+        "text": "我们在讨论太阳什么时候离我们比较远,什么时候离我们比较近。",
+        "start_time": 84.1,
+        "end_time": 91.1
+      },
+      {
+        "id": 13,
+        "text": "老先生,请您听听看,到底谁对谁错。",
+        "start_time": 91.1,
+        "end_time": 98.1
+      },
+      {
+        "id": 14,
+        "text": "这个问题很有意思,你们都说说看。",
+        "start_time": 98.1,
+        "end_time": 104.1
+      },
+      {
+        "id": 15,
+        "text": "我认为早上太阳刚从东方出来的时候离我们比较远,因为温度比较低,",
+        "start_time": 104.1,
+        "end_time": 112.1
+      },
+      {
+        "id": 16,
+        "text": "给人的感觉比较凉快,中午的时候比较近,因为感觉比较热。",
+        "start_time": 112.1,
+        "end_time": 119.1
+      },
+      {
+        "id": 17,
+        "text": "不对不对,早上太阳刚出来的时候离我们比较近,因为太阳比较大。",
+        "start_time": 119.1,
+        "end_time": 129.1
+      },
+      {
+        "id": 18,
+        "text": "中午的时候比较远,因为太阳比较小。",
+        "start_time": 129.1,
+        "end_time": 136.1
+      },
+      {
+        "id": 19,
+        "text": "老师,他们说的都很有道理,那您的回答是什么?",
+        "start_time": 136.1,
+        "end_time": 143.1
+      },
+      {
+        "id": 20,
+        "text": "我也不知道,因为他们说的都对。",
+        "start_time": 143.1,
+        "end_time": 149.1
+      },
+      {
+        "id": 21,
+        "text": "这个故事真有意思,我一定要记下来。",
+        "start_time": 149.1,
+        "end_time": 158.04
+      },
+      {
+        "id": 22,
+        "text": "连孔子都有不知道的是,我们一般人不懂的就更多了。",
+        "start_time": 158.04,
+        "end_time": 165.04
+      },
+      {
+        "id": 23,
+        "text": "是啊,知识是永远学不完的。",
+        "start_time": 165.04,
+        "end_time": 169.04
+      },
+      {
+        "id": 24,
+        "text": "孔子常用这个例子来教育学生,要他们一直努力的学习,这也是他最大的希望。",
+        "start_time": 169.04,
+        "end_time": 179.04
+      },
+      {
+        "id": 25,
+        "text": "听完了孔子的故事,想不想看看恐妙啊。",
+        "start_time": 179.04,
+        "end_time": 184.04
+      },
+      {
+        "id": 26,
+        "text": "有空的时候,我们可以一起去走走。",
+        "start_time": 184.04,
+        "end_time": 188.04
+      },
+      {
+        "id": 27,
+        "text": "现在有空啊,要不要马上去?",
+        "start_time": 188.04,
+        "end_time": 192.04
+      },
+      {
+        "id": 28,
+        "text": "没问题,说走就走。",
+        "start_time": 192.04,
+        "end_time": 195.04
+      }
+    ]
+  },
+  "106": {
+    "content": "良介：下個星期二中午，華語文中心要舉辦世界文化日，我想請妳跟美心來參加。\n可欣：好玩嗎？活動的內容是什麼？\n良介：外國學生要擺攤子或表演唱歌跳舞，向大家介紹自己民族文化的特色。\n可欣：聽起來很有意思，你有上次的照片嗎？\n良介：有啊！妳看，這張照片就是去年日本學生的攤子。他們穿著日本的傳統服裝，向大家介紹日本的食物跟玩具。\n以凡：你們在看什麼啊？這個東西看起來怪怪的，是吃的嗎？\n可欣：這是日本的納豆。我第一次去日本的時候，飯店的早餐有納豆，可是我嚐了一口就不敢吃了。\n良介：納豆雖然聞起來有一點兒臭，不過對身體很好。\n美心：可是上次去夜市的時候，你說臭豆腐臭得很，連一口也不吃！\n良介：其實食物好不好吃，得看個人的口味。我很喜歡納豆，可是臭豆腐真的太……\n可欣：好好好，你們別吵了。良介，文化日那天，有好看的表演嗎？\n良介：有啊！像唱歌、跳舞什麼的，我們日本同學要一邊吹笛子，一邊跳舞。\n可欣：你們好厲害喔！我昨天經過華語文中心的時候，看到很多外國學生走來走去，說著不同的語言，其中有一個學生用中文跟我說「妳好」，真有意思！\n以凡：我下個月也要在華語文中心學中文，希望能把中文學得更好，這樣才能更加了解中華文化。\n良介：太好了！歡迎你來。每個國家都有特別的風俗習慣，我的同學有亞洲人、歐洲人、非洲人，大家互相交流、學習，就像是一個熱鬧的大家庭。\n美心：說了半天，你還沒告訴我們文化日的地點呢！\n良介：在學校的大禮堂，就是上次鋼琴社表演的會場。想參加的話，要快點兒去辦公室報名喔！",
+    "vietnamese": "Lương Giới: Trưa thứ Ba tuần sau, Trung tâm Hoa ngữ sẽ tổ chức Ngày hội Văn hóa Thế giới, mình muốn mời cậu và Mỹ Tâm đến tham gia.\nKhả Hân: Có vui không? Nội dung hoạt động là gì thế?\nLương Giới: Sinh viên nước ngoài sẽ bày gian hàng hoặc biểu diễn ca hát nhảy múa, giới thiệu với mọi người nét đặc sắc văn hóa dân tộc mình.\nKhả Hân: Nghe thú vị đấy, cậu có ảnh lần trước không?\nLương Giới: Có chứ! Cậu xem, bức ảnh này chính là gian hàng của sinh viên Nhật Bản năm ngoái. Họ mặc trang phục truyền thống Nhật Bản, giới thiệu đồ ăn và đồ chơi Nhật Bản cho mọi người.\nDĩ Phàm: Mọi người đang xem gì thế? Thứ này trông lạ lạ, là đồ ăn à?\nKhả Hân: Đây là đậu tương lên men Natto của Nhật. Lần đầu mình đi Nhật, bữa sáng ở khách sạn có Natto, nhưng mình nếm một miếng đã không dám ăn nữa rồi.\nLương Giới: Natto tuy ngửi hơi nặng mùi một chút, nhưng rất tốt cho sức khỏe đấy.\nMỹ Tâm: Thế mà lần trước đi chợ đêm, cậu bảo đậu phụ thối hôi lắm, một miếng cũng không chịu ăn!\nLương Giới: Thật ra đồ ăn ngon hay không còn tùy khẩu vị từng người. Mình rất thích Natto, nhưng đậu phụ thối thì thật sự quá...\nKhả Hân: Thôi thôi thôi, hai cậu đừng cãi nhau nữa. Lương Giới, hôm Ngày hội Văn hóa có tiết mục biểu diễn nào hay không?\nLương Giới: Có chứ! Như ca hát, nhảy múa các thứ, các bạn Nhật Bản bọn mình sẽ vừa thổi sáo vừa múa.\nKhả Hân: Các cậu giỏi thật đấy! Hôm qua mình đi ngang qua Trung tâm Hoa ngữ, thấy rất nhiều sinh viên nước ngoài đi qua đi lại, nói đủ thứ ngôn ngữ khác nhau, trong đó có một bạn nói 'Xin chào' với mình bằng tiếng Trung, thú vị lắm!\nDĩ Phàm: Tháng sau mình cũng sẽ học tiếng Trung ở Trung tâm Hoa ngữ, hy vọng có thể học tiếng Trung giỏi hơn để hiểu sâu hơn về văn hóa Trung Hoa.\nLương Giới: Tuyệt quá! Hoan nghênh cậu đến. Mỗi đất nước đều có phong tục tập quán đặc biệt, bạn học của mình có người châu Á, châu Âu, châu Phi, mọi người cùng giao lưu, học hỏi lẫn nhau, giống như một đại gia đình náo nhiệt vậy.\nMỹ Tâm: Nói nãy giờ, cậu vẫn chưa bảo bọn mình địa điểm tổ chức Ngày hội Văn hóa đấy nhé!\nLương Giới: Ở hội trường lớn của trường, chính là nơi câu lạc bộ piano biểu diễn lần trước ấy. Nếu muốn tham gia thì nhớ nhanh chóng ra văn phòng đăng ký nhé!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "下个星期二中午,华语文中心要举办世界文化日。",
+        "start_time": 0.0,
+        "end_time": 7.0
+      },
+      {
+        "id": 2,
+        "text": "我想请你跟美心来参加。",
+        "start_time": 7.0,
+        "end_time": 11.0
+      },
+      {
+        "id": 3,
+        "text": "好玩吗?活动的内容是什么?",
+        "start_time": 11.0,
+        "end_time": 15.0
+      },
+      {
+        "id": 4,
+        "text": "外国学生要摆摊子或表演唱歌跳舞,向大家介绍自己民族文化的特色。",
+        "start_time": 15.0,
+        "end_time": 24.0
+      },
+      {
+        "id": 5,
+        "text": "天起来很有意思。你有上次的照片吗?",
+        "start_time": 24.0,
+        "end_time": 29.0
+      },
+      {
+        "id": 6,
+        "text": "有啊,你看,这张照片就是去年日本学生的摊子。",
+        "start_time": 29.0,
+        "end_time": 36.0
+      },
+      {
+        "id": 7,
+        "text": "他们穿着日本的传统服装,向大家介绍日本的食物跟玩具。",
+        "start_time": 36.0,
+        "end_time": 45.0
+      },
+      {
+        "id": 8,
+        "text": "你们在看什么?这个东西看起来怪怪的,是吃的吗?",
+        "start_time": 45.0,
+        "end_time": 54.0
+      },
+      {
+        "id": 9,
+        "text": "这是日本的那豆。我的一次去日本的时候,饭店的早餐有那豆。",
+        "start_time": 54.0,
+        "end_time": 61.0
+      },
+      {
+        "id": 10,
+        "text": "可是我尝了一口,就不敢吃了。",
+        "start_time": 61.0,
+        "end_time": 66.0
+      },
+      {
+        "id": 11,
+        "text": "那豆虽然闻起来有一点臭,不过对身体很好。",
+        "start_time": 66.0,
+        "end_time": 73.0
+      },
+      {
+        "id": 12,
+        "text": "可是,上次去夜市的时候,你说臭豆腐臭得很,连一口也不吃。",
+        "start_time": 73.0,
+        "end_time": 82.0
+      },
+      {
+        "id": 13,
+        "text": "其实食物好不好吃,得看个人的口味。",
+        "start_time": 82.0,
+        "end_time": 88.0
+      },
+      {
+        "id": 14,
+        "text": "我很喜欢那豆,可是臭豆腐真的太...",
+        "start_time": 88.0,
+        "end_time": 94.0
+      },
+      {
+        "id": 15,
+        "text": "好,好,好,你们别吵了。",
+        "start_time": 94.0,
+        "end_time": 97.0
+      },
+      {
+        "id": 16,
+        "text": "梁剑,文化日那天有好看的表演吗?",
+        "start_time": 97.0,
+        "end_time": 101.0
+      },
+      {
+        "id": 17,
+        "text": "有啊,向唱歌跳舞什么的。",
+        "start_time": 101.0,
+        "end_time": 105.0
+      },
+      {
+        "id": 18,
+        "text": "我们日本同学要一边吹底子,一边跳舞。",
+        "start_time": 105.0,
+        "end_time": 111.0
+      },
+      {
+        "id": 19,
+        "text": "你们好厉害啊。",
+        "start_time": 111.0,
+        "end_time": 113.0
+      },
+      {
+        "id": 20,
+        "text": "我昨天经过华语文中心的时候,看到很多外国学生走来走去,说着不同的语言。",
+        "start_time": 113.0,
+        "end_time": 122.0
+      },
+      {
+        "id": 21,
+        "text": "其中有一个学生,用中文跟我说你好。真有意思。",
+        "start_time": 122.0,
+        "end_time": 128.0
+      },
+      {
+        "id": 22,
+        "text": "我下个月也要在华语文中心学中文。",
+        "start_time": 128.0,
+        "end_time": 133.0
+      },
+      {
+        "id": 23,
+        "text": "希望能把中文学得更好,这样才能更加了解中华文化。",
+        "start_time": 133.0,
+        "end_time": 140.0
+      },
+      {
+        "id": 24,
+        "text": "太好了,欢迎你来。",
+        "start_time": 140.0,
+        "end_time": 144.0
+      },
+      {
+        "id": 25,
+        "text": "每个国家都有特别的风俗习惯。",
+        "start_time": 144.0,
+        "end_time": 148.0
+      },
+      {
+        "id": 26,
+        "text": "我的同学有亚洲人、欧洲人、非洲人。",
+        "start_time": 148.0,
+        "end_time": 155.0
+      },
+      {
+        "id": 27,
+        "text": "大家互相交流学习,就像是一个热闹的大家庭。",
+        "start_time": 155.0,
+        "end_time": 162.0
+      },
+      {
+        "id": 28,
+        "text": "说了半天,你还没告诉我们文化日的地点呢?",
+        "start_time": 162.0,
+        "end_time": 167.0
+      },
+      {
+        "id": 29,
+        "text": "在学校的大礼堂,就是上次刚秦社表演的会场。",
+        "start_time": 167.0,
+        "end_time": 174.0
+      },
+      {
+        "id": 30,
+        "text": "想参加的话,要快点去办公室报名哦。",
+        "start_time": 174.0,
+        "end_time": 179.0
+      }
+    ]
+  }
+}

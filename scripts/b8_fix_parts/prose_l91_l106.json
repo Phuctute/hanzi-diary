@@ -1,0 +1,1980 @@
+{
+  "91": {
+    "title": "第一次見面（課本短文）",
+    "content": "山本良介本來是一個害羞的日本學生，來台灣以後，他住在學校的宿舍，認識了很多朋友，常常跟他們去吃飯、打球。放假的時候，朋友帶他去參觀博物館、看表演，所以他覺得在台灣的生活很快樂，也好像不那麼害羞了。\n有一天，他在網路上認識了一個女生，她是台灣的大學生。因為她覺得跟不熟的男生約會很危險，所以一直不敢跟良介見面。後來良介寄給她一張卡片，請她跟她的朋友來學校參加舞會。不久，他們就在學校見面了。他們見面的時候，良介的心跳得很快。\n那天，他們一邊跳舞，一邊聊天，兩個人都很開心。良介覺得那個女生不但很漂亮，個性也很好，很想趕快再跟她約會。舞會結束以後，他們在學校裡散步，良介不好意思拉她的手，只跟她說，能認識她真的很幸運，希望以後有機會再跟她見面。\n那個女生覺得雖然良介是外國人，中文也說得不太好，可是他們的興趣一樣，都喜歡看書、運動，而且跟他在一起很安全、很有意思。現在他們不但常常上網聊天，也會一起去打籃球、騎腳踏車呢！",
+    "vietnamese": "Yamamoto Ryosuke vốn là một sinh viên Nhật Bản nhút nhát. Sau khi đến Đài Loan, anh sống ở ký túc xá của trường, quen được rất nhiều bạn bè và thường đi ăn, chơi bóng cùng họ. Vào ngày nghỉ, bạn bè đưa anh đi tham quan bảo tàng, xem biểu diễn, nên anh cảm thấy cuộc sống ở Đài Loan rất vui vẻ và dường như cũng không còn nhút nhát như trước nữa.\nMột ngày nọ, anh quen một bạn nữ trên mạng, cô ấy là sinh viên đại học ở Đài Loan. Vì cô cảm thấy hẹn hò với con trai không quen thân rất nguy hiểm, nên mãi vẫn không dám gặp mặt Ryosuke. Sau đó, Ryosuke gửi cho cô một tấm thiệp, mời cô và bạn của cô đến trường tham dự buổi khiêu vũ. Không lâu sau, họ đã gặp nhau ở trường. Lúc gặp nhau, tim của Ryosuke đập rất nhanh.\nHôm đó, họ vừa khiêu vũ vừa trò chuyện, cả hai đều rất vui. Ryosuke cảm thấy cô gái ấy không những rất xinh đẹp mà tính cách cũng rất tốt, rất muốn sớm được hẹn hò với cô lần nữa. Sau khi buổi khiêu vũ kết thúc, họ đi dạo trong khuôn viên trường, Ryosuke ngại không dám nắm tay cô, chỉ nói với cô rằng quen được cô thật sự rất may mắn và hy vọng sau này có cơ hội gặp lại cô.\nCô gái ấy cảm thấy tuy Ryosuke là người nước ngoài và nói tiếng Trung chưa được tốt lắm, nhưng sở thích của họ giống nhau, đều thích đọc sách, vận động, hơn nữa ở bên anh rất an toàn và thú vị. Bây giờ họ không chỉ thường xuyên lên mạng trò chuyện mà còn cùng nhau đi chơi bóng rổ, đạp xe nữa!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "山本良介本來是一個害羞的日本學生，",
+        "start_time": 0.0,
+        "end_time": 6.16
+      },
+      {
+        "id": 2,
+        "text": "來台灣以後，他住在學校的宿舍，認識了很多朋友，",
+        "start_time": 6.16,
+        "end_time": 13.84
+      },
+      {
+        "id": 3,
+        "text": "常常跟他們去吃飯、打球。",
+        "start_time": 13.84,
+        "end_time": 19.12
+      },
+      {
+        "id": 4,
+        "text": "放假的時候，朋友帶他去參觀博物館、看表演，",
+        "start_time": 19.12,
+        "end_time": 25.72
+      },
+      {
+        "id": 5,
+        "text": "所以他覺得在台灣的生活很快樂，也好像不那麼害羞了。",
+        "start_time": 25.72,
+        "end_time": 34.4
+      },
+      {
+        "id": 6,
+        "text": "有一天，他在網路上認識了一個女生，她是台灣的大學生。",
+        "start_time": 34.4,
+        "end_time": 43.44
+      },
+      {
+        "id": 7,
+        "text": "因為她覺得跟不熟的男生約會很危險，所以一直不敢跟良介見面。",
+        "start_time": 43.44,
+        "end_time": 53.8
+      },
+      {
+        "id": 8,
+        "text": "後來良介寄給她一張卡片，請她跟她的朋友來學校參加舞會。",
+        "start_time": 53.8,
+        "end_time": 63.96
+      },
+      {
+        "id": 9,
+        "text": "不久，他們就在學校見面了。",
+        "start_time": 63.96,
+        "end_time": 68.56
+      },
+      {
+        "id": 10,
+        "text": "他們見面的時候，良介的心跳得很快。",
+        "start_time": 68.56,
+        "end_time": 74.4
+      },
+      {
+        "id": 11,
+        "text": "那天，他們一邊跳舞，一邊聊天，",
+        "start_time": 74.4,
+        "end_time": 79.4
+      },
+      {
+        "id": 12,
+        "text": "兩個人都很開心。",
+        "start_time": 79.4,
+        "end_time": 82.88
+      },
+      {
+        "id": 13,
+        "text": "良介覺得那個女生不但很漂亮，個性也很好，",
+        "start_time": 82.88,
+        "end_time": 90.12
+      },
+      {
+        "id": 14,
+        "text": "很想趕快再跟她約會。",
+        "start_time": 90.12,
+        "end_time": 93.72
+      },
+      {
+        "id": 15,
+        "text": "舞會結束以後，他們在學校裡散步，",
+        "start_time": 93.72,
+        "end_time": 99.16
+      },
+      {
+        "id": 16,
+        "text": "良介不好意思拉她的手，只跟她說，能認識她真的很幸運，",
+        "start_time": 99.16,
+        "end_time": 108.32
+      },
+      {
+        "id": 17,
+        "text": "希望以後有機會再跟她見面。",
+        "start_time": 108.32,
+        "end_time": 112.84
+      },
+      {
+        "id": 18,
+        "text": "那個女生覺得雖然良介是外國人，中文也說得不太好，",
+        "start_time": 112.84,
+        "end_time": 121.44
+      },
+      {
+        "id": 19,
+        "text": "可是他們的興趣一樣，都喜歡看書、運動，",
+        "start_time": 121.44,
+        "end_time": 128.04
+      },
+      {
+        "id": 20,
+        "text": "而且跟他在一起很安全、很有意思。",
+        "start_time": 128.04,
+        "end_time": 133.84
+      },
+      {
+        "id": 21,
+        "text": "現在他們不但常常上網聊天，也會一起去打籃球、",
+        "start_time": 133.84,
+        "end_time": 140.84
+      },
+      {
+        "id": 22,
+        "text": "騎腳踏車呢！",
+        "start_time": 140.84,
+        "end_time": 142.84
+      }
+    ]
+  },
+  "92": {
+    "title": "我要住在乾淨的地方（課本短文）",
+    "content": "山本良介今天早上出門的時候，看見房間門口有一個袋子。他把袋子打開，發現裡面都是垃圾。下樓的時候，樓梯上也有垃圾。他想：「是誰把垃圾丟在這裡的？好髒啊！」他知道應該先把垃圾丟到垃圾桶，再去上課，可是他很急，不想在開學的第一天就遲到，所以什麼都沒做就去上課了。\n中午良介回去的時候，覺得宿舍裡的空氣很不好。因為垃圾的味道很臭，而且到處都有小蟲子在飛，他就趕快把全部的垃圾都丟了。良介記得小時候媽媽告訴過他，吃完飯以後要洗碗、倒垃圾。星期六起床以後，不但要打掃房間，也得把髒衣服洗一洗。這些家事做完了以後，住在房子裡的每一個人才會覺得舒服。要是客人或是鄰居要來，也不用擔心家裡太髒。\n晚上良介吃完飯，回宿舍的時候，他看見牆上寫著「不要亂丟垃圾」，可是地上還是有一些垃圾。他想，要是每個人都覺得打掃是別人的事，不久以後，這個地方就會又髒又亂，沒有人想住了。",
+    "vietnamese": "Sáng nay khi Yamamoto Ryosuke ra khỏi cửa, anh nhìn thấy trước cửa phòng có một cái túi. Anh mở túi ra thì phát hiện bên trong toàn là rác. Khi xuống cầu thang, trên cầu thang cũng có rác. Anh nghĩ: \"Ai lại vứt rác ở đây thế này? Bẩn quá đi mất!\" Anh biết đáng lẽ nên vứt rác vào thùng rác trước rồi mới đi học, nhưng anh đang rất vội, không muốn bị đi muộn ngay ngày đầu tiên khai giảng, nên chẳng làm gì cả mà đi học luôn.\nBuổi trưa khi Ryosuke quay về, anh cảm thấy không khí trong ký túc xá rất tệ. Vì mùi rác rất hôi, hơn nữa khắp nơi đều có côn trùng nhỏ bay, nên anh vội vàng đem toàn bộ rác đi vứt. Ryosuke nhớ hồi nhỏ mẹ từng dặn anh rằng ăn cơm xong phải rửa bát, đổ rác. Thứ Bảy thức dậy, không những phải dọn dẹp phòng ốc mà còn phải giặt sạch quần áo bẩn. Sau khi làm xong những việc nhà này, mỗi người sống trong nhà mới cảm thấy thoải mái. Nếu có khách hoặc hàng xóm đến chơi, cũng không cần lo nhà quá bẩn.\nBuổi tối sau khi ăn cơm xong, lúc về ký túc xá, Ryosuke thấy trên tường viết dòng chữ \"Không vứt rác bừa bãi\", nhưng trên sàn vẫn còn một ít rác. Anh nghĩ, nếu ai cũng cho rằng dọn dẹp là việc của người khác, thì không lâu sau nơi này sẽ vừa bẩn vừa bừa bộn, chẳng ai muốn ở nữa.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "山本良介今天早上出門的時候，",
+        "start_time": 0.0,
+        "end_time": 4.4
+      },
+      {
+        "id": 2,
+        "text": "看見房間門口有一個袋子。",
+        "start_time": 4.4,
+        "end_time": 8.4
+      },
+      {
+        "id": 3,
+        "text": "他把袋子打開，發現裡面都是垃圾。",
+        "start_time": 8.4,
+        "end_time": 14.0
+      },
+      {
+        "id": 4,
+        "text": "下樓的時候，樓梯上也有垃圾。",
+        "start_time": 14.0,
+        "end_time": 19.2
+      },
+      {
+        "id": 5,
+        "text": "他想：「是誰把垃圾丟在這裡的？好髒啊！」",
+        "start_time": 19.2,
+        "end_time": 26.6
+      },
+      {
+        "id": 6,
+        "text": "他知道應該先把垃圾丟到垃圾桶，再去上課，",
+        "start_time": 26.6,
+        "end_time": 32.6
+      },
+      {
+        "id": 7,
+        "text": "可是他很急，不想在開學的第一天就遲到，",
+        "start_time": 32.6,
+        "end_time": 38.2
+      },
+      {
+        "id": 8,
+        "text": "所以什麼都沒做就去上課了。",
+        "start_time": 38.2,
+        "end_time": 42.8
+      },
+      {
+        "id": 9,
+        "text": "中午良介回去的時候，覺得宿舍裡的空氣很不好。",
+        "start_time": 42.8,
+        "end_time": 48.8
+      },
+      {
+        "id": 10,
+        "text": "因為垃圾的味道很臭，而且到處都有小蟲子在飛，",
+        "start_time": 48.8,
+        "end_time": 55.4
+      },
+      {
+        "id": 11,
+        "text": "他就趕快把全部的垃圾都丟了。",
+        "start_time": 55.4,
+        "end_time": 60.2
+      },
+      {
+        "id": 12,
+        "text": "良介記得小時候媽媽告訴過他，吃完飯以後要洗碗、倒垃圾。",
+        "start_time": 60.2,
+        "end_time": 68.6
+      },
+      {
+        "id": 13,
+        "text": "星期六起床以後，不但要打掃房間，也得把髒衣服洗一洗。",
+        "start_time": 68.6,
+        "end_time": 76.2
+      },
+      {
+        "id": 14,
+        "text": "這些家事做完了以後，住在房子裡的每一個人才會覺得舒服。",
+        "start_time": 76.2,
+        "end_time": 84.2
+      },
+      {
+        "id": 15,
+        "text": "要是客人或是鄰居要來，也不用擔心家裡太髒。",
+        "start_time": 84.2,
+        "end_time": 91.2
+      },
+      {
+        "id": 16,
+        "text": "晚上良介吃完飯，回宿舍的時候，他看見牆上寫著「不要亂丟垃圾」，",
+        "start_time": 91.2,
+        "end_time": 100.8
+      },
+      {
+        "id": 17,
+        "text": "可是地上還是有一些垃圾。",
+        "start_time": 100.8,
+        "end_time": 104.3
+      },
+      {
+        "id": 18,
+        "text": "他想，要是每個人都覺得打掃是別人的事，",
+        "start_time": 104.3,
+        "end_time": 109.6
+      },
+      {
+        "id": 19,
+        "text": "不久以後，這個地方就會又髒又亂，",
+        "start_time": 109.6,
+        "end_time": 114.0
+      },
+      {
+        "id": 20,
+        "text": "沒有人想住了。",
+        "start_time": 114.0,
+        "end_time": 117.4
+      }
+    ]
+  },
+  "93": {
+    "title": "租房子不容易（課本短文）",
+    "content": "山本良介來台灣以後，一直住在學校的宿舍，可是他下個學期不想住了，因為室友很晚才睡覺，總是在半夜開著燈打電腦，聲音很吵。除了生活習慣很不一樣，良介的室友還常常把房間弄得很髒，所以他決定到學校外面去租房子。\n良介本來覺得找房子不難，沒想到不太順利。他上租屋網站找了很多資料，可是看了好幾個地方都不滿意。有的房東一看他是外國人，就不太願意租給他。陳可欣知道他的問題以後，就決定陪他去找房子、看房子。\n良介聽說王太太的公寓要出租，就找可欣一起去看看。那個公寓附近的環境不錯，離學校也不太遠。雖然良介很想租，但是付了房租以後，獎學金就只剩下一萬塊錢了。他問王太太，房租可不可以便宜一點兒。因為王太太的兒子在法國留學，她知道一個人在國外生活不容易。她想了想，決定只收良介一萬兩千元的房租，良介很高興可以搬家了。",
+    "vietnamese": "Sau khi đến Đài Loan, Yamamoto Ryosuke luôn sống ở ký túc xá của trường, nhưng học kỳ tới anh không muốn ở nữa vì bạn cùng phòng ngủ rất muộn, lúc nào cũng bật đèn dùng máy tính vào nửa đêm, tiếng động rất ồn. Ngoài việc thói quen sinh hoạt rất khác nhau, bạn cùng phòng của Ryosuke còn thường xuyên làm phòng rất bẩn, vì thế anh quyết định ra ngoài trường thuê nhà.\nBan đầu Ryosuke nghĩ tìm nhà không khó, không ngờ lại không được thuận lợi lắm. Anh lên trang web cho thuê nhà tìm rất nhiều thông tin, nhưng xem mấy nơi rồi đều không hài lòng. Có chủ nhà vừa thấy anh là người nước ngoài thì không muốn cho thuê lắm. Sau khi Trần Khả Hân biết vấn đề của anh, cô quyết định đi cùng anh tìm nhà và xem nhà.\nRyosuke nghe nói căn hộ của bà Vương đang cho thuê nên rủ Khả Hân cùng đi xem thử. Môi trường xung quanh căn hộ đó khá tốt, lại không quá xa trường. Tuy Ryosuke rất muốn thuê, nhưng sau khi trả tiền thuê nhà thì tiền học bổng chỉ còn lại 10.000 tệ. Anh hỏi bà Vương xem tiền thuê có thể rẻ hơn một chút được không. Vì con trai của bà Vương cũng đang du học ở Pháp, bà hiểu sống một mình ở nước ngoài không hề dễ dàng. Bà nghĩ một lát rồi quyết định chỉ thu của Ryosuke 12.000 tệ tiền thuê nhà, Ryosuke rất vui vì có thể chuyển nhà rồi.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "山本良介來台灣以後，一直住在學校的宿舍，可是他下個學期不想住了，",
+        "start_time": 0.0,
+        "end_time": 11.6
+      },
+      {
+        "id": 2,
+        "text": "因為室友很晚才睡覺，總是在半夜開著燈打電腦，聲音很吵。",
+        "start_time": 11.6,
+        "end_time": 22.6
+      },
+      {
+        "id": 3,
+        "text": "除了生活習慣很不一樣，良介的室友還常常把房間弄得很髒，",
+        "start_time": 22.6,
+        "end_time": 31.8
+      },
+      {
+        "id": 4,
+        "text": "所以他決定到學校外面去租房子。",
+        "start_time": 31.8,
+        "end_time": 37.8
+      },
+      {
+        "id": 5,
+        "text": "良介本來覺得找房子不難，沒想到不太順利。",
+        "start_time": 37.8,
+        "end_time": 46.2
+      },
+      {
+        "id": 6,
+        "text": "他上租屋網站找了很多資料，可是看了好幾個地方都不滿意。",
+        "start_time": 46.2,
+        "end_time": 56.2
+      },
+      {
+        "id": 7,
+        "text": "有的房東一看他是外國人，就不太願意租給他。",
+        "start_time": 56.2,
+        "end_time": 63.8
+      },
+      {
+        "id": 8,
+        "text": "陳可欣知道他的問題以後，就決定陪他去找房子、看房子。",
+        "start_time": 63.8,
+        "end_time": 73.2
+      },
+      {
+        "id": 9,
+        "text": "良介聽說王太太的公寓要出租，就找可欣一起去看看。",
+        "start_time": 73.2,
+        "end_time": 82.2
+      },
+      {
+        "id": 10,
+        "text": "那個公寓附近的環境不錯，離學校也不太遠。",
+        "start_time": 82.2,
+        "end_time": 89.4
+      },
+      {
+        "id": 11,
+        "text": "雖然良介很想租，但是付了房租以後，獎學金就只剩下一萬塊錢了。",
+        "start_time": 89.4,
+        "end_time": 100.4
+      },
+      {
+        "id": 12,
+        "text": "他問王太太，房租可不可以便宜一點兒。",
+        "start_time": 100.4,
+        "end_time": 106.6
+      },
+      {
+        "id": 13,
+        "text": "因為王太太的兒子在法國留學，",
+        "start_time": 106.6,
+        "end_time": 112.2
+      },
+      {
+        "id": 14,
+        "text": "她知道一個人在國外生活不容易。",
+        "start_time": 112.2,
+        "end_time": 118.4
+      },
+      {
+        "id": 15,
+        "text": "她想了想，決定只收良介一萬兩千元的房租，",
+        "start_time": 118.4,
+        "end_time": 125.8
+      },
+      {
+        "id": 16,
+        "text": "良介很高興可以搬家了。",
+        "start_time": 125.8,
+        "end_time": 130.8
+      }
+    ]
+  },
+  "94": {
+    "title": "台灣的夜市文化（課本短文）",
+    "content": "除了百貨公司，夜市也是台灣人常去的地方。那裡有各種好吃的小吃、好喝的飲料和好玩的遊戲。一般的夜市大概從晚上六點開始，到半夜才結束。很多台灣人喜歡去夜市吃喝玩樂，所以夜市總是很熱鬧，到了週末晚上更是擠得不得了。\n這幾年，來台灣旅遊的外國人越來越多了。他們去夜市可以一邊逛街，一邊吃小吃，還能了解台灣的夜市文化。很多小吃的做法簡單，價錢也便宜，誰都吃得起。台灣最常見的小吃除了臭豆腐、蚵仔煎，還有鹹酥雞、滷肉飯、烤魷魚。天氣熱的時候，排隊買豆花、芒果冰、西瓜汁的人很多，生意好極了！逛夜市的時候，不但吃得飽，也買得到流行的衣服，你一定不會覺得無聊。最有意思的是，買東西的時候，你可以跟老闆講價，也許能便宜一點兒。\n在台灣，很多寺廟附近都有夜市，比如說：台北的龍山寺旁邊有華西街夜市。對龍山寺有興趣的外國遊客，常常先去廟裡參觀，再去夜市逛逛。這樣的旅行除了能了解寺廟文化，還吃得到有名的小吃，真的太值得了！",
+    "vietnamese": "Ngoài trung tâm thương mại, chợ đêm cũng là nơi người Đài Loan thường xuyên lui tới. Ở đó có đủ loại món ăn vặt ngon miệng, đồ uống hấp dẫn và các trò chơi thú vị. Thông thường chợ đêm bắt đầu khoảng 6 giờ tối và kéo dài đến nửa đêm mới kết thúc. Rất nhiều người Đài Loan thích đến chợ đêm ăn uống vui chơi, nên chợ đêm lúc nào cũng rất náo nhiệt, đến tối cuối tuần thì lại càng đông nghịt người.\nMấy năm gần đây, người nước ngoài đến Đài Loan du lịch ngày càng nhiều. Họ đi chợ đêm vừa có thể dạo phố, vừa thưởng thức đồ ăn vặt, lại còn hiểu thêm về văn hóa chợ đêm của Đài Loan. Nhiều món ăn vặt có cách làm đơn giản, giá cả lại rẻ, ai cũng có thể mua ăn được. Những món ăn vặt phổ biến nhất ở Đài Loan ngoài đậu phụ thối, hàu chiên trứng, còn có gà chiên muối tiêu, cơm thịt kho, mực nướng. Khi trời nóng, người xếp hàng mua tào phớ, đá bào xoài, nước ép dưa hấu rất đông, buôn bán cực kỳ đắt hàng! Đi chợ đêm không những ăn no nê mà còn mua được quần áo hợp thời trang, bạn chắc chắn sẽ không thấy nhàm chán. Điều thú vị nhất là khi mua đồ, bạn có thể mặc cả với chủ quán, biết đâu lại mua rẻ hơn được một chút.\nỞ Đài Loan, gần nhiều ngôi chùa đều có chợ đêm, ví dụ như bên cạnh chùa Long Sơn ở Đài Bắc có chợ đêm phố Hoa Tây. Du khách nước ngoài yêu thích chùa Long Sơn thường vào chùa tham quan trước rồi ra chợ đêm dạo chơi. Chuyến đi như vậy vừa giúp hiểu thêm về văn hóa chùa chiền, lại vừa được thưởng thức những món ăn vặt nổi tiếng, thật sự vô cùng đáng giá!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "除了百貨公司，夜市也是台灣人常去的地方。",
+        "start_time": 0.0,
+        "end_time": 6.79
+      },
+      {
+        "id": 2,
+        "text": "那裡有各種好吃的小吃、好喝的飲料和好玩的遊戲。",
+        "start_time": 6.99,
+        "end_time": 14.39
+      },
+      {
+        "id": 3,
+        "text": "一般的夜市大概從晚上六點開始，到半夜才結束。",
+        "start_time": 14.39,
+        "end_time": 22.19
+      },
+      {
+        "id": 4,
+        "text": "很多台灣人喜歡去夜市吃喝玩樂，所以夜市總是很熱鬧，",
+        "start_time": 22.19,
+        "end_time": 30.19
+      },
+      {
+        "id": 5,
+        "text": "到了週末晚上更是擠得不得了。",
+        "start_time": 30.19,
+        "end_time": 34.59
+      },
+      {
+        "id": 6,
+        "text": "這幾年，來台灣旅遊的外國人越來越多了。",
+        "start_time": 34.59,
+        "end_time": 40.59
+      },
+      {
+        "id": 7,
+        "text": "他們去夜市可以一邊逛街，一邊吃小吃，還能了解台灣的夜市文化。",
+        "start_time": 40.59,
+        "end_time": 51.19
+      },
+      {
+        "id": 8,
+        "text": "很多小吃的做法簡單，價錢也便宜，誰都吃得起。",
+        "start_time": 51.19,
+        "end_time": 59.39
+      },
+      {
+        "id": 9,
+        "text": "台灣最常見的小吃除了臭豆腐、蚵仔煎，還有鹹酥雞、滷肉飯、烤魷魚。",
+        "start_time": 59.39,
+        "end_time": 71.39
+      },
+      {
+        "id": 10,
+        "text": "天氣熱的時候，排隊買豆花、芒果冰、西瓜汁的人很多，生意好極了！",
+        "start_time": 71.39,
+        "end_time": 81.99
+      },
+      {
+        "id": 11,
+        "text": "逛夜市的時候，不但吃得飽，也買得到流行的衣服，你一定不會覺得無聊。",
+        "start_time": 81.99,
+        "end_time": 91.39
+      },
+      {
+        "id": 12,
+        "text": "最有意思的是，買東西的時候，你可以跟老闆講價，也許能便宜一點兒。",
+        "start_time": 91.39,
+        "end_time": 100.39
+      },
+      {
+        "id": 13,
+        "text": "在台灣，很多寺廟附近都有夜市，",
+        "start_time": 100.39,
+        "end_time": 105.39
+      },
+      {
+        "id": 14,
+        "text": "比如說：台北的龍山寺旁邊有華西街夜市。",
+        "start_time": 105.39,
+        "end_time": 111.79
+      },
+      {
+        "id": 15,
+        "text": "對龍山寺有興趣的外國遊客，常常先去廟裡參觀，再去夜市逛逛。",
+        "start_time": 111.79,
+        "end_time": 120.79
+      },
+      {
+        "id": 16,
+        "text": "這樣的旅行除了能了解寺廟文化，還吃得到有名的小吃，真的太值得了！",
+        "start_time": 120.79,
+        "end_time": 129.79
+      }
+    ]
+  },
+  "95": {
+    "title": "幸福社區（課本短文）",
+    "content": "我住的地方叫「幸福社區」，這個社區在台北市的郊區，我跟妹妹都是在這裡長大的。雖然社區很大，環境很好，可是因為在山上，走起路來很辛苦，所以每次出門，都得搭社區的小巴士。還好巴士每十五分鐘就有一班，要不然就會很麻煩。\n幸福社區很安全，如果有客人來，都得經過大門口，門口的安全人員覺得沒有問題了，才可以進來。這個社區也有很大的草地、漂亮的花園和新鮮的空氣。客人到了這裡，就像到了公園一樣輕鬆。花園旁邊有一家書店跟二十四小時的超級市場，超市的停車場可以停很多車，停多久都不需要付停車費。\n每年的中秋節，社區的人都會坐在草地上，一邊看著又大又圓的月亮，一邊吃著又香又甜的月餅，開心極了！我覺得住在這裡真是太幸福了，你想不想搬來當我的鄰居呢？",
+    "vietnamese": "Nơi tôi sống tên là \"Khu dân cư Hạnh Phúc\", khu dân cư này nằm ở vùng ngoại ô thành phố Đài Bắc, tôi và em gái đều lớn lên ở đây. Tuy khu dân cư rất rộng và môi trường rất tốt, nhưng vì nằm trên núi nên đi bộ khá vất vả, do đó mỗi lần ra ngoài đều phải đi xe buýt nhỏ của khu dân cư. May là cứ 15 phút lại có một chuyến xe buýt, nếu không thì sẽ rất bất tiện.\nKhu dân cư Hạnh Phúc rất an toàn, nếu có khách đến thì đều phải đi qua cổng chính, nhân viên bảo vệ ở cổng thấy không có vấn đề gì mới được vào. Khu dân cư này còn có bãi cỏ rất rộng, khu vườn xinh đẹp và không khí trong lành. Khách đến đây đều cảm thấy thư thái như đang ở trong công viên vậy. Bên cạnh khu vườn có một hiệu sách và một siêu thị mở cửa 24 giờ; bãi đỗ xe của siêu thị có thể đỗ rất nhiều xe và đỗ bao lâu cũng không cần trả phí đỗ xe.\nVào Tết Trung Thu hằng năm, mọi người trong khu dân cư đều ngồi trên bãi cỏ, vừa ngắm vầng trăng vừa to vừa tròn, vừa ăn bánh trung thu vừa thơm vừa ngọt, vui cực kỳ! Tôi cảm thấy sống ở đây thật quá hạnh phúc, bạn có muốn chuyển đến làm hàng xóm của tôi không?",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "我住的地方叫「幸福社區」，這個社區在台北市的郊區，我跟妹妹都是在這裡長大的。",
+        "start_time": 0.0,
+        "end_time": 13.4
+      },
+      {
+        "id": 2,
+        "text": "雖然社區很大，環境很好，可是因為在山上，走起路來很辛苦，",
+        "start_time": 13.4,
+        "end_time": 24.0
+      },
+      {
+        "id": 3,
+        "text": "所以每次出門，都得搭社區的小巴士。",
+        "start_time": 24.0,
+        "end_time": 29.8
+      },
+      {
+        "id": 4,
+        "text": "還好巴士每十五分鐘就有一班，要不然就會很麻煩。",
+        "start_time": 29.8,
+        "end_time": 38.8
+      },
+      {
+        "id": 5,
+        "text": "幸福社區很安全，如果有客人來，都得經過大門口，",
+        "start_time": 38.8,
+        "end_time": 47.8
+      },
+      {
+        "id": 6,
+        "text": "門口的安全人員覺得沒有問題了，才可以進來。",
+        "start_time": 47.8,
+        "end_time": 54.6
+      },
+      {
+        "id": 7,
+        "text": "這個社區也有很大的草地、漂亮的花園和新鮮的空氣。",
+        "start_time": 54.6,
+        "end_time": 63.2
+      },
+      {
+        "id": 8,
+        "text": "客人到了這裡，就像到了公園一樣輕鬆。",
+        "start_time": 63.2,
+        "end_time": 69.6
+      },
+      {
+        "id": 9,
+        "text": "花園旁邊有一家書店跟二十四小時的超級市場，",
+        "start_time": 69.6,
+        "end_time": 77.8
+      },
+      {
+        "id": 10,
+        "text": "超市的停車場可以停很多車，停多久都不需要付停車費。",
+        "start_time": 77.8,
+        "end_time": 87.0
+      },
+      {
+        "id": 11,
+        "text": "每年的中秋節，社區的人都會坐在草地上，",
+        "start_time": 87.0,
+        "end_time": 93.2
+      },
+      {
+        "id": 12,
+        "text": "一邊看著又大又圓的月亮，一邊吃著又香又甜的月餅，開心極了！",
+        "start_time": 93.2,
+        "end_time": 104.2
+      },
+      {
+        "id": 13,
+        "text": "我覺得住在這裡真是太幸福了，",
+        "start_time": 104.2,
+        "end_time": 108.8
+      },
+      {
+        "id": 14,
+        "text": "你想不想搬來當我的鄰居呢？",
+        "start_time": 108.8,
+        "end_time": 113.8
+      }
+    ]
+  },
+  "96": {
+    "title": "台灣的 KTV（課本短文）",
+    "content": "在台灣，KTV 是一個吃喝玩樂的好地方。很多人會到 KTV 過生日、辦活動；不少學生一考完試就去 KTV 唱歌、吃東西，讓自己輕鬆一下。有的人家裡有卡拉 OK 的機器，不但想唱的時候隨時都能唱，也可以請朋友、鄰居一起來唱。\n台灣的 KTV 是二十四小時的，你想什麼時候去唱歌都可以。不同的時間，價錢也不同，早上六點到中午十二點前最便宜，一個人才兩百多塊錢。週末、假日比平日貴得多，還常常客滿，所以很多大學生利用沒課時去 KTV，不但省錢，也不需要排隊。\n台灣的 KTV 還有一個特色，就是有各式各樣的食物和飲料。只要你多付一點兒錢，就可以吃到飽，不必擔心唱著唱著就餓了。有的 KTV 還有好玩的樂器，讓客人唱得更開心。其實，也有人生氣或是傷心的時候，會自己一個人去 KTV，一邊唱、一邊哭，等唱完以後，心情就好多了。\n要是你想慶祝生日，去 KTV 跟大家合唱，一定會很開心的；如果心情不好，去 KTV 自己一個人唱歌，也能把不愉快的事情忘了，所以去 KTV 真是一個不錯的選擇。",
+    "vietnamese": "Ở Đài Loan, KTV là một địa điểm ăn uống vui chơi rất tuyệt. Rất nhiều người đến KTV tổ chức sinh nhật, sự kiện; không ít học sinh sinh viên vừa thi xong là đi KTV hát hò, ăn uống để thư giãn một chút. Có người ở nhà có máy karaoke, không những muốn hát lúc nào cũng hát được mà còn có thể mời bạn bè, hàng xóm đến cùng hát.\nKTV ở Đài Loan mở cửa 24 giờ, bạn muốn đi hát lúc nào cũng được. Thời gian khác nhau thì giá tiền cũng khác nhau, từ 6 giờ sáng đến trước 12 giờ trưa là rẻ nhất, mỗi người chỉ hơn 200 tệ. Cuối tuần và ngày lễ đắt hơn ngày thường nhiều, lại thường xuyên kín phòng, nên nhiều sinh viên đại học tranh thủ lúc không có tiết để đi KTV, vừa tiết kiệm tiền vừa không phải xếp hàng.\nKTV ở Đài Loan còn có một nét đặc sắc nữa là có đủ loại đồ ăn và thức uống. Chỉ cần trả thêm một ít tiền là có thể ăn thỏa thích, không phải lo đang hát thì bị đói. Có quán KTV còn có các nhạc cụ vui nhộn để khách hát càng thêm hào hứng. Thực ra, cũng có người khi tức giận hoặc buồn bã sẽ đi KTV một mình, vừa hát vừa khóc, hát xong rồi tâm trạng cũng khá hơn nhiều.\nNếu bạn muốn tổ chức sinh nhật, đi KTV hát chung với mọi người chắc chắn sẽ rất vui; còn nếu tâm trạng không tốt, đi KTV hát một mình cũng có thể quên đi những chuyện không vui, vì vậy đi KTV thật sự là một lựa chọn rất hay.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "在台灣，KTV 是一個吃喝玩樂的好地方。",
+        "start_time": 0.32,
+        "end_time": 6.92
+      },
+      {
+        "id": 2,
+        "text": "很多人會到 KTV 過生日、辦活動；",
+        "start_time": 6.92,
+        "end_time": 11.92
+      },
+      {
+        "id": 3,
+        "text": "不少學生一考完試就去 KTV 唱歌、吃東西，讓自己輕鬆一下。",
+        "start_time": 11.92,
+        "end_time": 20.52
+      },
+      {
+        "id": 4,
+        "text": "有的人家裡有卡拉 OK 的機器，",
+        "start_time": 20.52,
+        "end_time": 24.32
+      },
+      {
+        "id": 5,
+        "text": "不但想唱的時候隨時都能唱，",
+        "start_time": 24.32,
+        "end_time": 28.32
+      },
+      {
+        "id": 6,
+        "text": "也可以請朋友、鄰居一起來唱。",
+        "start_time": 28.32,
+        "end_time": 33.32
+      },
+      {
+        "id": 7,
+        "text": "台灣的 KTV 是二十四小時的，",
+        "start_time": 33.32,
+        "end_time": 37.32
+      },
+      {
+        "id": 8,
+        "text": "你想什麼時候去唱歌都可以。",
+        "start_time": 37.32,
+        "end_time": 41.52
+      },
+      {
+        "id": 9,
+        "text": "不同的時間，價錢也不同，",
+        "start_time": 41.72,
+        "end_time": 45.92
+      },
+      {
+        "id": 10,
+        "text": "早上六點到中午十二點前最便宜，",
+        "start_time": 45.92,
+        "end_time": 50.52
+      },
+      {
+        "id": 11,
+        "text": "一個人才兩百多塊錢。",
+        "start_time": 50.52,
+        "end_time": 53.92
+      },
+      {
+        "id": 12,
+        "text": "週末、假日比平日貴得多，還常常客滿，",
+        "start_time": 53.92,
+        "end_time": 59.92
+      },
+      {
+        "id": 13,
+        "text": "所以很多大學生利用沒課時去 KTV，",
+        "start_time": 59.92,
+        "end_time": 65.12
+      },
+      {
+        "id": 14,
+        "text": "不但省錢，也不需要排隊。",
+        "start_time": 65.12,
+        "end_time": 69.72
+      },
+      {
+        "id": 15,
+        "text": "台灣的 KTV 還有一個特色，",
+        "start_time": 69.72,
+        "end_time": 73.12
+      },
+      {
+        "id": 16,
+        "text": "就是有各式各樣的食物和飲料。",
+        "start_time": 73.12,
+        "end_time": 77.72
+      },
+      {
+        "id": 17,
+        "text": "只要你多付一點兒錢，就可以吃到飽，",
+        "start_time": 77.72,
+        "end_time": 82.52
+      },
+      {
+        "id": 18,
+        "text": "不必擔心唱著唱著就餓了。",
+        "start_time": 82.52,
+        "end_time": 86.92
+      },
+      {
+        "id": 19,
+        "text": "有的 KTV 還有好玩的樂器，讓客人唱得更開心。",
+        "start_time": 86.92,
+        "end_time": 94.52
+      },
+      {
+        "id": 20,
+        "text": "其實，也有人生氣或是傷心的時候，會自己一個人去 KTV，一邊唱、一邊哭，",
+        "start_time": 94.52,
+        "end_time": 105.52
+      },
+      {
+        "id": 21,
+        "text": "等唱完以後，心情就好多了。",
+        "start_time": 105.52,
+        "end_time": 110.12
+      },
+      {
+        "id": 22,
+        "text": "要是你想慶祝生日，去 KTV 跟大家合唱，一定會很開心的；",
+        "start_time": 110.12,
+        "end_time": 118.72
+      },
+      {
+        "id": 23,
+        "text": "如果心情不好，去 KTV 自己一個人唱歌，",
+        "start_time": 118.72,
+        "end_time": 124.12
+      },
+      {
+        "id": 24,
+        "text": "也能把不愉快的事情忘了，",
+        "start_time": 124.12,
+        "end_time": 127.52
+      },
+      {
+        "id": 25,
+        "text": "所以去 KTV 真是一個不錯的選擇。",
+        "start_time": 127.52,
+        "end_time": 134.78
+      }
+    ]
+  },
+  "97": {
+    "title": "網路訂票（課本短文）",
+    "content": "我跟室友計畫春假去阿里山森林遊樂區走走。那時候草綠了、花開了，天氣也暖和了。不必帶太多行李，也不需要穿大衣，只要穿一雙好走的鞋子，再帶一件外套、雨衣、幾雙襪子跟幾件內衣褲就夠了。\n本來我想參加阿里山的團體旅遊，這樣就不必自己上網訂票、訂旅館，可是室友覺得自己去比較自由，也不趕時間，所以我們決定第一天搭台鐵到嘉義，再從嘉義搭小火車上阿里山，當天晚上就可以在山上散步、看星星了。沒想到剛上台鐵的網站，就發現春假第一天的票都賣光了。原來除了去國外旅行，想留在國內玩的人也不少。\n後來我上高鐵的網站，很幸運訂到了兩張台北到嘉義的車票，馬上用信用卡付了錢，這樣就放心了。雖然高鐵票比較貴，可是又快又舒服，而且第一天晚上住在嘉義市也不錯，因為當地的雞肉飯很有名，剛好趁這個機會去吃吃看。我正在想像一邊吃雞肉飯，一邊喝啤酒的樣子，室友忽然大叫，「成功了！阿里山小火車的票訂到了！」\n我們能利用網路做好多事情，除了訂車票、機票、餐廳，還能買到各式各樣、又便宜又流行的衣服。有網路真好！",
+    "vietnamese": "Tôi và bạn cùng phòng lên kế hoạch kỳ nghỉ xuân sẽ đi dạo chơi ở Khu vui chơi rừng quốc gia A Lý Sơn. Lúc đó cỏ đã xanh, hoa đã nở, thời tiết cũng ấm áp rồi. Không cần mang quá nhiều hành lý, cũng không cần mặc áo khoác dày, chỉ cần đi một đôi giày êm chân, mang thêm một chiếc áo khoác, áo mưa, vài đôi tất và vài bộ đồ lót là đủ.\nBan đầu tôi muốn tham gia tour du lịch theo đoàn đi A Lý Sơn để khỏi phải tự lên mạng đặt vé, đặt khách sạn, nhưng bạn cùng phòng thấy tự đi sẽ tự do hơn và không bị gấp gáp thời gian, nên chúng tôi quyết định ngày đầu tiên đi tàu hỏa Đài Loan (TRA) đến Gia Nghĩa, rồi từ Gia Nghĩa đi tàu hỏa nhỏ lên A Lý Sơn, tối hôm đó là có thể đi dạo và ngắm sao trên núi rồi. Không ngờ vừa vào trang web của TRA đã thấy vé ngày đầu tiên của kỳ nghỉ xuân bán hết sạch. Hóa ra ngoài đi du lịch nước ngoài, người muốn ở lại trong nước đi chơi cũng không ít.\nSau đó tôi vào trang web của tàu cao tốc (HSR), rất may mắn đặt được hai vé từ Đài Bắc đến Gia Nghĩa, tôi lập tức thanh toán bằng thẻ tín dụng, thế là yên tâm rồi. Tuy vé tàu cao tốc đắt hơn nhưng vừa nhanh vừa thoải mái, hơn nữa tối đầu tiên ở lại thành phố Gia Nghĩa cũng rất hay, vì cơm thịt gà ở địa phương rất nổi tiếng, nhân cơ hội này đi ăn thử luôn. Tôi đang tưởng tượng cảnh vừa ăn cơm thịt gà vừa uống bia thì bạn cùng phòng đột nhiên hét lên: \"Thành công rồi! Đặt được vé tàu hỏa nhỏ A Lý Sơn rồi!\"\nChúng ta có thể dùng mạng Internet để làm rất nhiều việc, ngoài đặt vé tàu xe, vé máy bay, nhà hàng, còn có thể mua được đủ loại quần áo vừa rẻ vừa hợp mốt. Có mạng Internet thật tuyệt!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "我跟室友計畫春假去阿里山森林遊樂區走走。",
+        "start_time": 0.0,
+        "end_time": 7.2
+      },
+      {
+        "id": 2,
+        "text": "那時候草綠了、花開了，天氣也暖和了。",
+        "start_time": 7.2,
+        "end_time": 14.6
+      },
+      {
+        "id": 3,
+        "text": "不必帶太多行李，也不需要穿大衣，只要穿一雙好走的鞋子，",
+        "start_time": 14.6,
+        "end_time": 23.4
+      },
+      {
+        "id": 4,
+        "text": "再帶一件外套、雨衣、幾雙襪子跟幾件內衣褲就夠了。",
+        "start_time": 23.4,
+        "end_time": 32.0
+      },
+      {
+        "id": 5,
+        "text": "本來我想參加阿里山的團體旅遊，",
+        "start_time": 32.0,
+        "end_time": 37.2
+      },
+      {
+        "id": 6,
+        "text": "這樣就不必自己上網訂票、訂旅館，",
+        "start_time": 37.2,
+        "end_time": 42.8
+      },
+      {
+        "id": 7,
+        "text": "可是室友覺得自己去比較自由，也不趕時間，",
+        "start_time": 42.8,
+        "end_time": 50.2
+      },
+      {
+        "id": 8,
+        "text": "所以我們決定第一天搭台鐵到嘉義，再從嘉義搭小火車上阿里山，",
+        "start_time": 50.4,
+        "end_time": 61.4
+      },
+      {
+        "id": 9,
+        "text": "當天晚上就可以在山上散步、看星星了。",
+        "start_time": 61.4,
+        "end_time": 67.6
+      },
+      {
+        "id": 10,
+        "text": "沒想到剛上台鐵的網站，就發現春假第一天的票都賣光了。",
+        "start_time": 67.6,
+        "end_time": 77.0
+      },
+      {
+        "id": 11,
+        "text": "原來除了去國外旅行，想留在國內玩的人也不少。",
+        "start_time": 77.0,
+        "end_time": 85.2
+      },
+      {
+        "id": 12,
+        "text": "後來我上高鐵的網站，很幸運訂到了兩張台北到嘉義的車票，",
+        "start_time": 85.2,
+        "end_time": 94.2
+      },
+      {
+        "id": 13,
+        "text": "馬上用信用卡付了錢，這樣就放心了。",
+        "start_time": 94.2,
+        "end_time": 100.8
+      },
+      {
+        "id": 14,
+        "text": "雖然高鐵票比較貴，可是又快又舒服，",
+        "start_time": 100.8,
+        "end_time": 108.0
+      },
+      {
+        "id": 15,
+        "text": "而且第一天晚上住在嘉義市也不錯，",
+        "start_time": 108.0,
+        "end_time": 113.6
+      },
+      {
+        "id": 16,
+        "text": "因為當地的雞肉飯很有名，",
+        "start_time": 113.6,
+        "end_time": 117.6
+      },
+      {
+        "id": 17,
+        "text": "剛好趁這個機會去吃吃看。",
+        "start_time": 117.6,
+        "end_time": 121.6
+      },
+      {
+        "id": 18,
+        "text": "我正在想像一邊吃雞肉飯，一邊喝啤酒的樣子，",
+        "start_time": 121.6,
+        "end_time": 128.4
+      },
+      {
+        "id": 19,
+        "text": "室友忽然大叫，「成功了！阿里山小火車的票訂到了！」",
+        "start_time": 128.4,
+        "end_time": 136.6
+      },
+      {
+        "id": 20,
+        "text": "我們能利用網路做好多事情，",
+        "start_time": 136.6,
+        "end_time": 141.0
+      },
+      {
+        "id": 21,
+        "text": "除了訂車票、機票、餐廳，還能買到各式各樣、又便宜又流行的衣服。",
+        "start_time": 141.0,
+        "end_time": 152.0
+      },
+      {
+        "id": 22,
+        "text": "有網路真好！",
+        "start_time": 152.0,
+        "end_time": 156.0
+      }
+    ]
+  },
+  "98": {
+    "title": "「韓流」來了（課本短文）",
+    "content": "陳可欣發現她的同學方靜文最近變了，不但上課的時候打瞌睡，連作業也不寫。可欣以為靜文發生了什麼事，下課以後就找她聊聊。原來她最近愛上了韓國連續劇，每天都花很多時間看，有時候還為了看韓劇不睡覺，當然就沒時間寫作業了。\n因為韓劇的關係，靜文常去韓式餐廳吃飯，也常上網看韓國最流行的服裝，還買了很多像帽子、毛衣、裙子、化妝品這樣的商品。連韓國小姐化妝的樣子跟保養的方法，她都學會了。她還計畫後年到韓國去遊學，因為這樣不但可以學韓國話，也可以去連續劇裡的那些地方看看。\n其實，很多台灣人為了跟上流行，除了看韓劇，還會看日劇或是美國影集。去 KTV 唱日文歌、去美國餐廳吃飯，也都是很平常的活動。可欣想，原來流行會讓人的生活方式有這麼大的改變！現在有「韓流」，以後會有什麼呢？",
+    "vietnamese": "Trần Khả Hân phát hiện bạn học của mình là Phương Tĩnh Văn gần đây đã thay đổi, không những ngủ gật trong giờ học mà ngay cả bài tập cũng không làm. Khả Hân tưởng Tĩnh Văn gặp chuyện gì nên sau giờ học đã tìm cô nói chuyện. Hóa ra gần đây cô ấy mê phim truyền hình Hàn Quốc, mỗi ngày đều dành rất nhiều thời gian để xem, có lúc còn thức trắng đêm để xem phim Hàn, đương nhiên là chẳng còn thời gian làm bài tập nữa.\nVì phim Hàn, Tĩnh Văn thường xuyên đến nhà hàng Hàn Quốc ăn cơm, cũng hay lên mạng xem trang phục thịnh hành nhất của Hàn Quốc, lại còn mua rất nhiều món đồ như mũ, áo len, váy, mỹ phẩm. Ngay cả kiểu trang điểm và cách dưỡng da của các cô gái Hàn Quốc cô ấy cũng học được hết. Cô ấy còn dự định năm kia sẽ sang Hàn Quốc du học ngắn hạn, vì như vậy không chỉ học được tiếng Hàn mà còn có thể đến thăm những địa điểm xuất hiện trong phim truyền hình.\nThực ra, rất nhiều người Đài Loan để bắt kịp xu hướng, ngoài xem phim Hàn còn xem phim Nhật hoặc phim bộ Mỹ. Đi KTV hát nhạc Nhật, đến nhà hàng Mỹ ăn cơm cũng đều là những hoạt động rất bình thường. Khả Hân nghĩ, hóa ra trào lưu lại có thể khiến lối sống của con người thay đổi lớn đến vậy! Bây giờ có \"làn sóng Hàn Quốc\", sau này sẽ có gì nữa đây?",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "陳可欣發現她的同學方靜文最近變了，",
+        "start_time": 0.0,
+        "end_time": 4.8
+      },
+      {
+        "id": 2,
+        "text": "不但上課的時候打瞌睡，連作業也不寫。",
+        "start_time": 4.8,
+        "end_time": 10.4
+      },
+      {
+        "id": 3,
+        "text": "可欣以為靜文發生了什麼事，下課以後就找她聊聊。",
+        "start_time": 10.4,
+        "end_time": 17.6
+      },
+      {
+        "id": 4,
+        "text": "原來她最近愛上了韓國連續劇，",
+        "start_time": 17.6,
+        "end_time": 22.4
+      },
+      {
+        "id": 5,
+        "text": "每天都花很多時間看，",
+        "start_time": 22.4,
+        "end_time": 26.0
+      },
+      {
+        "id": 6,
+        "text": "有時候還為了看韓劇不睡覺，當然就沒時間寫作業了。",
+        "start_time": 26.6,
+        "end_time": 34.0
+      },
+      {
+        "id": 7,
+        "text": "因為韓劇的關係，靜文常去韓式餐廳吃飯，",
+        "start_time": 34.0,
+        "end_time": 40.2
+      },
+      {
+        "id": 8,
+        "text": "也常上網看韓國最流行的服裝，",
+        "start_time": 40.2,
+        "end_time": 44.4
+      },
+      {
+        "id": 9,
+        "text": "還買了很多像帽子、毛衣、裙子、化妝品這樣的商品。",
+        "start_time": 44.4,
+        "end_time": 52.4
+      },
+      {
+        "id": 10,
+        "text": "連韓國小姐化妝的樣子跟保養的方法，她都學會了。",
+        "start_time": 52.4,
+        "end_time": 59.4
+      },
+      {
+        "id": 11,
+        "text": "她還計畫後年到韓國去遊學，",
+        "start_time": 59.4,
+        "end_time": 63.6
+      },
+      {
+        "id": 12,
+        "text": "因為這樣不但可以學韓國話，也可以去連續劇裡的那些地方看看。",
+        "start_time": 63.6,
+        "end_time": 72.2
+      },
+      {
+        "id": 13,
+        "text": "其實，很多台灣人為了跟上流行，除了看韓劇，還會看日劇或是美國影集。",
+        "start_time": 72.2,
+        "end_time": 82.2
+      },
+      {
+        "id": 14,
+        "text": "去 KTV 唱日文歌、去美國餐廳吃飯，也都是很平常的活動。",
+        "start_time": 83.2,
+        "end_time": 91.2
+      },
+      {
+        "id": 15,
+        "text": "可欣想，原來流行會讓人的生活方式有這麼大的改變！",
+        "start_time": 91.2,
+        "end_time": 98.2
+      },
+      {
+        "id": 16,
+        "text": "現在有「韓流」，以後會有什麼呢？",
+        "start_time": 98.2,
+        "end_time": 119.05
+      }
+    ]
+  },
+  "99": {
+    "title": "山本良介的留學生活（課本短文）",
+    "content": "山本良介的大學跟台灣的大學有交換學生的計畫，他很喜歡台灣，所以決定來台灣留學。到了台灣以後，他不但認真地上日文系的課，也在華語文中心學習中文。以前他在日本就學過漢語，他覺得寫漢字一點兒也不難，但是文法跟聲調這兩個部分還需要多練習。\n良介的中文老師很好，總是把生字、課文的意思說得清清楚楚的。不但要他們用文法造句，還要用中文報告，讓他們練習表達自己的意見。期末考有筆試和作文，如果文章的錯字太多或是文法不對，成績就比較差。\n良介在台灣交了不少朋友，他常跟他們練習說中文、問他們語法的問題。剛開學的時候，同學帶他去圖書館，教他怎麼借書、還書。有一次他搭錯車、迷了路，台灣人看到他很著急的樣子，就馬上來幫忙，告訴他怎麼走，讓良介非常感動。\n最近，同學們都在討論找工作的問題。良介也很煩惱，所以他決定先請教授給他一些建議，再想想將來要怎麼做。",
+    "vietnamese": "Trường đại học của Yamamoto Ryosuke có chương trình trao đổi sinh viên với trường đại học ở Đài Loan, anh rất thích Đài Loan nên đã quyết định sang Đài Loan du học. Sau khi đến Đài Loan, anh không những chăm chỉ học các môn của khoa tiếng Nhật mà còn học tiếng Trung ở Trung tâm Hoa ngữ. Trước đây ở Nhật anh đã từng học tiếng Hán, anh thấy viết chữ Hán chẳng khó chút nào, nhưng hai phần ngữ pháp và thanh điệu thì vẫn cần luyện tập nhiều hơn.\nGiáo viên tiếng Trung của Ryosuke rất tốt, lúc nào cũng giảng giải ý nghĩa của từ mới và bài khóa thật rõ ràng. Không chỉ yêu cầu họ dùng ngữ pháp đặt câu mà còn phải thuyết trình bằng tiếng Trung để luyện cách bày tỏ ý kiến của mình. Kỳ thi cuối kỳ có thi viết và viết văn, nếu bài văn sai quá nhiều chữ hoặc sai ngữ pháp thì điểm sẽ khá thấp.\nRyosuke kết giao được khá nhiều bạn ở Đài Loan, anh thường luyện nói tiếng Trung và hỏi họ các vấn đề về ngữ pháp. Hồi mới khai giảng, bạn học đưa anh đến thư viện, chỉ cho anh cách mượn sách, trả sách. Có một lần anh lên nhầm xe và bị lạc đường, người Đài Loan thấy vẻ mặt lo lắng của anh đã lập tức đến giúp đỡ, chỉ đường cho anh đi, khiến Ryosuke vô cùng cảm động.\nGần đây, các bạn học đều đang bàn chuyện tìm việc làm. Ryosuke cũng rất lo lắng, vì vậy anh quyết định xin giáo sư cho mình vài lời khuyên trước, rồi mới suy nghĩ xem tương lai nên làm thế nào.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "山本良介的大學跟台灣的大學有交換學生的計畫，",
+        "start_time": 0.0,
+        "end_time": 7.0
+      },
+      {
+        "id": 2,
+        "text": "他很喜歡台灣，所以決定來台灣留學。",
+        "start_time": 7.0,
+        "end_time": 12.0
+      },
+      {
+        "id": 3,
+        "text": "到了台灣以後，他不但認真地上日文系的課，也在華語文中心學習中文。",
+        "start_time": 12.0,
+        "end_time": 22.0
+      },
+      {
+        "id": 4,
+        "text": "以前他在日本就學過漢語，他覺得寫漢字一點兒也不難，",
+        "start_time": 22.0,
+        "end_time": 30.0
+      },
+      {
+        "id": 5,
+        "text": "但是文法跟聲調這兩個部分還需要多練習。",
+        "start_time": 30.0,
+        "end_time": 37.0
+      },
+      {
+        "id": 6,
+        "text": "良介的中文老師很好，總是把生字、課文的意思說得清清楚楚的。",
+        "start_time": 37.0,
+        "end_time": 47.0
+      },
+      {
+        "id": 7,
+        "text": "不但要他們用文法造句，還要用中文報告，讓他們練習表達自己的意見。",
+        "start_time": 47.0,
+        "end_time": 57.0
+      },
+      {
+        "id": 8,
+        "text": "期末考有筆試和作文，",
+        "start_time": 57.0,
+        "end_time": 61.0
+      },
+      {
+        "id": 9,
+        "text": "如果文章的錯字太多或是文法不對，成績就比較差。",
+        "start_time": 61.0,
+        "end_time": 69.0
+      },
+      {
+        "id": 10,
+        "text": "良介在台灣交了不少朋友，",
+        "start_time": 69.0,
+        "end_time": 73.0
+      },
+      {
+        "id": 11,
+        "text": "他常跟他們練習說中文、問他們語法的問題。剛開學的時候，同學帶他去圖書館，",
+        "start_time": 73.0,
+        "end_time": 83.0
+      },
+      {
+        "id": 12,
+        "text": "教他怎麼借書、還書。",
+        "start_time": 83.0,
+        "end_time": 87.0
+      },
+      {
+        "id": 13,
+        "text": "有一次他搭錯車、迷了路，",
+        "start_time": 87.0,
+        "end_time": 91.0
+      },
+      {
+        "id": 14,
+        "text": "台灣人看到他很著急的樣子，就馬上來幫忙，告訴他怎麼走，",
+        "start_time": 91.0,
+        "end_time": 99.0
+      },
+      {
+        "id": 15,
+        "text": "讓良介非常感動。最近，同學們都在討論找工作的問題。",
+        "start_time": 99.0,
+        "end_time": 107.0
+      },
+      {
+        "id": 16,
+        "text": "良介也很煩惱，所以他決定先請教授給他一些建議，",
+        "start_time": 107.0,
+        "end_time": 115.0
+      },
+      {
+        "id": 17,
+        "text": "再想想將來要怎麼做。",
+        "start_time": 115.0,
+        "end_time": 119.0
+      }
+    ]
+  },
+  "100": {
+    "title": "運動好處多（課本短文）",
+    "content": "對不運動的人來說，剛開始運動或許會覺得很辛苦，不過，要是願意每天跑步、打球，就會發現經常運動有很多好處。比如說，讓我們體力好、有精神、比較不容易生病。要是能跟家人或是朋友一起運動的話，不但身體會越來越健康，也會讓大家的關係更好呢！\n其實，運動對學習也有很大的幫助。在台灣，很多學生很用功，總是念書念到半夜才去睡覺，所以白天上課就沒有精神，容易打瞌睡。學校為了改善這個情況，除了讓學生睡午覺，每個星期也都會有一、兩堂體育課，學生去操場跑跑步、打打球，運動一下再繼續念書，一定比一直坐在教室裡好。\n醫生也常建議病人多運動，因為運動能幫助他們恢復身體和心理的健康。如果你覺得心情不好，就出門去散散步、游游泳，或是在家裡做做家事，活動一下身體。這樣，也許就能把難過的事情忘了。\n運動有這麼多的好處，讓我們脫下牛仔褲、穿上運動服，一起去運動吧！",
+    "vietnamese": "Đối với người không vận động, lúc mới bắt đầu tập thể dục có lẽ sẽ thấy rất vất vả, nhưng nếu chịu khó chạy bộ, chơi bóng mỗi ngày thì sẽ nhận ra thường xuyên vận động có rất nhiều lợi ích. Chẳng hạn như giúp chúng ta có thể lực tốt, tinh thần minh mẫn và ít bị ốm hơn. Nếu có thể cùng gia đình hoặc bạn bè tập thể dục thì không những cơ thể ngày càng khỏe mạnh mà còn giúp mối quan hệ của mọi người gắn kết hơn nữa!\nThực ra, vận động cũng giúp ích rất lớn cho việc học tập. Ở Đài Loan, rất nhiều học sinh rất chăm chỉ, lúc nào cũng học bài đến tận nửa đêm mới đi ngủ, nên ban ngày lên lớp không có tinh thần, rất dễ ngủ gật. Để cải thiện tình trạng này, ngoài việc cho học sinh ngủ trưa, nhà trường mỗi tuần đều có một đến hai tiết thể dục; học sinh ra sân chạy bộ một chút, chơi bóng một chút, vận động xong rồi mới tiếp tục học bài chắc chắn sẽ tốt hơn là cứ ngồi mãi trong lớp.\nBác sĩ cũng thường khuyên bệnh nhân nên vận động nhiều hơn, vì vận động có thể giúp họ phục hồi sức khỏe thể chất lẫn tinh thần. Nếu bạn cảm thấy tâm trạng không tốt, hãy ra ngoài đi dạo, đi bơi hoặc ở nhà làm việc nhà, vận động cơ thể một chút. Như vậy, biết đâu bạn sẽ quên đi được những chuyện buồn.\nVận động có nhiều lợi ích như vậy, chúng ta hãy cởi quần bò ra, mặc đồ thể thao vào và cùng đi tập thể dục thôi nào!",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "對不運動的人來說，剛開始運動或許會覺得很辛苦，",
+        "start_time": 0.0,
+        "end_time": 7.0
+      },
+      {
+        "id": 2,
+        "text": "不過，要是願意每天跑步、打球，就會發現經常運動有很多好處。",
+        "start_time": 7.0,
+        "end_time": 16.0
+      },
+      {
+        "id": 3,
+        "text": "比如說，讓我們體力好、有精神、比較不容易生病。",
+        "start_time": 16.0,
+        "end_time": 22.0
+      },
+      {
+        "id": 4,
+        "text": "要是能跟家人或是朋友一起運動的話，",
+        "start_time": 22.0,
+        "end_time": 27.0
+      },
+      {
+        "id": 5,
+        "text": "不但身體會越來越健康，也會讓大家的關係更好呢！",
+        "start_time": 27.0,
+        "end_time": 33.0
+      },
+      {
+        "id": 6,
+        "text": "其實，運動對學習也有很大的幫助。",
+        "start_time": 33.0,
+        "end_time": 38.0
+      },
+      {
+        "id": 7,
+        "text": "在台灣，很多學生很用功，總是念書念到半夜才去睡覺，",
+        "start_time": 38.0,
+        "end_time": 45.0
+      },
+      {
+        "id": 8,
+        "text": "所以白天上課就沒有精神，容易打瞌睡。",
+        "start_time": 45.0,
+        "end_time": 50.0
+      },
+      {
+        "id": 9,
+        "text": "學校為了改善這個情況，除了讓學生睡午覺，",
+        "start_time": 50.0,
+        "end_time": 55.0
+      },
+      {
+        "id": 10,
+        "text": "每個星期也都會有一、兩堂體育課，學生去操場跑跑步、打打球，",
+        "start_time": 55.0,
+        "end_time": 62.0
+      },
+      {
+        "id": 11,
+        "text": "運動一下再繼續念書，一定比一直坐在教室裡好。",
+        "start_time": 62.0,
+        "end_time": 68.0
+      },
+      {
+        "id": 12,
+        "text": "醫生也常建議病人多運動，",
+        "start_time": 68.0,
+        "end_time": 72.0
+      },
+      {
+        "id": 13,
+        "text": "因為運動能幫助他們恢復身體和心理的健康。",
+        "start_time": 72.0,
+        "end_time": 78.0
+      },
+      {
+        "id": 14,
+        "text": "如果你覺得心情不好，就出門去散散步、游游泳，",
+        "start_time": 78.0,
+        "end_time": 84.0
+      },
+      {
+        "id": 15,
+        "text": "或是在家裡做做家事，活動一下身體。",
+        "start_time": 84.0,
+        "end_time": 89.0
+      },
+      {
+        "id": 16,
+        "text": "這樣，也許就能把難過的事情忘了。",
+        "start_time": 89.0,
+        "end_time": 94.0
+      },
+      {
+        "id": 17,
+        "text": "運動有這麼多的好處，讓我們脫下牛仔褲、穿上運動服，一起去運動吧！",
+        "start_time": 94.0,
+        "end_time": 104.38
+      }
+    ]
+  },
+  "101": {
+    "title": "社團活動對山本良介的影響（課本短文）",
+    "content": "山本良介來台灣以後，參加了愛心服務社。社團每個月都會安排兩次活動，利用週末到一些地方去服務。\n社員們會到安養院去幫老人打掃環境、擦窗戶、洗廁所、刷馬桶，然後再陪他們聊聊天。他們也會到育幼院去照顧孩子，教比較小的孩子刷牙、穿衣服，陪比較大的孩子讀書、做功課。有時候也給他們上美術課，或是帶他們到外邊運動。上過護理課的社員，就可以到醫院去陪病人檢查身體，幫他們處理掛號、住院、出院等問題，或是到病房關心病人和他們的家人。這些經驗讓良介有不少收穫。\n以前良介每天只知道念書，對很多事情都不感興趣，常去的地方只有學校、書店或是圖書館。因為他極重視考試的成績，對他來說，只要成績好，就代表會有一個美好的未來。不過，參加了幾次愛心服務以後，他發現自己成長了不少。從服務中得到的經驗，好像比從課本中學到的更寶貴呢！所以良介告訴自己，畢業以後，他還要繼續做這個極有意義的工作。",
+    "vietnamese": "Sau khi đến Đài Loan, Yamamoto Ryosuke đã tham gia Câu lạc bộ Tình nguyện Ái Tâm. Mỗi tháng câu lạc bộ đều sắp xếp hai hoạt động, tranh thủ cuối tuần đến một số nơi để phục vụ cộng đồng.\nCác thành viên sẽ đến viện dưỡng lão giúp người già dọn dẹp môi trường, lau cửa sổ, cọ rửa nhà vệ sinh, chà bồn cầu, sau đó trò chuyện cùng họ. Họ cũng đến trại trẻ mồ côi chăm sóc các em nhỏ, dạy những em bé hơn đánh răng, mặc quần áo, kèm những em lớn hơn đọc sách, làm bài tập. Đôi khi họ còn dạy các em môn mỹ thuật hoặc đưa các em ra ngoài vận động. Những thành viên đã học qua lớp điều dưỡng thì có thể đến bệnh viện đi cùng bệnh nhân khám sức khỏe, giúp họ xử lý các thủ tục đăng ký khám, nhập viện, xuất viện, hoặc đến phòng bệnh hỏi thăm bệnh nhân và người nhà của họ. Những trải nghiệm này đã mang lại cho Ryosuke không ít thu hoạch.\nTrước đây, mỗi ngày Ryosuke chỉ biết học bài, không hứng thú với nhiều chuyện khác, những nơi anh thường đến chỉ có trường học, hiệu sách hoặc thư viện. Vì anh cực kỳ coi trọng điểm số thi cử, đối với anh, chỉ cần thành tích tốt là đồng nghĩa với một tương lai tươi đẹp. Tuy nhiên, sau khi tham gia vài lần hoạt động tình nguyện, anh nhận thấy bản thân đã trưởng thành lên rất nhiều. Những kinh nghiệm có được từ việc phục vụ cộng đồng dường như còn quý giá hơn cả những gì học được trong sách vở! Vì vậy Ryosuke tự nhủ, sau khi tốt nghiệp anh vẫn sẽ tiếp tục làm công việc vô cùng ý nghĩa này.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "山本良介來台灣以後，參加了愛心服務社。",
+        "start_time": 0.0,
+        "end_time": 6.0
+      },
+      {
+        "id": 2,
+        "text": "社團每個月都會安排兩次活動，",
+        "start_time": 6.0,
+        "end_time": 11.0
+      },
+      {
+        "id": 3,
+        "text": "利用週末到一些地方去服務。",
+        "start_time": 11.0,
+        "end_time": 15.0
+      },
+      {
+        "id": 4,
+        "text": "社員們會到安養院去幫老人打掃環境、擦窗戶、洗廁所、刷馬桶，然後再陪他們聊聊天。",
+        "start_time": 15.0,
+        "end_time": 28.0
+      },
+      {
+        "id": 5,
+        "text": "他們也會到育幼院去照顧孩子，教比較小的孩子刷牙、穿衣服，陪比較大的孩子讀書、做功課。",
+        "start_time": 28.0,
+        "end_time": 41.0
+      },
+      {
+        "id": 6,
+        "text": "有時候也給他們上美術課，或是帶他們到外邊運動。",
+        "start_time": 41.0,
+        "end_time": 49.0
+      },
+      {
+        "id": 7,
+        "text": "上過護理課的社員，就可以到醫院去陪病人檢查身體，",
+        "start_time": 49.0,
+        "end_time": 56.0
+      },
+      {
+        "id": 8,
+        "text": "幫他們處理掛號、住院、出院等問題，",
+        "start_time": 56.0,
+        "end_time": 62.0
+      },
+      {
+        "id": 9,
+        "text": "或是到病房關心病人和他們的家人。這些經驗讓良介有不少收穫。",
+        "start_time": 62.0,
+        "end_time": 72.0
+      },
+      {
+        "id": 10,
+        "text": "以前良介每天只知道念書，對很多事情都不感興趣，",
+        "start_time": 72.0,
+        "end_time": 80.0
+      },
+      {
+        "id": 11,
+        "text": "常去的地方只有學校、書店或是圖書館。",
+        "start_time": 80.0,
+        "end_time": 86.0
+      },
+      {
+        "id": 12,
+        "text": "因為他極重視考試的成績，對他來說，只要成績好，就代表會有一個美好的未來。",
+        "start_time": 86.0,
+        "end_time": 98.0
+      },
+      {
+        "id": 13,
+        "text": "不過，參加了幾次愛心服務以後，他發現自己成長了不少。",
+        "start_time": 98.0,
+        "end_time": 106.0
+      },
+      {
+        "id": 14,
+        "text": "從服務中得到的經驗，好像比從課本中學到的更寶貴呢！",
+        "start_time": 106.0,
+        "end_time": 114.0
+      },
+      {
+        "id": 15,
+        "text": "所以良介告訴自己，畢業以後，他還要繼續做這個極有意義的工作。",
+        "start_time": 114.0,
+        "end_time": 123.0
+      }
+    ]
+  },
+  "102": {
+    "title": "自我推薦（課本短文）",
+    "content": "李老闆：\n您好，我是陳可欣，今年二十一歲，是大學日文系的學生。父親在高中教書，母親是鐵路局的員工，哥哥在貿易公司上班。我是家裡最小的孩子，可是我知道怎麼照顧自己，不讓父母擔心。\n這個暑假，您要找人到鄉下的花園去種花、剪草。我不喜歡都市緊張的生活，也不習慣天天穿著襯衫，坐在辦公室裡打電腦。鄉下環境好、空氣新鮮，如果能在花園打工，不但可以認識很多植物，休息的時候，還可以坐在草地上喝個茶、聽個音樂。這樣的生活，一定會讓我很開心的。\n我現在沒有正式的職業，可是我知道打工的經驗很重要，能讓我有不少的收穫。比如說，可以存一點兒學費，學習做事的方法，讓自己的想法更成熟、工作能力更強。大二時，我為了加強日文的會話能力，就去當教授的助理；也做過日本餐廳的服務生、去工廠打過工。洗碗、打掃或是搬重的東西，我都自己來。有時候工作到夜裡兩、三點才回家，我也不害怕。\n我是一個很樂觀的人，也相信有能力把您的花園照顧好，所以向您推薦我自己，請給我這個工作機會。從現在起，我的手機二十四小時都開著，有好消息的話，請隨時通知我，非常謝謝您！\n陳可欣 敬上\n5月21日",
+    "vietnamese": "Kính gửi ông chủ Lý,\nChào ông, cháu là Trần Khả Hân, năm nay 21 tuổi, là sinh viên khoa tiếng Nhật đại học. Bố cháu dạy học ở trường trung học phổ thông, mẹ là nhân viên Cục Đường sắt, anh trai làm việc ở công ty thương mại. Cháu là con út trong nhà, nhưng cháu biết cách tự chăm sóc bản thân để không làm bố mẹ phải lo lắng.\nKỳ nghỉ hè này, ông đang tìm người đến vườn hoa ở nông thôn để trồng hoa, cắt cỏ. Cháu không thích cuộc sống căng thẳng nơi đô thị, cũng không quen ngày nào cũng mặc áo sơ mi ngồi trong văn phòng gõ máy tính. Nông thôn môi trường tốt, không khí trong lành; nếu có thể làm thêm ở vườn hoa, không chỉ biết thêm nhiều loài thực vật, lúc nghỉ ngơi còn có thể ngồi trên bãi cỏ uống trà, nghe nhạc. Cuộc sống như vậy chắc chắn sẽ khiến cháu rất vui.\nHiện tại cháu chưa có nghề nghiệp chính thức, nhưng cháu biết kinh nghiệm làm thêm rất quan trọng, có thể giúp cháu thu hoạch được nhiều điều. Ví dụ như tiết kiệm được một ít tiền học phí, học hỏi phương pháp làm việc, giúp suy nghĩ của mình chín chắn hơn và năng lực làm việc vững vàng hơn. Hồi năm hai đại học, để nâng cao khả năng hội thoại tiếng Nhật, cháu đã đi làm trợ lý cho giáo sư; cháu cũng từng làm phục vụ ở nhà hàng Nhật và làm thêm ở nhà máy. Rửa bát, dọn dẹp hay khuân vác đồ nặng cháu đều tự làm. Có lúc làm việc đến hai, ba giờ sáng mới về nhà cháu cũng không sợ.\nCháu là người rất lạc quan, cũng tin mình có đủ khả năng chăm sóc tốt vườn hoa của ông, vì vậy cháu xin tự tiến cử bản thân, mong ông cho cháu cơ hội làm việc này. Từ bây giờ điện thoại của cháu mở 24/24, nếu có tin tốt xin ông hãy báo cho cháu bất cứ lúc nào. Cháu xin chân thành cảm ơn ông!\nTrần Khả Hân kính thư\nNgày 21 tháng 5",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "李老闆：您好，我是陳可欣，今年二十一歲，是大學日文系的學生。",
+        "start_time": 0.0,
+        "end_time": 9.0
+      },
+      {
+        "id": 2,
+        "text": "父親在高中教書，母親是鐵路局的員工，",
+        "start_time": 9.0,
+        "end_time": 14.0
+      },
+      {
+        "id": 3,
+        "text": "哥哥在貿易公司上班。我是家裡最小的孩子，",
+        "start_time": 14.0,
+        "end_time": 20.0
+      },
+      {
+        "id": 4,
+        "text": "可是我知道怎麼照顧自己，不讓父母擔心。",
+        "start_time": 20.0,
+        "end_time": 25.0
+      },
+      {
+        "id": 5,
+        "text": "這個暑假，您要找人到鄉下的花園去種花、剪草。",
+        "start_time": 25.0,
+        "end_time": 31.0
+      },
+      {
+        "id": 6,
+        "text": "我不喜歡都市緊張的生活，也不習慣天天穿著襯衫，",
+        "start_time": 31.0,
+        "end_time": 37.0
+      },
+      {
+        "id": 7,
+        "text": "坐在辦公室裡打電腦。鄉下環境好、空氣新鮮，",
+        "start_time": 37.0,
+        "end_time": 44.0
+      },
+      {
+        "id": 8,
+        "text": "如果能在花園打工，不但可以認識很多植物，",
+        "start_time": 44.0,
+        "end_time": 49.0
+      },
+      {
+        "id": 9,
+        "text": "休息的時候，還可以坐在草地上喝個茶、聽個音樂。",
+        "start_time": 49.0,
+        "end_time": 55.0
+      },
+      {
+        "id": 10,
+        "text": "這樣的生活，一定會讓我很開心的。",
+        "start_time": 55.0,
+        "end_time": 59.0
+      },
+      {
+        "id": 11,
+        "text": "我現在沒有正式的職業，可是我知道打工的經驗很重要，",
+        "start_time": 59.0,
+        "end_time": 67.0
+      },
+      {
+        "id": 12,
+        "text": "能讓我有不少的收穫。",
+        "start_time": 67.0,
+        "end_time": 70.0
+      },
+      {
+        "id": 13,
+        "text": "比如說，可以存一點兒學費，學習做事的方法，",
+        "start_time": 70.0,
+        "end_time": 75.0
+      },
+      {
+        "id": 14,
+        "text": "讓自己的想法更成熟、工作能力更強。",
+        "start_time": 76.0,
+        "end_time": 81.0
+      },
+      {
+        "id": 15,
+        "text": "大二時，我為了加強日文的會話能力，",
+        "start_time": 81.0,
+        "end_time": 86.0
+      },
+      {
+        "id": 16,
+        "text": "就去當教授的助理；",
+        "start_time": 86.0,
+        "end_time": 88.0
+      },
+      {
+        "id": 17,
+        "text": "也做過日本餐廳的服務生、去工廠打過工。",
+        "start_time": 88.0,
+        "end_time": 94.0
+      },
+      {
+        "id": 18,
+        "text": "洗碗、打掃或是搬重的東西，我都自己來。",
+        "start_time": 94.0,
+        "end_time": 99.0
+      },
+      {
+        "id": 19,
+        "text": "有時候工作到夜裡兩、三點才回家，我也不害怕。",
+        "start_time": 100.0,
+        "end_time": 106.0
+      },
+      {
+        "id": 20,
+        "text": "我是一個很樂觀的人，也相信有能力把您的花園照顧好，",
+        "start_time": 106.0,
+        "end_time": 112.0
+      },
+      {
+        "id": 21,
+        "text": "所以向您推薦我自己，請給我這個工作機會。",
+        "start_time": 112.0,
+        "end_time": 118.0
+      },
+      {
+        "id": 22,
+        "text": "從現在起，我的手機二十四小時都開著，",
+        "start_time": 118.0,
+        "end_time": 123.0
+      },
+      {
+        "id": 23,
+        "text": "有好消息的話，請隨時通知我，非常謝謝您！",
+        "start_time": 123.0,
+        "end_time": 128.0
+      },
+      {
+        "id": 24,
+        "text": "陳可欣 敬上5月21日",
+        "start_time": 128.0,
+        "end_time": 149.81
+      }
+    ]
+  },
+  "103": {
+    "title": "去光華商場買筆電（課本短文）",
+    "content": "我在台灣沒買過 3C 產品，所以買電腦以前，我看了好幾本電腦雜誌，也問了有經驗的朋友。朋友說他總是先上網打聽哪家店比較好、哪家店打折，或是哪家店的店員比較客氣。我覺得他說得很有道理，所以前兩天我也先上網找了一家不錯的商店。\n那家店在光華商場，昨天我一下課就去那裡看看。本來我想買平板，但是店員認為大學生用筆電比較方便，而且跟平板比起來，筆電還是比較好用的。\n店員建議我買的那部筆電是最新的產品，拿起來很輕、看起來很好用，可是價格太高了。我最近窮死了，買不起那麼貴的電腦。因為上次搬家的時候手機不見了，父母說我不愛惜東西，這兩個月不給我零用錢，逼我省錢。還好店員告訴我，那部電腦打折以後能便宜八千塊錢，而且還答應我，要是電腦有問題，不超過一年都可以免費修理，所以我當天就把電腦買回家了。付了錢以後，我差一點兒就又忘了拿自己的手機，真糊塗！\n我很高興這次去光華商場沒白跑，很快就買到需要的筆電，省了不少麻煩。後來我又去看了其他的科技產品，有不少新發現。新產品的功能越來越多，不但能幫我們解決很多問題，也能讓我們的生活變得更便利。",
+    "vietnamese": "Tôi chưa từng mua sản phẩm 3C ở Đài Loan, nên trước khi mua máy tính, tôi đã đọc mấy cuốn tạp chí máy tính và hỏi thêm những người bạn có kinh nghiệm. Bạn tôi nói cậu ấy luôn lên mạng dò hỏi trước xem cửa hàng nào tốt hơn, cửa hàng nào giảm giá hoặc nhân viên cửa hàng nào lịch sự hơn. Tôi thấy cậu ấy nói rất có lý, nên hai hôm trước tôi cũng lên mạng tìm trước một cửa hàng khá tốt.\nCửa hàng đó nằm ở Trung tâm thương mại Quang Hoa, hôm qua vừa tan học tôi liền đến đó xem thử. Ban đầu tôi định mua máy tính bảng, nhưng nhân viên cho rằng sinh viên đại học dùng laptop sẽ tiện hơn, hơn nữa so với máy tính bảng thì laptop vẫn dễ dùng hơn.\nChiếc laptop nhân viên khuyên tôi mua là sản phẩm mới nhất, cầm lên rất nhẹ, trông rất dễ sử dụng, nhưng giá cao quá. Dạo này tôi nghèo rớt mùng tơi, không mua nổi máy tính đắt như vậy. Vì lần trước chuyển nhà tôi làm mất điện thoại, bố mẹ bảo tôi không biết giữ gìn đồ đạc nên hai tháng nay không cho tiền tiêu vặt để ép tôi tiết kiệm. May mà nhân viên nói với tôi rằng chiếc máy tính đó sau khi giảm giá có thể rẻ hơn 8.000 tệ, hơn nữa còn hứa nếu máy tính có vấn đề gì trong vòng một năm đều được sửa chữa miễn phí, nên ngay hôm đó tôi đã mua máy mang về nhà. Trả tiền xong, tôi suýt chút nữa lại quên cầm điện thoại của mình, thật là hậu đậu quá!\nTôi rất vui vì chuyến đi Quang Hoa lần này không uổng công, rất nhanh đã mua được chiếc laptop mình cần, đỡ được bao nhiêu phiền phức. Sau đó tôi còn đi xem các sản phẩm công nghệ khác và có không ít phát hiện mới. Chức năng của các sản phẩm mới ngày càng nhiều, không chỉ giúp chúng ta giải quyết nhiều vấn đề mà còn khiến cuộc sống của chúng ta trở nên tiện lợi hơn.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "我在台灣沒買過 3C 產品，所以買電腦以前，我看了好幾本電腦雜誌，",
+        "start_time": 0.0,
+        "end_time": 10.0
+      },
+      {
+        "id": 2,
+        "text": "也問了有經驗的朋友。",
+        "start_time": 10.0,
+        "end_time": 13.0
+      },
+      {
+        "id": 3,
+        "text": "朋友說他總是先上網打聽哪家店比較好、哪家店打折，",
+        "start_time": 13.0,
+        "end_time": 21.0
+      },
+      {
+        "id": 4,
+        "text": "或是哪家店的店員比較客氣。",
+        "start_time": 21.0,
+        "end_time": 25.0
+      },
+      {
+        "id": 5,
+        "text": "我覺得他說得很有道理，",
+        "start_time": 25.0,
+        "end_time": 28.0
+      },
+      {
+        "id": 6,
+        "text": "所以前兩天我也先上網找了一家不錯的商店。",
+        "start_time": 28.0,
+        "end_time": 35.0
+      },
+      {
+        "id": 7,
+        "text": "那家店在光華商場，",
+        "start_time": 35.0,
+        "end_time": 38.0
+      },
+      {
+        "id": 8,
+        "text": "昨天我一下課就去那裡看看。",
+        "start_time": 38.0,
+        "end_time": 43.0
+      },
+      {
+        "id": 9,
+        "text": "本來我想買平板，",
+        "start_time": 43.0,
+        "end_time": 46.0
+      },
+      {
+        "id": 10,
+        "text": "但是店員認為大學生用筆電比較方便，",
+        "start_time": 46.0,
+        "end_time": 52.0
+      },
+      {
+        "id": 11,
+        "text": "而且跟平板比起來，筆電還是比較好用的。",
+        "start_time": 52.0,
+        "end_time": 58.0
+      },
+      {
+        "id": 12,
+        "text": "店員建議我買的那部筆電是最新的產品，",
+        "start_time": 58.0,
+        "end_time": 64.0
+      },
+      {
+        "id": 13,
+        "text": "拿起來很輕、看起來很好用，可是價格太高了。",
+        "start_time": 64.0,
+        "end_time": 71.0
+      },
+      {
+        "id": 14,
+        "text": "我最近窮死了，買不起那麼貴的電腦。",
+        "start_time": 71.0,
+        "end_time": 76.0
+      },
+      {
+        "id": 15,
+        "text": "因為上次搬家的時候手機不見了，",
+        "start_time": 76.0,
+        "end_time": 81.0
+      },
+      {
+        "id": 16,
+        "text": "父母說我不愛惜東西，這兩個月不給我零用錢，逼我省錢。",
+        "start_time": 81.0,
+        "end_time": 89.0
+      },
+      {
+        "id": 17,
+        "text": "還好店員告訴我，那部電腦打折以後能便宜八千塊錢，",
+        "start_time": 89.0,
+        "end_time": 97.0
+      },
+      {
+        "id": 18,
+        "text": "而且還答應我，要是電腦有問題，不超過一年都可以免費修理，",
+        "start_time": 97.0,
+        "end_time": 106.0
+      },
+      {
+        "id": 19,
+        "text": "所以我當天就把電腦買回家了。",
+        "start_time": 106.0,
+        "end_time": 110.0
+      },
+      {
+        "id": 20,
+        "text": "付了錢以後，我差一點兒就又忘了拿自己的手機，真糊塗！",
+        "start_time": 110.0,
+        "end_time": 118.0
+      },
+      {
+        "id": 21,
+        "text": "我很高興這次去光華商場沒白跑，",
+        "start_time": 118.0,
+        "end_time": 123.0
+      },
+      {
+        "id": 22,
+        "text": "很快就買到需要的筆電，省了不少麻煩。",
+        "start_time": 123.0,
+        "end_time": 128.0
+      },
+      {
+        "id": 23,
+        "text": "後來我又去看了其他的科技產品，有不少新發現。",
+        "start_time": 128.0,
+        "end_time": 135.0
+      },
+      {
+        "id": 24,
+        "text": "新產品的功能越來越多，不但能幫我們解決很多問題，",
+        "start_time": 135.0,
+        "end_time": 141.0
+      },
+      {
+        "id": 25,
+        "text": "也能讓我們的生活變得更便利。",
+        "start_time": 141.0,
+        "end_time": 147.0
+      }
+    ]
+  },
+  "104": {
+    "title": "「年」來了！（課本短文）",
+    "content": "從前，有一隻住在海裡的怪獸，名字叫「年」。從一月到十二月，「年」都在睡覺，什麼東西都不吃。到了除夕，當天一黑，「年」就會出來找東西吃。雞、鴨、人等動物，「年」都吃，讓大家非常害怕，不能好好地過日子，只好帶著一些食物，趕快跑到山上去。\n有一年除夕，一個老太太和她先生不願意離開家。他們家很窮，只有一點米，什麼食物都沒有。而且老太太覺得他們家只有兩口人，年紀都大了，讓怪獸給吃了也無所謂。\n那天下午，老太太的家門口忽然出現了一個老人，他請老太太分一點東西給他吃。老太太覺得他很可憐，就煮了一點兒飯請他吃。老人一邊吃，一邊跟老太太說：「妳不用怕『年』，只要準備幾張紅紙、一些竹子，就可以把『年』趕走了。」\n天剛黑，「年」就真的來了。「年」看見了門上的紅紙、地上燒竹子的火，又聽見燒竹子的時候大大的聲音，就嚇得跑走了。原來，「年」怕的就是：紅色、亮亮的東西和很大的聲音。\n第二天，大家從山上回來時，發現老太太和她先生沒被「年」吃了，都覺得很奇怪。老太太說，要不是老人告訴她把「年」嚇走的方法，他們就被吃了。\n從那個時候起，每年的除夕，大家都會在門口貼紅紙、燒竹子。這就是為什麼中國人在過年的時候，要貼春聯、放鞭炮了。",
+    "vietnamese": "Ngày xưa, có một con quái thú sống dưới biển tên là \"Niên\". Từ tháng Một đến tháng Mười Hai, \"Niên\" đều ngủ say, không ăn bất cứ thứ gì. Đến đêm Giao thừa, vừa sẩm tối là \"Niên\" sẽ chui ra tìm thức ăn. Gà, vịt, con người và các loài động vật khác, \"Niên\" đều ăn tất, khiến mọi người vô cùng sợ hãi, không thể yên ổn sinh sống, đành phải mang theo ít lương thực vội vàng chạy lên núi.\nCó một năm vào đêm Giao thừa, một bà lão và chồng bà không muốn rời khỏi nhà. Nhà họ rất nghèo, chỉ có một ít gạo, chẳng có thức ăn gì cả. Hơn nữa bà lão nghĩ nhà mình chỉ có hai miệng ăn, tuổi đều đã cao, có bị quái thú ăn thịt cũng chẳng sao.\nChiều hôm đó, trước cửa nhà bà lão bỗng xuất hiện một ông lão, ông xin bà lão chia cho ít đồ ăn. Bà lão thấy ông đáng thương nên đã nấu một ít cơm mời ông ăn. Ông lão vừa ăn vừa nói với bà lão: \"Bà không cần sợ 'Niên' đâu, chỉ cần chuẩn bị vài tờ giấy đỏ và một ít tre là có thể đuổi 'Niên' đi được rồi.\"\nTrời vừa tối, \"Niên\" quả nhiên đã đến. \"Niên\" nhìn thấy giấy đỏ dán trên cửa, ánh lửa đốt tre trên mặt đất, lại nghe thấy tiếng nổ lớn khi đốt tre thì hoảng sợ bỏ chạy mất. Hóa ra thứ mà \"Niên\" sợ chính là: màu đỏ, những vật sáng chói và âm thanh thật lớn.\nHôm sau, khi mọi người từ trên núi trở về, thấy bà lão và chồng bà không bị \"Niên\" ăn thịt thì đều cảm thấy rất kỳ lạ. Bà lão nói, nếu không có ông lão chỉ cho bà cách dọa \"Niên\" chạy đi thì họ đã bị ăn thịt rồi.\nTừ lúc đó trở đi, cứ đến đêm Giao thừa hằng năm, mọi người đều dán giấy đỏ và đốt tre trước cửa. Đó chính là lý do tại sao người Trung Quốc khi đón Tết lại dán câu đối đỏ và đốt pháo.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "從前，有一隻住在海裡的怪獸，名字叫「年」。從一月到十二月，「年」都在睡覺，什麼東西都不吃。",
+        "start_time": 0.0,
+        "end_time": 14.0
+      },
+      {
+        "id": 2,
+        "text": "到了除夕，當天一黑，「年」就會出來找東西吃。",
+        "start_time": 14.0,
+        "end_time": 20.0
+      },
+      {
+        "id": 3,
+        "text": "雞、鴨、人等動物，「年」都吃，讓大家非常害怕，",
+        "start_time": 20.0,
+        "end_time": 28.0
+      },
+      {
+        "id": 4,
+        "text": "不能好好地過日子，只好帶著一些食物，趕快跑到山上去。",
+        "start_time": 28.0,
+        "end_time": 36.0
+      },
+      {
+        "id": 5,
+        "text": "有一年除夕，一個老太太和她先生不願意離開家。他們家很窮，只有一點米，什麼食物都沒有。",
+        "start_time": 36.0,
+        "end_time": 48.0
+      },
+      {
+        "id": 6,
+        "text": "而且老太太覺得他們家只有兩口人，年紀都大了，讓怪獸給吃了也無所謂。",
+        "start_time": 48.0,
+        "end_time": 58.0
+      },
+      {
+        "id": 7,
+        "text": "那天下午，老太太的家門口忽然出現了一個老人，他請老太太分一點東西給他吃。",
+        "start_time": 58.0,
+        "end_time": 69.0
+      },
+      {
+        "id": 8,
+        "text": "老太太覺得他很可憐，就煮了一點兒飯請他吃。",
+        "start_time": 69.0,
+        "end_time": 75.0
+      },
+      {
+        "id": 9,
+        "text": "老人一邊吃，一邊跟老太太說：「妳不用怕『年』，只要準備幾張紅紙、一些竹子，就可以把『年』趕走了。」",
+        "start_time": 75.0,
+        "end_time": 87.0
+      },
+      {
+        "id": 10,
+        "text": "天剛黑，「年」就真的來了。「年」看見了門上的紅紙、地上燒竹子的火，又聽見燒竹子的時候大大的聲音，就嚇得跑走了。",
+        "start_time": 87.0,
+        "end_time": 102.0
+      },
+      {
+        "id": 11,
+        "text": "原來，「年」怕的就是：紅色、亮亮的東西和很大的聲音。",
+        "start_time": 102.0,
+        "end_time": 110.0
+      },
+      {
+        "id": 12,
+        "text": "第二天，大家從山上回來時，發現老太太和她先生沒被「年」吃了，都覺得很奇怪。",
+        "start_time": 111.0,
+        "end_time": 122.0
+      },
+      {
+        "id": 13,
+        "text": "老太太說，要不是老人告訴她把「年」嚇走的方法，他們就被吃了。",
+        "start_time": 122.0,
+        "end_time": 130.0
+      },
+      {
+        "id": 14,
+        "text": "從那個時候起，每年的除夕，大家都會在門口貼紅紙、燒竹子。",
+        "start_time": 131.0,
+        "end_time": 139.0
+      },
+      {
+        "id": 15,
+        "text": "這就是為什麼中國人在過年的時候，要貼春聯、放鞭炮了。",
+        "start_time": 139.0,
+        "end_time": 163.26
+      }
+    ]
+  },
+  "105": {
+    "title": "中國最偉大的老師——孔子（課本短文）",
+    "content": "有人說，不管是中國人或是外國人，想研究中國哲學，就必須先認識孔子，因為他是中國最偉大的教師。在台灣，九月二十八號「教師節」就是紀念他的節日。\n孔子曾經和學生們去過很多國家，讓大家了解他的政治理想。雖然辛苦，可是這是他的選擇，因為他一輩子就是希望有君王能接受他的建議，用他的方法來管理國家。誰知道過了十三年，也等待了十三年，都沒有任何一位君王信他的話、明白他的想法。最後，孔子不得不回到自己的國家。那個時候，他已經六十八歲了。\n中國古代的思想很保守，有錢、有背景的人才可以去學校讀書，一般人是沒辦法的。可是對孔子來說，不管年紀大或是小、笨或是聰明、有錢或是沒有錢，只要想學習，他都願意教他們，讓大家都有念書和學習的機會。孔子也認為，必須先看學生的個性、表現和程度等等，再用不同的方法來教他們做人做事的道理。這樣，學生才能學得好、學得快。\n孔子用他的教育方法成功地教育了不少學生，他的政治、哲學思想不但影響了中國的歷史和文化，而且也影響了日本、韓國、越南等國家。所以從以前到現在，大家都認為孔子是中國最偉大的老師。",
+    "vietnamese": "Có người nói, bất kể là người Trung Quốc hay người nước ngoài, muốn nghiên cứu triết học Trung Hoa thì trước tiên đều phải biết đến Khổng Tử, vì ông là người thầy vĩ đại nhất của Trung Quốc. Ở Đài Loan, ngày 28 tháng 9 \"Ngày Nhà giáo\" chính là ngày lễ tưởng nhớ ông.\nKhổng Tử từng cùng các học trò đi qua rất nhiều nước để mọi người hiểu được lý tưởng chính trị của ông. Tuy vất vả nhưng đó là sự lựa chọn của ông, vì cả đời ông chỉ hy vọng có vị quân vương nào đó chấp nhận lời khuyên của mình và dùng phương pháp của ông để trị quốc. Nào ngờ trải qua mười ba năm, cũng chờ đợi suốt mười ba năm, chẳng có bất kỳ vị quân vương nào tin lời ông hay hiểu được tư tưởng của ông. Cuối cùng, Khổng Tử đành phải quay về nước mình. Lúc đó, ông đã 68 tuổi rồi.\nTư tưởng thời cổ đại ở Trung Quốc rất bảo thủ, chỉ những người có tiền, có thế lực mới được đến trường học tập, còn người bình thường thì không có cách nào. Nhưng đối với Khổng Tử, bất kể tuổi lớn hay nhỏ, kém cỏi hay thông minh, giàu hay nghèo, chỉ cần muốn học hỏi thì ông đều sẵn lòng dạy dỗ, để ai cũng có cơ hội đọc sách và học tập. Khổng Tử cũng cho rằng cần phải xem xét tính cách, biểu hiện và trình độ của học trò trước, sau đó dùng những phương pháp khác nhau để dạy họ đạo lý làm người và làm việc. Như vậy, học trò mới có thể học giỏi và học nhanh.\nKhổng Tử đã dùng phương pháp giáo dục của mình đào tạo thành công rất nhiều học trò; tư tưởng chính trị và triết học của ông không chỉ ảnh hưởng đến lịch sử và văn hóa Trung Quốc mà còn ảnh hưởng đến các nước như Nhật Bản, Hàn Quốc, Việt Nam... Vì vậy từ xưa đến nay, mọi người đều công nhận Khổng Tử là người thầy vĩ đại nhất của Trung Quốc.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "有人說，不管是中國人或是外國人，想研究中國哲學，就必須先認識孔子，",
+        "start_time": 0.0,
+        "end_time": 12.0
+      },
+      {
+        "id": 2,
+        "text": "因為他是中國最偉大的教師。在台灣，九月二十八號「教師節」就是紀念他的節日。",
+        "start_time": 12.0,
+        "end_time": 24.0
+      },
+      {
+        "id": 3,
+        "text": "孔子曾經和學生們去過很多國家，讓大家了解他的政治理想。",
+        "start_time": 25.0,
+        "end_time": 34.0
+      },
+      {
+        "id": 4,
+        "text": "雖然辛苦，可是這是他的選擇，",
+        "start_time": 34.0,
+        "end_time": 39.0
+      },
+      {
+        "id": 5,
+        "text": "因為他一輩子就是希望有君王能接受他的建議，用他的方法來管理國家。",
+        "start_time": 39.0,
+        "end_time": 49.0
+      },
+      {
+        "id": 6,
+        "text": "誰知道過了十三年，也等待了十三年，都沒有任何一位君王信他的話、明白他的想法。",
+        "start_time": 49.0,
+        "end_time": 61.0
+      },
+      {
+        "id": 7,
+        "text": "最後，孔子不得不回到自己的國家。",
+        "start_time": 61.0,
+        "end_time": 66.0
+      },
+      {
+        "id": 8,
+        "text": "那個時候，他已經六十八歲了。",
+        "start_time": 66.0,
+        "end_time": 70.0
+      },
+      {
+        "id": 9,
+        "text": "中國古代的思想很保守，有錢、有背景的人才可以去學校讀書，",
+        "start_time": 71.0,
+        "end_time": 80.0
+      },
+      {
+        "id": 10,
+        "text": "一般人是沒辦法的。可是對孔子來說，不管年紀大或是小、笨或是聰明、有錢或是沒有錢，",
+        "start_time": 80.0,
+        "end_time": 94.0
+      },
+      {
+        "id": 11,
+        "text": "只要想學習，他都願意教他們，讓大家都有念書和學習的機會。",
+        "start_time": 94.0,
+        "end_time": 102.0
+      },
+      {
+        "id": 12,
+        "text": "孔子也認為，必須先看學生的個性、表現和程度等等，",
+        "start_time": 102.0,
+        "end_time": 110.0
+      },
+      {
+        "id": 13,
+        "text": "再用不同的方法來教他們做人做事的道理。",
+        "start_time": 110.0,
+        "end_time": 115.0
+      },
+      {
+        "id": 14,
+        "text": "這樣，學生才能學得好、學得快。孔子用他的教育方法成功地教育了不少學生，",
+        "start_time": 115.0,
+        "end_time": 126.35
+      },
+      {
+        "id": 15,
+        "text": "他的政治、哲學思想不但影響了中國的歷史和文化，",
+        "start_time": 126.35,
+        "end_time": 133.35
+      },
+      {
+        "id": 16,
+        "text": "而且也影響了日本、韓國、越南等國家。",
+        "start_time": 133.35,
+        "end_time": 139.35
+      },
+      {
+        "id": 17,
+        "text": "所以從以前到現在，大家都認為孔子是中國最偉大的老師。",
+        "start_time": 140.35,
+        "end_time": 148.35
+      }
+    ]
+  },
+  "106": {
+    "title": "熱鬧的世界文化日！（課本短文）",
+    "content": "華語文中心要舉辦世界文化日，邀請所有的老師、學生來參加。各國學生要照中心的安排，表演有特色的節目。學校也會準備一些簡單的食物，像三明治、水餃等等，歡迎大家來看表演、吃小吃。\n良介要用跳舞的方式，表演日本東北的傳統歌曲；荷蘭同學要介紹鬆餅和啤酒的做法；越南同學想做影片來介紹他們的文化。一開始，良介很擔心跳不好，常常留在學校練習，後來就越跳越好了。\n文化日當天，華語文中心熱鬧極了，許多人都來看表演，連校長也親自來參加，他站在學生當中，跟大家開心地照相。良介跳舞跳得好極了，大家都拍手叫好呢！表演結束後，良介去參觀各國的攤子，不但喝了葡萄酒、吃了披薩，還穿上韓國的傳統服裝照相。良介也趁這個機會認識了五大洲的朋友，他覺得中美洲人活潑大方、歐洲人很有禮貌、美國人愛說笑話、亞洲人常常微笑；非洲人最會跳舞，誰都比不上他們！\n良介在日本不曾參加過這類的活動，對他來說，這個世界文化日極有意義。除了讓他有機會表現自己，也讓他明白，來台灣不只是學習中文，每個國家、地區的民族都有自己的特色，都有值得學習的地方。只有多看、多聽、多學習，才會發現自己的問題，才有機會讓自己更進步。",
+    "vietnamese": "Trung tâm Hoa ngữ sắp tổ chức Ngày hội Văn hóa Thế giới, mời tất cả thầy cô và sinh viên đến tham dự. Sinh viên các nước sẽ theo sự sắp xếp của trung tâm để biểu diễn những tiết mục mang đậm nét đặc sắc. Nhà trường cũng chuẩn bị một số món ăn đơn giản như bánh mì kẹp, bánh chẻo... chào đón mọi người đến xem biểu diễn và thưởng thức đồ ăn nhẹ.\nRyosuke sẽ dùng điệu múa để biểu diễn ca khúc truyền thống vùng Đông Bắc Nhật Bản; bạn học người Hà Lan sẽ giới thiệu cách làm bánh quế và bia; các bạn học Việt Nam muốn làm video để giới thiệu văn hóa của đất nước mình. Lúc đầu, Ryosuke rất lo mình múa không đẹp nên thường xuyên ở lại trường tập luyện, về sau thì múa ngày càng hay hơn.\nVào đúng Ngày hội Văn hóa, Trung tâm Hoa ngữ náo nhiệt vô cùng, rất nhiều người đến xem biểu diễn, ngay cả thầy hiệu trưởng cũng đích thân đến tham dự, thầy đứng giữa các sinh viên và vui vẻ chụp ảnh cùng mọi người. Ryosuke múa đẹp tuyệt vời, ai nấy đều vỗ tay tán thưởng! Sau khi buổi biểu diễn kết thúc, Ryosuke đi tham quan gian hàng của các nước, không những được uống rượu vang, ăn pizza mà còn mặc trang phục truyền thống của Hàn Quốc để chụp ảnh. Ryosuke cũng nhân dịp này làm quen được với bạn bè từ khắp năm châu; anh cảm thấy người Trung Mỹ hoạt bát phóng khoáng, người châu Âu rất lịch sự, người Mỹ thích kể chuyện cười, người châu Á thường xuyên mỉm cười; còn người châu Phi múa giỏi nhất, chẳng ai sánh bằng họ!\nỞ Nhật Bản, Ryosuke chưa từng tham gia những hoạt động như thế này, đối với anh Ngày hội Văn hóa Thế giới lần này vô cùng ý nghĩa. Không chỉ cho anh cơ hội thể hiện bản thân, nó còn giúp anh hiểu rằng đến Đài Loan không chỉ để học tiếng Trung, mà dân tộc của mỗi quốc gia, khu vực đều có nét đặc sắc riêng và đều có những điều đáng để học hỏi. Chỉ có chịu khó quan sát nhiều, lắng nghe nhiều và học hỏi nhiều thì mới phát hiện ra vấn đề của bản thân và mới có cơ hội tiến bộ hơn nữa.",
+    "script_json": [
+      {
+        "id": 1,
+        "text": "華語文中心要舉辦世界文化日，邀請所有的老師、學生來參加。",
+        "start_time": 0.0,
+        "end_time": 8.0
+      },
+      {
+        "id": 2,
+        "text": "各國學生要照中心的安排，表演有特色的節目。",
+        "start_time": 9.0,
+        "end_time": 15.0
+      },
+      {
+        "id": 3,
+        "text": "學校也會準備一些簡單的食物，像三明治、水餃等等，",
+        "start_time": 15.0,
+        "end_time": 22.0
+      },
+      {
+        "id": 4,
+        "text": "歡迎大家來看表演、吃小吃。",
+        "start_time": 22.0,
+        "end_time": 26.0
+      },
+      {
+        "id": 5,
+        "text": "良介要用跳舞的方式，表演日本東北的傳統歌曲；",
+        "start_time": 26.0,
+        "end_time": 33.0
+      },
+      {
+        "id": 6,
+        "text": "荷蘭同學要介紹鬆餅和啤酒的做法；",
+        "start_time": 33.0,
+        "end_time": 38.0
+      },
+      {
+        "id": 7,
+        "text": "越南同學想做影片來介紹他們的文化。",
+        "start_time": 38.0,
+        "end_time": 43.0
+      },
+      {
+        "id": 8,
+        "text": "一開始，良介很擔心跳不好，",
+        "start_time": 43.0,
+        "end_time": 47.0
+      },
+      {
+        "id": 9,
+        "text": "常常留在學校練習，後來就越跳越好了。",
+        "start_time": 47.0,
+        "end_time": 53.0
+      },
+      {
+        "id": 10,
+        "text": "文化日當天，華語文中心熱鬧極了，",
+        "start_time": 53.0,
+        "end_time": 58.0
+      },
+      {
+        "id": 11,
+        "text": "許多人都來看表演，連校長也親自來參加，",
+        "start_time": 58.0,
+        "end_time": 64.0
+      },
+      {
+        "id": 12,
+        "text": "他站在學生當中，跟大家開心地照相。",
+        "start_time": 64.0,
+        "end_time": 69.0
+      },
+      {
+        "id": 13,
+        "text": "良介跳舞跳得好極了，",
+        "start_time": 69.0,
+        "end_time": 73.0
+      },
+      {
+        "id": 14,
+        "text": "大家都拍手叫好呢！",
+        "start_time": 73.0,
+        "end_time": 76.0
+      },
+      {
+        "id": 15,
+        "text": "表演結束後，良介去參觀各國的攤子，",
+        "start_time": 76.0,
+        "end_time": 81.0
+      },
+      {
+        "id": 16,
+        "text": "不但喝了葡萄酒、吃了披薩，",
+        "start_time": 81.0,
+        "end_time": 85.0
+      },
+      {
+        "id": 17,
+        "text": "還穿上韓國的傳統服裝照相。",
+        "start_time": 85.0,
+        "end_time": 89.0
+      },
+      {
+        "id": 18,
+        "text": "良介也趁這個機會認識了五大洲的朋友，",
+        "start_time": 89.0,
+        "end_time": 94.0
+      },
+      {
+        "id": 19,
+        "text": "他覺得中美洲人活潑大方、",
+        "start_time": 94.0,
+        "end_time": 98.0
+      },
+      {
+        "id": 20,
+        "text": "歐洲人很有禮貌、",
+        "start_time": 98.0,
+        "end_time": 101.0
+      },
+      {
+        "id": 21,
+        "text": "美國人愛說笑話、亞洲人常常微笑；",
+        "start_time": 101.0,
+        "end_time": 106.0
+      },
+      {
+        "id": 22,
+        "text": "非洲人最會跳舞，誰都比不上他們！",
+        "start_time": 106.0,
+        "end_time": 111.0
+      },
+      {
+        "id": 23,
+        "text": "良介在日本不曾參加過這類的活動，",
+        "start_time": 111.0,
+        "end_time": 116.44
+      },
+      {
+        "id": 24,
+        "text": "對他來說，這個世界文化日極有意義。",
+        "start_time": 116.44,
+        "end_time": 121.44
+      },
+      {
+        "id": 25,
+        "text": "除了讓他有機會表現自己，",
+        "start_time": 121.44,
+        "end_time": 124.44
+      },
+      {
+        "id": 26,
+        "text": "也讓他明白，來台灣不只是學習中文，",
+        "start_time": 124.44,
+        "end_time": 129.44
+      },
+      {
+        "id": 27,
+        "text": "每個國家、地區的民族都有自己的特色，",
+        "start_time": 129.44,
+        "end_time": 134.44
+      },
+      {
+        "id": 28,
+        "text": "都有值得學習的地方。",
+        "start_time": 134.44,
+        "end_time": 137.44
+      },
+      {
+        "id": 29,
+        "text": "只有多看、多聽、多學習，才會發現自己的問題，",
+        "start_time": 137.44,
+        "end_time": 144.44
+      },
+      {
+        "id": 30,
+        "text": "才有機會讓自己更進步。",
+        "start_time": 144.44,
+        "end_time": 147.44
+      }
+    ]
+  }
+}

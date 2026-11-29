@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v2.6.3';
-const API_CACHE_NAME = 'hanzi-api-v2.6.3';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v2.6.3';
+const CACHE_NAME = 'hanzi-pwa-v2.6.4';
+const API_CACHE_NAME = 'hanzi-api-v2.6.4';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v2.6.4';
 
 const BASE_SCOPE = self.registration ? self.registration.scope : '/';
 const PRECACHE_ASSETS = [
@@ -66,8 +66,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Chỉ cache GET
+  // Chỉ cache GET; bỏ qua file tải xuống (.exe / downloads)
   if (req.method !== 'GET') return;
+  if (url.pathname.endsWith('.exe') || url.pathname.includes('/downloads/')) return;
 
   // 1. Audio TTS: Cache-First with Range Support and Sudden Network Drop Timeout
   if (url.pathname.startsWith('/audio/') || url.pathname.startsWith('/api/tts') || url.pathname.startsWith('/pwa/sounds/') || url.pathname.startsWith('/static/sounds/')) {

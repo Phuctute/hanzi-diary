@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SEMVER_RE = re.compile(r"\b2\.\d+\.\d+\b")
+SEMVER_RE = re.compile(r"(?<![\d.])2\.\d+\.\d+(?![\d.])")
 
 
 def replace_ver(rel_path: str, new_ver: str) -> None:

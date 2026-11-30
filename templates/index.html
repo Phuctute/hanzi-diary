@@ -2081,6 +2081,28 @@ window.addEventListener('error', function(e) {
 
         }
 
+        @media (max-width: 767px) {
+            #sidebar-nav-pill {
+                display: none !important;
+            }
+            .nav-item.active {
+                background-color: rgba(255, 255, 255, 0.12) !important;
+            }
+            .nav-item.active::before {
+                content: '' !important;
+                display: block !important;
+                position: absolute !important;
+                left: 0 !important;
+                top: 50% !important;
+                transform: translateY(-50%) !important;
+                height: 60% !important;
+                width: 4px !important;
+                background-color: #E9B842 !important;
+                border-radius: 0 4px 4px 0 !important;
+                box-shadow: 0 0 8px rgba(233, 184, 66, 0.5) !important;
+            }
+        }
+
         #sidebar-nav-pill {
 
             position: absolute;
@@ -3561,7 +3583,7 @@ window.addEventListener('error', function(e) {
         try {
             var active = document.querySelector('#sidebar-nav-container .nav-item.active') || document.querySelector('#nav-dashboard');
             var pill = document.getElementById('sidebar-nav-pill');
-            if (active && pill && active.offsetWidth > 0) {
+            if (window.innerWidth >= 768 && active && pill && active.offsetWidth > 0) {
                 pill.style.transition = 'none';
                 pill.style.transform = 'translate3d(0, ' + active.offsetTop + 'px, 0)';
                 pill.style.left = active.offsetLeft + 'px';
@@ -14694,8 +14716,9 @@ window.addEventListener('error', function(e) {
             } catch (e) {}
         };
 
-        // 1b. Dynamic Sliding Pill for Sidebar Menu (GPU-accelerated 120fps)
+        // 1b. Dynamic Sliding Pill for Sidebar Menu (GPU-accelerated 120fps on desktop)
         window.updateSidebarNavPill = function(tabName, immediate) {
+            if (window.innerWidth < 768) return;
             try {
                 const nav = document.getElementById('sidebar-nav-container') || document.querySelector('aside#sidebar nav');
                 const pill = document.getElementById('sidebar-nav-pill');

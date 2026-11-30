@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v2.8.1 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v2.8.2 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '2.8.1';
+    const CURRENT_APP_VER = '2.8.2';
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
         if (b) b.textContent = 'v' + CURRENT_APP_VER;
@@ -354,7 +354,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=2.8.1">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=2.8.2">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -943,14 +943,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2.8.1">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=2.8.1">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=2.8.1">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=2.8.1">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=2.8.1">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=2.8.1">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=2.8.1">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=2.8.1">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2.8.2">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=2.8.2">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=2.8.2">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=2.8.2">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=2.8.2">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=2.8.2">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=2.8.2">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=2.8.2">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1138,7 +1138,7 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=2.8.1">
+    <link rel="stylesheet" href="static/css/tw.css?v=2.8.2">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
     <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
@@ -1147,13 +1147,13 @@ window.addEventListener('error', function(e) {
 
     <script src="static/js/pinyin-pro.js" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=2.8.1" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=2.8.2" defer></script>
 
     <script src="static/js/chart.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=2.8.1" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=2.8.2" defer></script>
 
-    <script src="static/js/offline-store.js?v=2.8.1" defer></script>
+    <script src="static/js/offline-store.js?v=2.8.2" defer></script>
 
     
 
@@ -1259,45 +1259,81 @@ window.addEventListener('error', function(e) {
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Nút chuyển font trong sidebar Menu: Kiểu viên thuốc (Pill) như thanh bar mobile */
+        /* Nút chuyển font trong sidebar Menu: Viên thuốc trượt động (Sliding Pill) */
         #sidebar-font-mode-group {
-            background: rgba(0, 0, 0, 0.22) !important;
+            position: relative;
+            background: rgba(0, 0, 0, 0.24) !important;
             border: 1px solid rgba(255, 255, 255, 0.08) !important;
             border-radius: 18px !important;
             padding: 3px !important;
             box-shadow: none !important;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #sidebar-font-pill {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            width: calc(50% - 3px);
+            border-radius: 15px;
+            background-color: rgba(56, 189, 248, 0.2);
+            border: 1.5px solid rgba(56, 189, 248, 0.55);
+            box-shadow: 0 1px 8px rgba(56, 189, 248, 0.25);
+            transition: transform 0.28s cubic-bezier(0.34, 1.25, 0.64, 1);
+            will-change: transform;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Hiệu ứng trượt lò xo mượt mà giữa Chuẩn và Khải */
+        html[data-fontmode="kai"] #sidebar-font-pill,
+        #sidebar-font-mode-group[data-active="kai"] #sidebar-font-pill {
+            transform: translateX(100%);
+        }
+        html:not([data-fontmode="kai"]) #sidebar-font-pill,
+        #sidebar-font-mode-group[data-active="standard"] #sidebar-font-pill {
+            transform: translateX(0);
         }
 
         .sidebar-font-btn {
             position: relative;
+            z-index: 2;
             border-radius: 15px !important;
             font-size: 12px;
-            font-weight: 700;
             padding: 6px 10px !important;
             border: 1.5px solid transparent !important;
-            transition: all 0.22s cubic-bezier(0.34, 1.25, 0.64, 1);
+            background: transparent !important;
+            box-shadow: none !important;
+            transition: color 0.22s ease, transform 0.15s ease;
             user-select: none;
             -webkit-user-select: none;
             outline: none !important;
             cursor: pointer;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
+        /* Chữ khi được chọn: MÀU TRẮNG SÁNG (#ffffff) */
         .sidebar-font-btn.active {
-            background-color: rgba(56, 189, 248, 0.16) !important;
-            border-color: rgba(56, 189, 248, 0.45) !important;
-            color: #38bdf8 !important;
-            box-shadow: 0 1px 6px rgba(56, 189, 248, 0.15) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
         }
 
+        /* Chữ khi chưa chọn: MÀU XÁM MỜ */
         .sidebar-font-btn:not(.active) {
             color: rgba(255, 255, 255, 0.55) !important;
-            background-color: transparent !important;
-            border-color: transparent !important;
+            font-weight: 600 !important;
         }
 
         .sidebar-font-btn:not(.active):hover {
             color: rgba(255, 255, 255, 0.9) !important;
-            background-color: rgba(255, 255, 255, 0.06) !important;
         }
 
         .sidebar-font-btn:active {
@@ -2850,7 +2886,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=2.8.1" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=2.8.1'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=2.8.2" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=2.8.2'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3252,7 +3288,7 @@ window.addEventListener('error', function(e) {
         <div class="h-24 flex items-center justify-center px-4 relative mb-1 w-full mt-1 shrink-0">
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=2.8.1" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=2.8.1';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=2.8.2" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=2.8.2';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3406,7 +3442,8 @@ window.addEventListener('error', function(e) {
                 <div class="px-2 mb-1.5 flex items-center justify-between text-[10px] font-extrabold text-white/40 uppercase tracking-[1.5px]">
                     <span>Font chữ Hán</span>
                 </div>
-                <div class="grid grid-cols-2 gap-1 p-1 select-none" id="sidebar-font-mode-group">
+                <div class="grid grid-cols-2 gap-1 p-1 select-none relative" id="sidebar-font-mode-group">
+                    <div id="sidebar-font-pill" class="pointer-events-none"></div>
                     <button type="button" id="sidebar-font-btn-standard" onclick="setChineseFontMode('standard')"
                         class="sidebar-font-btn px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-center flex items-center justify-center cursor-pointer outline-none active"
                         title="Font Sans chuẩn: Noto Sans TC / SC nét đều, hiện đại">
@@ -3430,7 +3467,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v2.8.1</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v2.8.2</span>
             </div>
 
             </nav>
@@ -4296,7 +4333,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=2.8.2" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4456,7 +4493,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=2.8.2" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -5007,7 +5044,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=2.8.2" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5080,7 +5117,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/writing.js?v=2.8.2" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5246,7 +5283,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=2.8.2" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -6252,7 +6289,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.8.1') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.8.2') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -6907,7 +6944,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.8.1') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.8.2') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -7737,7 +7774,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=2.8.2" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8118,7 +8155,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/radicals.js?v=2.8.2" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8228,7 +8265,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=2.8.2" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8299,7 +8336,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/measure-words.js?v=2.8.2" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -8653,7 +8690,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/shadowing.js?v=2.8.2" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -8865,7 +8902,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=2.8.1" defer></script>
+    <script src="static/js/modules/dictation.js?v=2.8.2" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -9895,6 +9932,8 @@ window.addEventListener('error', function(e) {
 
         function syncChineseFontUI(mode) {
             const currentMode = mode || (document.documentElement.getAttribute('data-fontmode') === 'kai' ? 'kai' : 'standard');
+            const group = document.getElementById('sidebar-font-mode-group');
+            if (group) { group.setAttribute('data-active', currentMode); }
             const btnStd = document.getElementById('sidebar-font-btn-standard');
             const btnKai = document.getElementById('sidebar-font-btn-kai');
             if (btnStd && btnKai) {
@@ -14013,7 +14052,7 @@ window.addEventListener('error', function(e) {
 
             window.addEventListener('load', () => {
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=2.8.1' : '/sw.js?v=2.8.1';
+                const swUrl = isGh ? 'sw.js?v=2.8.2' : '/sw.js?v=2.8.2';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

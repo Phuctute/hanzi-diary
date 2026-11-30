@@ -1,11 +1,12 @@
-const CACHE_NAME = 'hanzi-pwa-v2.9.3';
-const API_CACHE_NAME = 'hanzi-api-v2.9.3';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v2.9.3';
+const CACHE_NAME = 'hanzi-pwa-v2.9.4';
+const API_CACHE_NAME = 'hanzi-api-v2.9.4';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v2.9.4';
 
 const BASE_SCOPE = self.registration ? self.registration.scope : '/';
 const PRECACHE_ASSETS = [
   BASE_SCOPE,
   new URL('manifest.json', BASE_SCOPE).href,
+  new URL('static/fonts/DFKai-SB.woff2', BASE_SCOPE).href,
   new URL('static/css/tw.css', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/css/all.min.css', BASE_SCOPE).href,
   new URL('static/js/hanzi-writer.min.js', BASE_SCOPE).href,
@@ -208,20 +209,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Static assets (CSS, JS, Fonts, Images): Stale-While-Revalidate
+  // 4. Static assets (CSS, JS, Fonts, Images): Cache-First / Stale-While-Revalidate with full offline instant fallback
   if (url.pathname.startsWith('/static/')) {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) => {
-        return cache.match(req).then((cached) => {
-          const fetchPromise = fetch(req).then((networkRes) => {
-            if (networkRes && networkRes.status === 200) {
-              cache.put(req, networkRes.clone());
-            }
-            return networkRes;
-          }).catch(() => cached);
-          return cached || fetchPromise;
-        });
-      })
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = (await cache.match(req, { ignoreSearch: true })) ||
+                       (await cache.match(url.pathname, { ignoreSearch: true })) ||
+                       (await cache.match(url.href, { ignoreSearch: true }));
+        if (cached) {
+          if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+            fetch(req).then((networkRes) => {
+              if (networkRes && networkRes.status === 200) {
+                cache.put(req, networkRes.clone());
+              }
+            }).catch(() => {});
+          }
+          return cached;
+        }
+        try {
+          const networkRes = await fetch(req);
+          if (networkRes && networkRes.status === 200) {
+            cache.put(req, networkRes.clone());
+          }
+          return networkRes;
+        } catch (err) {
+          return new Response('', { status: 408, statusText: 'Static Asset Unavailable Offline' });
+        }
+      })()
     );
     return;
   }

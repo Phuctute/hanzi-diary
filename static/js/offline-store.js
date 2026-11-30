@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v2.9.3)
+ * Hanzi Diary Offline Data Engine (v2.9.4)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '2.9.3';
+    const CURRENT_VERSION = '2.9.4';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
     let dbInstance = null;
@@ -74,6 +74,17 @@
             const jsonResp = (obj) => new Response(JSON.stringify(obj), {
                 headers: { 'Content-Type': 'application/json', 'X-Offline-Preload': '1' }
             });
+
+            // Cache trước font Khải thư (DFKai-SB) để sẵn sàng 100% offline
+            if (typeof navigator !== 'undefined' && navigator.onLine) {
+                caches.open('hanzi-pwa-v' + CURRENT_VERSION).then(async (pwaCache) => {
+                    const fontUrl = '/static/fonts/DFKai-SB.woff2';
+                    const hasFont = await pwaCache.match(fontUrl);
+                    if (!hasFont) {
+                        pwaCache.add(fontUrl).catch(() => {});
+                    }
+                }).catch(() => {});
+            }
 
             // 1. Caching nhanh các danh mục cốt lõi
             if (bundle.curriculums) {

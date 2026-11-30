@@ -24,6 +24,8 @@ except ImportError:
     def _gen_pinyin(zh_text):
         return ""
 mimetypes.add_type('image/webp', '.webp')
+mimetypes.add_type('font/woff2', '.woff2')
+mimetypes.add_type('font/woff', '.woff')
 from datetime import datetime, timedelta
 from flask import Flask, request, jsonify, render_template, send_from_directory, send_file, Response, redirect, make_response
 
@@ -968,7 +970,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
         
     if _OFFLINE_BUNDLE_JSON is None:
         bundle = {
-            "version": "2.9.3",
+            "version": "2.9.4",
             "curriculums": CURRICULUMS,
             "books": BOOKS,
             "lessons": LESSONS,

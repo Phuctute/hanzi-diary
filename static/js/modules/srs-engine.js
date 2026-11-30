@@ -943,7 +943,7 @@ let fcSrsScope = 'lesson';
             const buildExampleCard = (ex) => {
                 const parsedEx = parseExamplePattern(getChar(ex.examples_hanzi));
                 const interactiveSentence = renderInteractiveFcSentence(parsedEx.sentence);
-                let uiHanzi = parsedEx.role ? `<span class="inline-block bg-primary/10 text-primary text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-md mr-1 sm:mr-2 align-middle border border-primary/20 select-none">[${parsedEx.role}]</span>${interactiveSentence}` : interactiveSentence;
+                let uiHanzi = parsedEx.role ? `<span class="inline-block bg-primary/10 text-primary font-sans text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-md mr-1 sm:mr-2 align-middle border border-primary/20 select-none">[${parsedEx.role}]</span>${interactiveSentence}` : interactiveSentence;
                 const safeTextEx = parsedEx.sentence.replace(/"/g, '&quot;');
                 return `
                 <div class="fc-example-item border border-slate-200/90 rounded-xl sm:rounded-2xl p-3 sm:p-4 relative bg-[#f8fbff] mb-2 sm:mb-2.5 last:mb-0 transition-all duration-300 select-text cursor-default" onclick="event.stopPropagation();" style="user-select: text; -webkit-user-select: text;">

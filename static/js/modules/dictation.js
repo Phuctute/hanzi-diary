@@ -14,14 +14,74 @@
     const charEquals = (c1, c2) => {
         if (!c1 || !c2) return false;
         if (c1 === c2) return true;
-        if (typeof converterT2S === 'function' && typeof converterS2T === 'function') {
+        if (c1.toLowerCase() === c2.toLowerCase()) return true;
+        const t2s = typeof converterT2S === 'function' ? converterT2S : (typeof window !== 'undefined' ? window.converterT2S : null);
+        if (t2s) {
             try {
-                if (converterT2S(c1) === converterT2S(c2)) return true;
-                if (converterS2T(c1) === converterS2T(c2)) return true;
+                if (t2s(c1) === t2s(c2)) return true;
+            } catch (e) {}
+        }
+        const s2t = typeof converterS2T === 'function' ? converterS2T : (typeof window !== 'undefined' ? window.converterS2T : null);
+        if (s2t) {
+            try {
+                if (s2t(c1) === s2t(c2)) return true;
             } catch (e) {}
         }
         return false;
     };
+    const extractDictChars = (s) => {
+        if (!s) return [];
+        try {
+            return String(s).match(/[\p{Script=Han}a-zA-Z0-9]/gu) || [];
+        } catch (e) {
+            return String(s).match(/[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff0-9a-zA-Z]/g) || [];
+        }
+    };
+    function dictDiffLCS(uArr, tArr, eqFn) {
+        const M = uArr.length, N = tArr.length;
+        const dp = Array.from({ length: M + 1 }, () => new Uint16Array(N + 1));
+        for (let i = 1; i <= M; i++) {
+            for (let j = 1; j <= N; j++) {
+                if (eqFn(uArr[i - 1], tArr[j - 1])) {
+                    dp[i][j] = dp[i - 1][j - 1] + 1;
+                } else {
+                    dp[i][j] = dp[i - 1][j] > dp[i][j - 1] ? dp[i - 1][j] : dp[i][j - 1];
+                }
+            }
+        }
+        let i = M, j = N;
+        const diff = [];
+        while (i > 0 || j > 0) {
+            if (i > 0 && j > 0 && eqFn(uArr[i - 1], tArr[j - 1]) && dp[i][j] === dp[i - 1][j - 1] + 1) {
+                diff.push({ type: 'match', char: uArr[i - 1], userChar: uArr[i - 1], targetChar: tArr[j - 1] });
+                i--; j--;
+            } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+                diff.push({ type: 'missing', char: tArr[j - 1], targetChar: tArr[j - 1] });
+                j--;
+            } else if (i > 0) {
+                diff.push({ type: 'extra', char: uArr[i - 1], userChar: uArr[i - 1] });
+                i--;
+            }
+        }
+        return diff.reverse();
+    }
+    function groupDiff(diff) {
+        const groups = [];
+        for (const item of diff) {
+            if (groups.length && groups[groups.length - 1].type === item.type) {
+                groups[groups.length - 1].text += item.char;
+            } else {
+                groups.push({ type: item.type, text: item.char });
+            }
+        }
+        return groups;
+    }
+    if (typeof window !== 'undefined') {
+        window.dictDiffLCS = dictDiffLCS;
+        window.extractDictChars = extractDictChars;
+        window._dictSetCues = (c) => { cues = c; };
+        window._dictGetCues = () => cues;
+    }
     const fmtTime = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
     const thumbOf = (v) => {
         if (v.thumbnail && v.thumbnail.trim()) return v.thumbnail;
@@ -477,32 +537,49 @@
 
     window.dictCheckType = function (idx) {
         const c = cues[idx]; if (!c) return;
-        const ansRaw = normHanzi(c.text);
-        const ansTarget = normHanzi(gc(c.text));
         const inpEl = document.getElementById('dt-input-' + idx);
-        const inp = normHanzi(inpEl ? inpEl.value : '');
-        let ans = ansTarget;
-        if (ansRaw !== ansTarget) {
-            let mRaw = 0, mTarget = 0;
-            for (let i = 0; i < inp.length; i++) {
-                if (charEquals(inp[i], ansRaw[i])) mRaw++;
-                if (charEquals(inp[i], ansTarget[i])) mTarget++;
-            }
-            if (mRaw > mTarget) ans = ansRaw;
+        const userChars = extractDictChars(inpEl ? inpEl.value : '');
+
+        let targetChars = extractDictChars(gc(c.text));
+        const rawChars = extractDictChars(c.text);
+
+        if (!targetChars.length && rawChars.length) {
+            targetChars = rawChars;
         }
-        let correct = 0, html = '';
-        for (let i = 0; i < ans.length; i++) {
-            const a = ans[i], u = inp[i] || '';
-            if (charEquals(u, a)) {
-                correct++;
-                html += `<span class="text-emerald-600 font-bold">${esc(u || a)}</span>`;
-            } else {
-                html += `<span class="text-td-red font-bold border-b-2 border-td-red/40">${esc(a)}</span>`;
+
+        if (!targetChars.length) {
+            showScore(idx, 0, 0, '<span class="text-slate-400 text-sm">Không có chữ Hán để chấm.</span>');
+            return;
+        }
+
+        let diff = dictDiffLCS(userChars, targetChars, charEquals);
+        let matched = diff.filter(d => d.type === 'match').length;
+
+        if (rawChars.length && rawChars.join('') !== targetChars.join('')) {
+            const rawDiff = dictDiffLCS(userChars, rawChars, charEquals);
+            const rawMatched = rawDiff.filter(d => d.type === 'match').length;
+            if (rawMatched > matched) {
+                diff = rawDiff;
+                matched = rawMatched;
+                targetChars = rawChars;
             }
         }
-        if (inp.length > ans.length) html += `<span class="text-slate-300 line-through">${esc(inp.slice(ans.length))}</span>`;
-        showScore(idx, correct, ans.length, html);
+
+        const groups = groupDiff(diff);
+        let html = '';
+        for (const g of groups) {
+            if (g.type === 'match') {
+                html += `<span class="text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded mx-0.5 inline-block">${esc(g.text)}</span>`;
+            } else if (g.type === 'missing') {
+                html += `<span class="text-td-red font-bold underline decoration-2 decoration-td-red bg-red-50/80 px-1.5 py-0.5 rounded mx-0.5 inline-block" title="Ký tự bị thiếu">[thiếu: ${esc(g.text)}]</span>`;
+            } else if (g.type === 'extra') {
+                html += `<span class="text-td-red line-through bg-red-50 px-1.5 py-0.5 rounded font-bold decoration-td-red mx-0.5 inline-block" title="Ký tự thừa hoặc sai">${esc(g.text)}</span>`;
+            }
+        }
+
+        showScore(idx, matched, targetChars.length, html);
     };
+    window.dictCheckAnswer = window.dictCheckType;
 
     function showScore(idx, correct, total, html) {
         const res = document.getElementById('dt-result-' + idx);

@@ -18,7 +18,7 @@ namespace HanziDiaryApp
     internal static class Program
     {
         private const string AppUrl = "https://p.vql.vn/";
-        private const string RuntimeVersion = "2.7.7";
+        private const string RuntimeVersion = "2.7.8";
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool SetDllDirectory(string lpPathName);
@@ -120,7 +120,7 @@ namespace HanziDiaryApp
                     await _webView.EnsureCoreWebView2Async(env);
 
                     var core = _webView.CoreWebView2;
-                    core.Settings.UserAgent = core.Settings.UserAgent + " HanziDiaryDesktop/2.7.7";
+                    core.Settings.UserAgent = core.Settings.UserAgent + " HanziDiaryDesktop/2.7.8";
                     core.Settings.IsStatusBarEnabled = false;
                     core.Settings.AreDefaultContextMenusEnabled = true;
                     core.Settings.IsZoomControlEnabled = true;

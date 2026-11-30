@@ -16,6 +16,7 @@
     let poll = null, playbackRate = 1, loopSentence = false, playUntil = null;
     let showPinyin = true, showVi = false;
     let mediaRecorder = null, recChunks = [], recStream = null, recording = false;
+    let audioCtx = null, analyser = null, audioSrcNode = null, visualizerRafId = null;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null, recHeard = '';
 
@@ -935,16 +936,111 @@
     function stopPoll() { if (poll) { clearInterval(poll); poll = null; } }
 
     // ---------- ghi âm + nhận diện giọng nói + so sánh ----------
+    function startVisualizer(stream) {
+        stopVisualizer();
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass || !stream) return;
+            audioCtx = new AudioContextClass();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.5;
+            audioSrcNode = audioCtx.createMediaStreamSource(stream);
+            audioSrcNode.connect(analyser);
+
+            const dataArray = new Uint8Array(analyser.frequencyBinCount);
+            const ring1 = document.getElementById('sd-rec-ring1');
+            const ring2 = document.getElementById('sd-rec-ring2');
+            const btn = document.getElementById('sd-rec-btn');
+            if (ring1) ring1.classList.remove('animate-ping');
+            let smoothVol = 0;
+
+            function tick() {
+                if (!analyser) return;
+                analyser.getByteFrequencyData(dataArray);
+                let sum = 0;
+                const count = Math.min(dataArray.length, 45);
+                for (let i = 2; i < count; i++) {
+                    sum += dataArray[i];
+                }
+                const avg = sum / (count - 2);
+                const vol = Math.min(1, Math.max(0, (avg - 10) / 70));
+                smoothVol += (vol - smoothVol) * 0.35;
+
+                if (ring1) {
+                    const s1 = 1 + smoothVol * 0.65;
+                    ring1.style.transform = `scale(${s1.toFixed(3)})`;
+                    ring1.style.opacity = (0.3 + smoothVol * 0.65).toFixed(2);
+                }
+                if (ring2) {
+                    const s2 = 1 + smoothVol * 0.45;
+                    ring2.style.transform = `scale(${s2.toFixed(3)})`;
+                    ring2.style.opacity = (0.4 + smoothVol * 0.55).toFixed(2);
+                }
+                if (btn) {
+                    const glow = Math.round(10 + smoothVol * 30);
+                    const a = (0.35 + smoothVol * 0.55).toFixed(2);
+                    btn.style.boxShadow = `0 0 ${glow}px rgba(2, 122, 179, ${a}), 0 4px 14px rgba(2, 122, 179, 0.4)`;
+                }
+
+                visualizerRafId = requestAnimationFrame(tick);
+            }
+            visualizerRafId = requestAnimationFrame(tick);
+        } catch (e) {
+            console.warn('Audio visualizer init error:', e);
+        }
+    }
+
+    function stopVisualizer() {
+        if (visualizerRafId) {
+            cancelAnimationFrame(visualizerRafId);
+            visualizerRafId = null;
+        }
+        const ring1 = document.getElementById('sd-rec-ring1');
+        const ring2 = document.getElementById('sd-rec-ring2');
+        const btn = document.getElementById('sd-rec-btn');
+        if (ring1) {
+            ring1.style.transform = '';
+            ring1.style.opacity = '';
+        }
+        if (ring2) {
+            ring2.style.transform = '';
+            ring2.style.opacity = '';
+        }
+        if (btn) {
+            btn.style.boxShadow = '';
+        }
+        if (audioSrcNode) {
+            try { audioSrcNode.disconnect(); } catch (e) {}
+            audioSrcNode = null;
+        }
+        if (analyser) {
+            try { analyser.disconnect(); } catch (e) {}
+            analyser = null;
+        }
+        if (audioCtx) {
+            try { audioCtx.close(); } catch (e) {}
+            audioCtx = null;
+        }
+    }
+
     function setRecBtn(recording) {
         const btn = document.getElementById('sd-rec-btn');
         const hint = document.getElementById('sd-rec-hint');
         if (btn) btn.innerHTML = recording ? '<i class="fa-solid fa-stop text-xl"></i>' : '<i class="fa-solid fa-microphone text-2xl"></i>';
         if (hint) hint.textContent = recording ? 'Đang nghe… nhấn để dừng' : 'Nhấn để ghi âm';
-        document.getElementById('sd-rec-ring1').classList.toggle('hidden', !recording);
-        document.getElementById('sd-rec-ring2').classList.toggle('hidden', !recording);
+        const ring1 = document.getElementById('sd-rec-ring1');
+        const ring2 = document.getElementById('sd-rec-ring2');
+        if (ring1) ring1.classList.toggle('hidden', !recording);
+        if (ring2) ring2.classList.toggle('hidden', !recording);
+        if (!recording) stopVisualizer();
     }
 
     function resetRecordUI() {
+        stopVisualizer();
         document.getElementById('sd-result-filled').classList.add('hidden');
         document.getElementById('sd-result-empty').classList.remove('hidden');
         const a = document.getElementById('sd-rec-audio');
@@ -980,6 +1076,7 @@
         recHeard = '';
         recording = true;
         setRecBtn(true);
+        startVisualizer(recStream);
 
         // ghi âm để nghe lại (hỗ trợ các định dạng khác nhau bao gồm iOS Safari)
         if (window.MediaRecorder) {
@@ -1052,6 +1149,7 @@
         }
     };
     function stopRecording(shouldScore = true) {
+        stopVisualizer();
         if (!recording && !recStream && !mediaRecorder && !recognition) return;
         recording = false;
         setRecBtn(false);
@@ -1121,7 +1219,12 @@
         return mask;
     }
 
-    document.addEventListener('visibilitychange', () => { if (document.hidden && media.ready()) { try { media.pause(); } catch (e) {} } });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (media.ready()) { try { media.pause(); } catch (e) {} }
+            if (recording) stopRecording(false);
+        }
+    });
 
     // Hotkeys máy tính: Space (Phát/Dừng), R (Thu âm), ArrowLeft/Right (Đổi câu), L (Lặp), P (Nghe lại)
     window.addEventListener('keydown', (e) => {

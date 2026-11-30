@@ -10,8 +10,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Hanzi Diary")]
 [assembly: AssemblyProduct("Hanzi Diary")]
 [assembly: AssemblyDescription("Hanzi Diary - Desktop App (WebView2)")]
-[assembly: AssemblyVersion("2.7.0.0")]
-[assembly: AssemblyFileVersion("2.7.0.0")]
+[assembly: AssemblyVersion("2.8.4.0")]
+[assembly: AssemblyFileVersion("2.8.4.0")]
 
 namespace HanziDiaryApp
 {

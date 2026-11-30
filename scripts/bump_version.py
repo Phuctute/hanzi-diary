@@ -17,6 +17,8 @@ def replace_ver(rel_path: str, new_ver: str) -> None:
         return
     raw = p.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
     updated = SEMVER_RE.sub(new_ver, raw)
+    if "HanziDiary.cs" in rel_path:
+        updated = re.sub(r'Assembly(File)?Version\("2\.\d+\.\d+\.\d+"\)', f'Assembly\\1Version("{new_ver}.0")', updated)
     p.write_bytes(updated.encode("utf-8"))
     print(f"Updated {rel_path} -> {new_ver}")
 

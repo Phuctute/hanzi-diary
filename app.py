@@ -99,6 +99,7 @@ HANVIET_DICT = load_json("hanviet.json", {})
 TRANS_CACHE_DIR = os.path.join(DATA_DIR, "trans_cache")
 os.makedirs(TRANS_CACHE_DIR, exist_ok=True)
 TRANSLATE_MEM_CACHE = {}
+_BUMP_COOLDOWN = {}
 print(f"Loaded: {len(CURRICULUMS)} curriculums, {len(BOOKS)} books, {len(LESSONS)} lessons, {len(GRAMMAR)} grammar points, {len(RADICALS)} radicals, {len(CN_VI_DICT)} cn_vi words.")
 
 # Build search index for vocabulary
@@ -596,10 +597,13 @@ def auto_translate_bidirectional(text):
     return res
 
 @app.after_request
-def add_cors_headers(response):
+def add_cors_and_security_headers(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return response
 
 ALLOWED_DATA_EXTS = {".json", ".gz", ".webp", ".png", ".jpg", ".jpeg", ".txt", ".mp3"}
@@ -1316,11 +1320,23 @@ def api_php():
             res = res[:8]
         return jsonify({"success": True, "data": res, "total": len(res)})
     elif action == "bump_shadowing_video":
+        global _BUMP_COOLDOWN
         data = request.get_json(silent=True) or {}
         vid = data.get("id") or request.args.get("id") or request.form.get("id")
         if vid is not None:
             v_match = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
             if v_match:
+                client_ip = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Real-IP") or request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "unknown"
+                now = time.time()
+                key = f"{client_ip}:{vid}"
+                # Rate-limit: 1 bump per video per client IP every 30 seconds to prevent disk thrashing
+                if key in _BUMP_COOLDOWN and (now - _BUMP_COOLDOWN[key]) < 30:
+                    return jsonify({"success": True, "play_count": v_match["play_count"]})
+                _BUMP_COOLDOWN[key] = now
+                if len(_BUMP_COOLDOWN) > 5000:
+                    cutoff = now - 60
+                    _BUMP_COOLDOWN = {k: ts for k, ts in _BUMP_COOLDOWN.items() if ts > cutoff}
+
                 v_match["play_count"] = int(v_match.get("play_count") or 0) + 1
                 try:
                     save_json_atomic(os.path.join(DATA_DIR, "shadowing_videos.json"), SHADOWING_VIDEOS)

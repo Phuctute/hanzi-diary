@@ -55,9 +55,15 @@
         if (v.youtube_id) return `https://img.youtube.com/vi/${v.youtube_id}/hqdefault.jpg`;
         return '';
     };
-    const audioSrcOf = (v) => (typeof AUDIO_BASE_URL !== 'undefined' ? AUDIO_BASE_URL : '') + v.audio_url;
+    const audioSrcOf = (v) => {
+        if (!v || !v.audio_url) return '';
+        const u = String(v.audio_url).trim();
+        if (/^https?:\/\//i.test(u)) return u;
+        const base = (typeof AUDIO_BASE_URL !== 'undefined' ? AUDIO_BASE_URL : '/');
+        return (base.endsWith('/') ? base : base + '/') + (u.startsWith('/') ? u.slice(1) : u);
+    };
     const fmtTime = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-    const normHanzi = (s) => (String(s || '').match(/[一-龥]/g) || []).join('');
+    const normHanzi = (s) => (String(s || '').replace(/臺/g, '台').replace(/裏/g, '裡').match(/[\u4e00-\u9fa5]/g) || []).join('');
 
     // ---------- YouTube IFrame API (loader dùng chung với karaoke.php) ----------
     function ytLoadApi(cb) {
@@ -90,8 +96,8 @@
     }
     window.shadowSetTopic = function (t) { filterTopic = t; renderTopicChips(); renderGrid(); };
 
-    async function loadVideos() {
-        if (videos && videos.length > 0) { renderGrid(); return; }
+    async function loadVideos(force = false) {
+        if (!force && videos && videos.length > 0) { renderGrid(); return; }
         try { const r = await fetch('/api.php?action=get_shadowing_videos'); const j = await r.json(); videos = j.success ? (j.data || []) : []; }
         catch (e) { videos = []; }
         const prevScroll = savedShadowLibraryScroll || (document.getElementById('mainContent')?.scrollTop || 0);
@@ -283,9 +289,17 @@
             if (!j.success) return;
             cur = j.data;
             cues = Array.isArray(cur.script_json) ? cur.script_json : [];
-            curCueIdx = 0; playUntil = null;
+            if (typeof cur.script_json === 'string') {
+                try { cues = JSON.parse(cur.script_json); } catch (e) { cues = []; }
+            }
             const viLines = cur.vietnamese ? String(cur.vietnamese).split('\n') : [];
-            cues.forEach((c, i) => { c._vi = viLines[i] || ''; });
+            cues.forEach((c, i) => {
+                c.start_time = parseFloat(c.start_time) || 0;
+                c.end_time = parseFloat(c.end_time) || 0;
+                c._vi = viLines[i] || '';
+            });
+            curCueIdx = startCueIdx();
+            playUntil = null;
 
             document.getElementById('sd-title').textContent = gc(cur.title);
             document.getElementById('sd-level').textContent = cur.hsk_level || '';
@@ -337,6 +351,8 @@
             updateCurrentPanel();
             setupPlayer();
             loadTop();
+            const vInList = videos.find(x => String(x.id) === String(id));
+            if (vInList) vInList.play_count = (parseInt(vInList.play_count, 10) || 0) + 1;
             fetch('/api.php?action=bump_shadowing_video', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
         } catch (e) { console.error(e); }
     };
@@ -364,34 +380,41 @@
                 }
             });
         }
-        loadVideos(); // refresh play_count / thứ tự
+        loadVideos(true); // refresh play_count / thứ tự
     };
 
     // ---- Top luyện nhiều ----
     async function loadTop() {
         const el = document.getElementById('sd-top-list');
+        if (!el) return;
+        let list = [];
         try {
             const r = await fetch('/api.php?action=get_top_shadowing_videos&limit=8');
             const j = await r.json();
-            const list = j.success ? (j.data || []) : [];
-            if (!list.length) { el.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">Chưa có dữ liệu.</div>'; return; }
-            el.innerHTML = list.map((v, i) => {
-                const rankCls = i === 0 ? 'bg-accent text-brandNavy' : i === 1 ? 'bg-td-lightBlue text-primary' : i === 2 ? 'bg-primary/15 text-primary' : 'bg-slate-100 text-slate-400';
-                const th = thumbOf(v);
-                const cover = th
-                    ? `<img src="${esc(th)}" onerror="this.style.opacity=.15" class="w-16 h-10 rounded-lg object-cover shrink-0">`
-                    : `<div class="w-16 h-10 rounded-lg shrink-0 bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center"><i class="fa-solid fa-headphones-simple text-white/70 text-xs"></i></div>`;
-                return `
-                <button onclick="shadowOpenVideo(${v.id})" class="flex items-center gap-3 text-left rounded-2xl p-2 hover:bg-slate-50 transition-all ${v.id == (cur && cur.id) ? 'ring-1 ring-primary/40 bg-td-lightBlue/10' : ''}">
-                    <span class="w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center shrink-0 ${rankCls}">${i + 1}</span>
-                    ${cover}
-                    <div class="min-w-0 flex-1">
-                        <div class="font-tc font-bold text-brandNavy text-[13px] leading-snug line-clamp-1">${esc(gc(v.title))}</div>
-                        <div class="text-[10px] text-slate-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-headphones"></i> ${v.play_count || 0} lượt · ${esc(v.hsk_level || '')}</div>
-                    </div>
-                </button>`;
-            }).join('');
-        } catch (e) { el.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">Lỗi tải.</div>'; }
+            list = j.success ? (j.data || []) : [];
+        } catch (e) {
+            list = [];
+        }
+        if (!list.length && videos && videos.length) {
+            list = videos.slice().sort((a, b) => (parseInt(b.play_count, 10) || 0) - (parseInt(a.play_count, 10) || 0)).slice(0, 8);
+        }
+        if (!list.length) { el.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">Chưa có dữ liệu.</div>'; return; }
+        el.innerHTML = list.map((v, i) => {
+            const rankCls = i === 0 ? 'bg-accent text-brandNavy' : i === 1 ? 'bg-td-lightBlue text-primary' : i === 2 ? 'bg-primary/15 text-primary' : 'bg-slate-100 text-slate-400';
+            const th = thumbOf(v);
+            const cover = th
+                ? `<img src="${esc(th)}" onerror="this.style.opacity=.15" class="w-16 h-10 rounded-lg object-cover shrink-0">`
+                : `<div class="w-16 h-10 rounded-lg shrink-0 bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center"><i class="fa-solid fa-headphones-simple text-white/70 text-xs"></i></div>`;
+            return `
+            <button onclick="shadowOpenVideo(${v.id})" class="flex items-center gap-3 text-left rounded-2xl p-2 hover:bg-slate-50 transition-all ${v.id == (cur && cur.id) ? 'ring-1 ring-primary/40 bg-td-lightBlue/10' : ''}">
+                <span class="w-6 h-6 rounded-lg text-[11px] font-black flex items-center justify-center shrink-0 ${rankCls}">${i + 1}</span>
+                ${cover}
+                <div class="min-w-0 flex-1">
+                    <div class="font-tc font-bold text-brandNavy text-[13px] leading-snug line-clamp-1">${esc(gc(v.title))}</div>
+                    <div class="text-[10px] text-slate-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-headphones"></i> ${v.play_count || 0} lượt · ${esc(v.hsk_level || '')}</div>
+                </div>
+            </button>`;
+        }).join('');
     }
 
     // ---- danh sách phụ đề ----
@@ -410,9 +433,14 @@
     function renderCueList() {
         const el = document.getElementById('sd-cue-list');
         if (!cues.length) { el.innerHTML = '<div class="text-center text-slate-400 py-6 text-sm">Video này chưa có phụ đề.</div>'; document.getElementById('sd-progress').textContent = '0/0'; return; }
-        document.getElementById('sd-progress').textContent = `1/${cues.length}`;
+        document.getElementById('sd-progress').textContent = `${curCueIdx + 1}/${cues.length}`;
         el.innerHTML = cues.map((c, i) => cueItemHTML(c, i)).join('');
-        requestAnimationFrame(() => { updateStickyHeightVar(); fitCueListHeight(); });
+        requestAnimationFrame(() => {
+            updateStickyHeightVar();
+            fitCueListHeight();
+            const activeEl = document.getElementById('sd-cue-' + curCueIdx);
+            if (activeEl) scrollCueIntoPosition(activeEl, true);
+        });
     }
     window.shadowToggleCC = function () {
         const pyEl = document.getElementById('sd-show-pinyin');
@@ -593,13 +621,24 @@
     }
     function setCurCue(i, seek) {
         if (i < 0 || i >= cues.length) return;
+        if (recording) stopRecording(false);
         curCueIdx = i; highlightCue(i); updateCurrentPanel();
         if (seek && media.ready()) media.seek(cues[i].start_time + 0.02);
     }
     window.shadowGoCue = function (i) { setCurCue(i, true); if (media.ready()) media.play(); };
     window.shadowPrevCue = function () { setCurCue(curCueIdx - 1, true); };
     window.shadowNextCue = function () { setCurCue(curCueIdx + 1, true); };
-    window.shadowReplayCue = function () { const c = cues[curCueIdx]; if (!c || !media.ready()) return; playUntil = c.end_time; media.seek(c.start_time + 0.02); media.play(); };
+    window.shadowReplayCue = function () {
+        const c = cues[curCueIdx];
+        if (!c) return;
+        if (media.ready()) {
+            playUntil = c.end_time;
+            media.seek(c.start_time + 0.02);
+            media.play();
+        } else if (typeof playTTS === 'function') {
+            playTTS(c.text);
+        }
+    };
     window.shadowToggleLoop = function () {
         loopSentence = !loopSentence;
         const cls = 'rounded-full flex items-center justify-center active:scale-95 transition-all ' + (loopSentence ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
@@ -655,7 +694,8 @@
         rate(r) { if (isAudioMode) { if (audioEl) audioEl.playbackRate = r; } else if (player && player.setPlaybackRate) player.setPlaybackRate(r); },
         playing() {
             if (isAudioMode) return !!(audioEl && !audioEl.paused);
-            return !!(player && player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING);
+            const playingState = (typeof YT !== 'undefined' && YT.PlayerState) ? YT.PlayerState.PLAYING : 1;
+            return !!(player && player.getPlayerState && player.getPlayerState() === playingState);
         },
         stop() { if (isAudioMode) { if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; } } else if (player && player.stopVideo) { try { player.stopVideo(); } catch (e) {} } },
         ready() { return isAudioMode ? !!audioEl : !!player; },
@@ -706,10 +746,10 @@
             if (!document.getElementById('sd-player')) {
                 wrap.innerHTML = '<div id="sd-player" class="absolute inset-0 w-full h-full"></div>';
             }
-            if (player && typeof player.loadVideoById === 'function') {
+            if (player && typeof player.cueVideoById === 'function') {
                 try {
                     const startSec = Math.floor(cur.video_start_offset || (typeof startAt === 'function' ? startAt() : 0) || 0);
-                    player.loadVideoById({ videoId: cur.youtube_id, startSeconds: startSec });
+                    player.cueVideoById({ videoId: cur.youtube_id, startSeconds: startSec });
                     try { player.setPlaybackRate(playbackRate); } catch(e) {}
                     syncVolumeUI();
                     return;
@@ -762,8 +802,10 @@
         });
     }
     function onPlayerState(e) {
-        if (e.data === YT.PlayerState.PLAYING) { setPlayBtn(true); startPoll(); }
-        else { setPlayBtn(false); if (e.data === YT.PlayerState.ENDED) stopPoll(); }
+        const playingState = (typeof YT !== 'undefined' && YT.PlayerState) ? YT.PlayerState.PLAYING : 1;
+        const endedState = (typeof YT !== 'undefined' && YT.PlayerState) ? YT.PlayerState.ENDED : 0;
+        if (e.data === playingState) { setPlayBtn(true); startPoll(); }
+        else { setPlayBtn(false); if (e.data === endedState) stopPoll(); }
     }
     function onPlayerError(e) {
         console.warn('Shadowing YouTube error:', e.data);
@@ -801,6 +843,7 @@
             audioEl.onplay = () => { setPlayBtn(true); startPoll(); };
             audioEl.onpause = () => { setPlayBtn(false); };
             audioEl.onended = () => { setPlayBtn(false); stopPoll(); };
+            audioEl.onerror = () => { setPlayBtn(false); stopPoll(); console.warn('Shadowing audio error:', audioEl.error); };
             audioEl.onloadedmetadata = () => {
                 document.getElementById('sd-audio-dur').textContent = fmtTime(audioEl.duration);
                 // Bỏ qua đoạn dẫn nhập: đặt kim ngay câu đầu tiên.
@@ -904,61 +947,135 @@
     function resetRecordUI() {
         document.getElementById('sd-result-filled').classList.add('hidden');
         document.getElementById('sd-result-empty').classList.remove('hidden');
-        document.getElementById('sd-rec-audio').classList.add('hidden');
+        const a = document.getElementById('sd-rec-audio');
+        if (a) {
+            if (a._blobUrl) {
+                try { URL.revokeObjectURL(a._blobUrl); } catch (e) {}
+                a._blobUrl = null;
+            }
+            a.src = '';
+            a.classList.add('hidden');
+        }
         document.getElementById('sd-rec-score').textContent = '';
         document.getElementById('sd-rec-warn').classList.add('hidden');
-        setRecBtn(false);
+        if (!recording) setRecBtn(false);
     }
     window.shadowToggleRecord = async function () {
         const warn = document.getElementById('sd-rec-warn');
-        if (recording) { stopRecordingHard(); return; }
+        if (recording) { stopRecording(true); return; }
         if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { warn.classList.remove('hidden'); warn.textContent = 'Trình duyệt không hỗ trợ ghi âm.'; return; }
-        try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-        catch (e) { warn.classList.remove('hidden'); warn.textContent = 'Bạn chưa cấp quyền micro.'; return; }
+        try {
+            recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        } catch (e) {
+            try {
+                recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch (err) {
+                warn.classList.remove('hidden');
+                warn.textContent = 'Bạn chưa cấp quyền micro.';
+                return;
+            }
+        }
         warn.classList.add('hidden');
         resetRecordUI();
         recHeard = '';
+        recording = true;
+        setRecBtn(true);
 
-        // ghi âm để nghe lại
+        // ghi âm để nghe lại (hỗ trợ các định dạng khác nhau bao gồm iOS Safari)
         if (window.MediaRecorder) {
             recChunks = [];
             try {
-                mediaRecorder = new MediaRecorder(recStream);
-                mediaRecorder.ondataavailable = (ev) => { if (ev.data.size) recChunks.push(ev.data); };
+                let options = {};
+                if (typeof MediaRecorder.isTypeSupported === 'function') {
+                    if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) options = { mimeType: 'audio/webm;codecs=opus' };
+                    else if (MediaRecorder.isTypeSupported('audio/mp4')) options = { mimeType: 'audio/mp4' };
+                    else if (MediaRecorder.isTypeSupported('audio/aac')) options = { mimeType: 'audio/aac' };
+                    else if (MediaRecorder.isTypeSupported('audio/webm')) options = { mimeType: 'audio/webm' };
+                }
+                mediaRecorder = options.mimeType ? new MediaRecorder(recStream, options) : new MediaRecorder(recStream);
+                mediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) recChunks.push(ev.data); };
                 mediaRecorder.onstop = () => {
                     if (!recChunks.length) return;
-                    const blob = new Blob(recChunks, { type: recChunks[0].type || 'audio/webm' });
-                    const a = document.getElementById('sd-rec-audio'); a.src = URL.createObjectURL(blob); a.classList.remove('hidden');
+                    const mime = (mediaRecorder && mediaRecorder.mimeType) || (recChunks[0] && recChunks[0].type) || '';
+                    const blob = mime ? new Blob(recChunks, { type: mime }) : new Blob(recChunks);
+                    const a = document.getElementById('sd-rec-audio');
+                    if (a) {
+                        if (a._blobUrl) {
+                            try { URL.revokeObjectURL(a._blobUrl); } catch (e) {}
+                            a._blobUrl = null;
+                        }
+                        a._blobUrl = URL.createObjectURL(blob);
+                        a.src = a._blobUrl;
+                        a.classList.remove('hidden');
+                    }
                 };
-                mediaRecorder.start();
-            } catch (e) {}
+                mediaRecorder.start(200);
+            } catch (e) {
+                console.warn('MediaRecorder start failed:', e);
+            }
         }
 
-        // nhận diện giọng nói để chấm
+        // nhận diện giọng nói để chấm (ưu tiên zh-TW theo giáo trình Phồn thể / Đài Loan, fallback zh-CN)
         if (SR) {
             try {
-                recognition = new SR(); recognition.lang = 'zh-CN'; recognition.interimResults = false; recognition.maxAlternatives = 1;
-                recognition.onresult = (ev) => { recHeard = ev.results[0][0].transcript || ''; };
-                recognition.onerror = (ev) => {
-                    if (ev.error === 'not-allowed') { warn.classList.remove('hidden'); warn.textContent = 'Chưa cấp quyền micro.'; }
-                    else if (ev.error === 'network') { warn.classList.remove('hidden'); warn.textContent = 'Không kết nối được máy chủ nhận diện (thử mạng ổn định).'; }
+                recognition = new SR();
+                const preferredLang = (typeof charMode !== 'undefined' && charMode === 'simplified') ? 'zh-CN' : 'zh-TW';
+                recognition.lang = preferredLang;
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.onresult = (ev) => {
+                    recHeard = (ev.results && ev.results[0] && ev.results[0][0]) ? (ev.results[0][0].transcript || '') : '';
                 };
-                recognition.onend = () => { finishScoring(); };
+                recognition.onerror = (ev) => {
+                    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+                        warn.classList.remove('hidden');
+                        warn.textContent = 'Chưa cấp quyền micro hoặc quyền bị từ chối.';
+                    } else if (ev.error === 'network') {
+                        warn.classList.remove('hidden');
+                        warn.textContent = 'Không kết nối được máy chủ nhận diện (thử mạng ổn định).';
+                    } else if (ev.error === 'language-not-supported' && recognition && recognition.lang === 'zh-TW') {
+                        try {
+                            recognition.lang = 'zh-CN';
+                            recognition.start();
+                            return;
+                        } catch (e) {}
+                    }
+                };
+                recognition.onend = () => { stopRecording(true); };
                 recognition.start();
-            } catch (e) {}
+            } catch (e) {
+                console.warn('SpeechRecognition start failed:', e);
+            }
         } else {
-            warn.classList.remove('hidden'); warn.textContent = 'Trình duyệt không nhận diện giọng nói. Vẫn ghi âm để nghe lại.';
+            warn.classList.remove('hidden');
+            warn.textContent = 'Trình duyệt không hỗ trợ nhận diện giọng nói. Vẫn ghi âm để nghe lại.';
         }
-
-        recording = true;
-        setRecBtn(true);
     };
-    function stopRecordingHard() {
-        if (recognition) { try { recognition.stop(); } catch (e) {} }
-        if (mediaRecorder && mediaRecorder.state === 'recording') { try { mediaRecorder.stop(); } catch (e) {} }
-        if (recStream) { try { recStream.getTracks().forEach(t => t.stop()); } catch (e) {} }
+    function stopRecording(shouldScore = true) {
+        if (!recording && !recStream && !mediaRecorder && !recognition) return;
         recording = false;
         setRecBtn(false);
+
+        if (recognition) {
+            const r = recognition;
+            recognition = null;
+            r.onend = null;
+            r.onerror = null;
+            try { r.stop(); } catch (e) {}
+        }
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            try { mediaRecorder.stop(); } catch (e) {}
+        }
+        if (recStream) {
+            try { recStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+            recStream = null;
+        }
+        if (shouldScore) {
+            finishScoring();
+        }
+    }
+    function stopRecordingHard() {
+        stopRecording(false);
     }
 
     function finishScoring() {
@@ -966,7 +1083,7 @@
         setRecBtn(false);
         const c = cues[curCueIdx]; if (!c) return;
         const ref = normHanzi(gc(c.text));
-        const got = normHanzi(recHeard);
+        const got = normHanzi(gc(recHeard));
         const mask = lcsMask(ref, got);
         const matched = mask.filter(Boolean).length;
         const total = ref.length;
@@ -983,6 +1100,11 @@
         document.getElementById('sd-result-filled').classList.remove('hidden');
 
         const score = document.getElementById('sd-rec-score');
+        if (!SR) {
+            score.innerHTML = '<span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600">Trình duyệt không hỗ trợ chấm tự động</span>';
+            score.className = 'mt-2 text-xs font-bold';
+            return;
+        }
         const pct = total ? Math.round(matched / total * 100) : 0;
         const pctCls = pct >= 85 ? 'bg-emerald-100 text-emerald-700' : pct >= 60 ? 'bg-accent/25 text-accentHover' : 'bg-rose-100 text-rose-600';
         score.innerHTML = `<span class="px-3 py-1 rounded-full ${pctCls}">${matched}/${total} từ đúng · ${pct}%</span>`;

@@ -6,11 +6,22 @@
     let poll = null, loopSentence = false, playUntil = null;
     let dictShowVi = false, dictInputMode = 'type';
     let tileState = {};
-    let scoredCount = 0, correctCount = 0;
+    let cueScores = {};
 
     const gc = (s) => (typeof getChar === 'function' ? getChar(s || '') : (s || ''));
     const esc = (s) => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
     const normHanzi = (s) => (String(s || '').match(/[一-龥]/g) || []).join('');
+    const charEquals = (c1, c2) => {
+        if (!c1 || !c2) return false;
+        if (c1 === c2) return true;
+        if (typeof converterT2S === 'function' && typeof converterS2T === 'function') {
+            try {
+                if (converterT2S(c1) === converterT2S(c2)) return true;
+                if (converterS2T(c1) === converterS2T(c2)) return true;
+            } catch (e) {}
+        }
+        return false;
+    };
     const fmtTime = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
     const thumbOf = (v) => {
         if (v.thumbnail && v.thumbnail.trim()) return v.thumbnail;
@@ -44,9 +55,16 @@
         if (!wrap) return;
 
         const curLessonId = window.currentLessonId || null;
-        lessonItems = curLessonId 
+        let list = curLessonId 
             ? dictAllLessonItems.filter(d => d.lesson_id == curLessonId)
             : dictAllLessonItems;
+
+        if (dictCurrentFilterType === 'dialogue') {
+            list = list.filter(d => d.type === 'dialogue');
+        } else if (dictCurrentFilterType === 'paragraph') {
+            list = list.filter(d => d.type === 'paragraph' || d.type === 'passage' || d.type === 'lesson_text');
+        }
+        lessonItems = list;
 
         if (countEl) countEl.textContent = lessonItems.length;
 
@@ -60,19 +78,50 @@
     async function initDictLessonSelectors() {
         const wrap = document.getElementById('dict-lesson-grid-wrap');
         if (!wrap) return;
+        
+        // Hiển thị ngay tức thì nếu đã có dữ liệu trong RAM (0ms latency khi đổi tab)
+        if (dictAllLessonItems && dictAllLessonItems.length > 0) {
+            filterAndRenderLessonGrid();
+            return;
+        }
+
         wrap.innerHTML = '<div class="text-center text-slate-400 py-10 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2 text-primary"></i>Đang tải hội thoại & bài khóa…</div>';
         
         try {
             const r = await fetch('/api.php?action=get_all_dictation_contents');
             const j = await r.json();
             dictAllLessonItems = (j && j.success && Array.isArray(j.data)) ? j.data : [];
-            filterAndRenderLessonGrid();
         } catch (e) {
-            wrap.innerHTML = '<div class="text-center text-rose-500 py-10 text-sm">Lỗi tải nội dung.</div>';
+            dictAllLessonItems = [];
         }
+
+        // Tự động dự phòng khi ngoại tuyến (Offline Store / bundle)
+        if (!dictAllLessonItems.length) {
+            try {
+                if (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function') {
+                    const bundle = window.HanziOffline.getBundle();
+                    if (bundle && bundle.lesson_contents) {
+                        const items = [];
+                        Object.values(bundle.lesson_contents).forEach(list => {
+                            if (Array.isArray(list)) {
+                                list.forEach(it => {
+                                    if (it && (it.type === 'dialogue' || it.type === 'paragraph' || it.type === 'passage' || it.type === 'lesson_text' || !it.type)) {
+                                        items.push(it);
+                                    }
+                                });
+                            }
+                        });
+                        if (items.length) dictAllLessonItems = items;
+                    }
+                }
+            } catch (err) {}
+        }
+        if (!dictAllLessonItems.length && window.rawKaraokeData && Array.isArray(window.rawKaraokeData)) {
+            dictAllLessonItems = window.rawKaraokeData.filter(d => d.type === 'dialogue' || d.type === 'paragraph' || d.type === 'passage' || d.type === 'lesson_text' || !d.type);
+        }
+
+        filterAndRenderLessonGrid();
     }
-
-
 
     window.initDictationTab = function () {
         initDictLessonSelectors();
@@ -87,10 +136,12 @@
     });
 
     function renderLessonGrid() {
-        const srcData = (typeof window.rawKaraokeData !== 'undefined' && Array.isArray(window.rawKaraokeData))
-            ? window.rawKaraokeData
-            : ((typeof rawKaraokeData !== 'undefined' && Array.isArray(rawKaraokeData)) ? rawKaraokeData : []);
-        dictAllLessonItems = srcData.filter(d => d.type === 'dialogue' || d.type === 'paragraph' || d.type === 'passage' || !d.type);
+        if (!dictAllLessonItems.length) {
+            const srcData = (typeof window.rawKaraokeData !== 'undefined' && Array.isArray(window.rawKaraokeData))
+                ? window.rawKaraokeData
+                : ((typeof rawKaraokeData !== 'undefined' && Array.isArray(rawKaraokeData)) ? rawKaraokeData : []);
+            dictAllLessonItems = srcData.filter(d => d.type === 'dialogue' || d.type === 'paragraph' || d.type === 'passage' || d.type === 'lesson_text' || !d.type);
+        }
         filterAndRenderLessonGrid();
     }
 
@@ -186,17 +237,18 @@
                     speaker: '',
                     text: (typeof getChar === 'function' ? getChar(s.text) : s.text),
                     vi: '',
-                    startTime: s.start_time != null ? s.start_time : 0,
-                    endTime: s.end_time != null ? s.end_time : 0
+                    startTime: Number(s.start_time != null ? s.start_time : 0),
+                    endTime: Number(s.end_time != null ? s.end_time : 0)
                 }));
             }
         }
         cur = {
-            source: 'karaoke', id: data.id, title: data.title || (data.type === 'dialogue' ? 'Hội thoại' : 'Bài khóa'),
+            source: 'karaoke', id: data.id || ('lesson_' + data.lesson_id + '_' + (data.title || 'cnt')),
+            title: data.title || (data.type === 'dialogue' ? 'Hội thoại' : 'Bài khóa'),
             badge: data.type === 'dialogue' ? 'Hội thoại' : 'Bài khóa', youtube_id: data.youtube_id || null, audio_url: data.audio_url,
-            video_start_offset: data.video_start_offset || 0
+            video_start_offset: Number(data.video_start_offset || 0)
         };
-        cues = lines.map(l => ({ text: l.text, _vi: l.vi || '', start_time: l.startTime, end_time: l.endTime }));
+        cues = lines.map(l => ({ text: l.text, _vi: l.vi || '', start_time: Number(l.startTime || 0), end_time: Number(l.endTime || 0) }));
         openDetail();
     };
 
@@ -206,19 +258,21 @@
             const j = await r.json();
             if (!j.success) return;
             const d = j.data;
-            cur = { source: 'shadowing', id: d.id, title: d.title, badge: d.hsk_level || 'Video luyện nghe', youtube_id: d.youtube_id, audio_url: d.audio_url };
+            cur = { source: 'shadowing', id: d.id, title: d.title, badge: d.hsk_level || 'Video luyện nghe', youtube_id: d.youtube_id, audio_url: d.audio_url, video_start_offset: Number(d.video_start_offset || 0) };
             const viLines = d.vietnamese ? String(d.vietnamese).split('\n') : [];
             const raw = Array.isArray(d.script_json) ? d.script_json : [];
-            cues = raw.map((c, idx) => ({ text: c.text, _vi: viLines[idx] || '', start_time: c.start_time, end_time: c.end_time }));
+            cues = raw.map((c, idx) => ({ text: (typeof getChar === 'function' ? getChar(c.text) : c.text), _vi: viLines[idx] || '', start_time: Number(c.start_time || 0), end_time: Number(c.end_time || 0) }));
             openDetail();
             fetch('/api.php?action=bump_shadowing_video', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
         } catch (e) { console.error(e); }
     };
 
     function openDetail() {
-        curCueIdx = 0; playUntil = null; tileState = {}; scoredCount = 0; correctCount = 0;
+        curCueIdx = 0; playUntil = null; tileState = {}; cueScores = {};
         document.getElementById('dt-title').textContent = gc(cur.title);
         document.getElementById('dt-badge').textContent = cur.badge || '';
+        const sumEl = document.getElementById('dt-progress-summary');
+        if (sumEl) sumEl.textContent = 'Chưa kiểm tra câu nào.';
 
         const mc = document.getElementById('mainContent');
         if (!document.getElementById('dict-library').classList.contains('hidden') && mc) {
@@ -285,7 +339,7 @@
                 }
             });
         }
-        renderLessonGrid();
+        filterAndRenderLessonGrid();
     };
 
     // ================= DANH SÁCH CÂU CHÉP CHÍNH TẢ =================
@@ -314,7 +368,7 @@
     function shuffleArr(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
     function getTileState(idx) {
         if (!tileState[idx]) {
-            const chars = normHanzi(cues[idx].text).split('');
+            const chars = normHanzi(gc(cues[idx].text)).split('');
             tileState[idx] = { answer: chars, bankOrder: shuffleArr(chars.map((_, i) => i)), order: [] };
         }
         return tileState[idx];
@@ -393,8 +447,10 @@
         const st = getTileState(idx);
         st.order.splice(pos, 1);
         rerenderCueBody(idx);
-        document.getElementById('dt-result-' + idx).classList.add('hidden');
-        document.getElementById('dt-score-' + idx).innerHTML = '';
+        const res = document.getElementById('dt-result-' + idx);
+        if (res) res.classList.add('hidden');
+        const sc = document.getElementById('dt-score-' + idx);
+        if (sc) sc.innerHTML = '';
     };
     function rerenderCueBody(idx) {
         const body = document.getElementById('dt-body-' + idx);
@@ -413,7 +469,7 @@
         let correct = 0, html = '';
         st.order.forEach((id, pos) => {
             const ch = ans[id];
-            if (ch === ans[pos]) { correct++; html += `<span class="text-emerald-600 font-bold">${esc(ch)}</span>`; }
+            if (charEquals(ch, ans[pos])) { correct++; html += `<span class="text-emerald-600 font-bold">${esc(ch)}</span>`; }
             else { html += `<span class="text-td-red font-bold border-b-2 border-td-red/40">${esc(ch)}</span>`; }
         });
         showScore(idx, correct, ans.length, html);
@@ -429,16 +485,20 @@
         if (ansRaw !== ansTarget) {
             let mRaw = 0, mTarget = 0;
             for (let i = 0; i < inp.length; i++) {
-                if (inp[i] === ansRaw[i]) mRaw++;
-                if (inp[i] === ansTarget[i]) mTarget++;
+                if (charEquals(inp[i], ansRaw[i])) mRaw++;
+                if (charEquals(inp[i], ansTarget[i])) mTarget++;
             }
             if (mRaw > mTarget) ans = ansRaw;
         }
         let correct = 0, html = '';
         for (let i = 0; i < ans.length; i++) {
             const a = ans[i], u = inp[i] || '';
-            if (u === a) { correct++; html += `<span class="text-emerald-600 font-bold">${esc(a)}</span>`; }
-            else html += `<span class="text-td-red font-bold border-b-2 border-td-red/40">${esc(a)}</span>`;
+            if (charEquals(u, a)) {
+                correct++;
+                html += `<span class="text-emerald-600 font-bold">${esc(u || a)}</span>`;
+            } else {
+                html += `<span class="text-td-red font-bold border-b-2 border-td-red/40">${esc(a)}</span>`;
+            }
         }
         if (inp.length > ans.length) html += `<span class="text-slate-300 line-through">${esc(inp.slice(ans.length))}</span>`;
         showScore(idx, correct, ans.length, html);
@@ -446,17 +506,27 @@
 
     function showScore(idx, correct, total, html) {
         const res = document.getElementById('dt-result-' + idx);
-        res.innerHTML = html || '<span class="text-slate-400 text-sm">Không có chữ Hán để chấm.</span>';
-        res.classList.remove('hidden');
+        if (res) {
+            res.innerHTML = html || '<span class="text-slate-400 text-sm">Không có chữ Hán để chấm.</span>';
+            res.classList.remove('hidden');
+        }
         const btn = document.getElementById('dt-reveal-btn-' + idx);
         if (btn) btn.textContent = 'Hiện đáp án';
         const pct = total ? Math.round(correct / total * 100) : 0;
         const score = document.getElementById('dt-score-' + idx);
-        score.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${pct}% (${correct}/${total})`;
-        score.className = 'ml-auto text-xs font-bold ' + (pct === 100 ? 'text-emerald-600' : pct >= 60 ? 'text-amber-600' : 'text-td-red');
+        if (score) {
+            score.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${pct}% (${correct}/${total})`;
+            score.className = 'ml-auto text-xs font-bold ' + (pct === 100 ? 'text-emerald-600' : pct >= 60 ? 'text-amber-600' : 'text-td-red');
+        }
 
-        scoredCount++; if (pct === 100) correctCount++;
-        document.getElementById('dt-progress-summary').textContent = `Đã kiểm tra ${scoredCount}/${cues.length} câu · ${correctCount} câu đúng 100%.`;
+        cueScores[idx] = { pct, correct, total };
+        const scoredKeys = Object.keys(cueScores);
+        const totalScored = scoredKeys.length;
+        const totalPerfect = scoredKeys.filter(k => cueScores[k].pct === 100).length;
+        const sumEl = document.getElementById('dt-progress-summary');
+        if (sumEl) {
+            sumEl.textContent = `Đã kiểm tra ${totalScored}/${cues.length} câu · ${totalPerfect} câu đúng 100%.`;
+        }
 
         if (pct === 100 && total > 0) {
             window._dictRewarded = window._dictRewarded || new Set();
@@ -630,25 +700,39 @@
     window.dictPrevCue = function () { setCurCue(curCueIdx - 1, true); };
     window.dictNextCue = function () { setCurCue(curCueIdx + 1, true); };
     window.dictReplayCue = function () { dictPlayCue(curCueIdx); };
+    let ytPendingSeek = null;
+    let pendingPlayCueIdx = null;
     window.dictPlayCue = function (idx) {
-        const c = cues[idx]; if (!c || !media.ready()) return;
+        const c = cues[idx];
+        if (!c) return;
         setCurCue(idx, false);
         const start = getCueSafeStart(idx);
         const end = getCueSafeEnd(idx);
         playUntil = end;
+        if (!media.ready()) {
+            pendingPlayCueIdx = idx;
+            ytPendingSeek = start;
+            return;
+        }
         media.seek(start);
         media.play();
     };
     window.dictToggleLoop = function () {
         loopSentence = !loopSentence;
         const b = document.getElementById('dt-loop-btn');
-        b.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center active:scale-95 transition-all ' + (loopSentence ? 'bg-primary text-white' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100');
+        if (b) b.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center active:scale-95 transition-all ' + (loopSentence ? 'bg-primary text-white' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100');
     };
 
     // Player YouTube khởi tạo bất đồng bộ; nếu user bấm nghe 1 câu ngay lúc vừa mở bài
     // (player chưa kịp sẵn sàng), lưu lại yêu cầu để tự áp dụng khi onReady bắn ra.
-    let ytPendingSeek = null;
     function onDtPlayerReady() {
+        if (pendingPlayCueIdx !== null && cues[pendingPlayCueIdx]) {
+            const idx = pendingPlayCueIdx;
+            pendingPlayCueIdx = null;
+            ytPendingSeek = null;
+            dictPlayCue(idx);
+            return;
+        }
         if (ytPendingSeek !== null) {
             const t = ytPendingSeek;
             ytPendingSeek = null;
@@ -751,6 +835,8 @@
     function onPlayerError(e) {
         console.warn('Dictation YouTube error:', e.data);
         if (![2, 5, 100, 101, 150].includes(e.data)) return;
+        try { if (player && player.destroy) player.destroy(); } catch (err) {}
+        player = null;
         if (cur.audio_url && String(cur.audio_url).trim()) {
             cur.youtube_id = null;
             isAudioMode = true;
@@ -828,8 +914,13 @@
                 document.getElementById('dt-audio-cur').textContent = fmtTime(t);
             }
             if (playUntil != null && t >= playUntil) {
-                if (loopSentence && cues[curCueIdx]) { media.seek(getCueSafeStart(curCueIdx)); }
-                else { media.pause(); playUntil = null; }
+                if (loopSentence && cues[curCueIdx]) {
+                    playUntil = null;
+                    media.seek(getCueSafeStart(curCueIdx));
+                } else {
+                    media.pause();
+                    playUntil = null;
+                }
                 return;
             }
             if (loopSentence && playUntil == null && cues[curCueIdx] && t >= getCueSafeEnd(curCueIdx)) {
@@ -918,4 +1009,25 @@
             dictReplayCue();
         }
     });
+
+    if (window.MutationObserver) {
+        const mo = new MutationObserver((mutations) => {
+            for (const m of mutations) {
+                if (m.attributeName === 'data-charmode') {
+                    const view = document.getElementById('view-dictation');
+                    if (view && !view.classList.contains('hidden')) {
+                        if (document.getElementById('dict-detail') && !document.getElementById('dict-detail').classList.contains('hidden')) {
+                            tileState = {};
+                            if (cur) document.getElementById('dt-title').textContent = gc(cur.title);
+                            renderCueList();
+                        } else {
+                            filterAndRenderLessonGrid();
+                            renderVideoGrid();
+                        }
+                    }
+                }
+            }
+        });
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-charmode'] });
+    }
 })();

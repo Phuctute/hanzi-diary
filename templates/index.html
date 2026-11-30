@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v2.7.7 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v2.7.8 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '2.7.7';
+    const CURRENT_APP_VER = '2.7.8';
     const storedVer = localStorage.getItem('hanzi_app_cache_ver');
     if (storedVer !== CURRENT_APP_VER) {
         localStorage.setItem('hanzi_app_cache_ver', CURRENT_APP_VER);
@@ -8552,7 +8552,7 @@ window.addEventListener('error', function(e) {
                         <div class="flex items-center justify-between mb-3">
                             <div class="flex items-center gap-2">
                                 <span id="sd-cur-idx" class="text-sm font-black text-primary">Câu #1</span>
-                                <button onclick="shadowReplayCue()" class="px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold flex items-center gap-1.5 transition-all active:scale-95" title="Nghe lại câu mẫu (Phím tắt: Space hoặc L)">
+                                <button onclick="shadowReplayCue()" class="px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold flex items-center gap-1.5 transition-all active:scale-95" title="Nghe lại câu mẫu (Phím tắt: P)">
                                     <i class="fa-solid fa-volume-high text-xs"></i>
                                     <span>Nghe câu mẫu</span>
                                 </button>
@@ -8572,10 +8572,10 @@ window.addEventListener('error', function(e) {
                         <!-- kết quả -->
                         <div id="sd-result-filled" class="hidden">
                             <div id="sd-cur-pinyin" class="text-[14px] sm:text-[15px] text-td-blue font-semibold mb-2 leading-relaxed"></div>
-                            <div id="sd-rec-colored" class="font-tc text-[32px] sm:text-[38px] font-bold text-brandNavy leading-[1.4] mb-3"></div>
+                            <div id="sd-rec-colored" class="font-tc text-[32px] sm:text-[38px] font-bold text-brandNavy leading-[1.4] mb-3 break-words"></div>
                             <div id="sd-cur-vi" class="text-[14px] sm:text-[15px] text-slate-600 leading-relaxed mb-3"></div>
                             <div class="pt-3 border-t border-td-lightBlue/40">
-                                <div class="text-[13px] text-slate-600">Bạn đã nói: <span id="sd-rec-heard" class="font-tc text-slate-800 font-semibold"></span></div>
+                                <div class="text-[13px] text-slate-600">Bạn đã nói: <span id="sd-rec-heard" class="font-tc text-slate-800 font-semibold break-words"></span></div>
                                 <div class="text-[11px] text-slate-400 mt-1.5">Chữ <span class="text-emerald-600 font-bold">xanh</span> = đúng · <span class="text-td-red font-bold">đỏ</span> = sai/thiếu</div>
                             </div>
                         </div>
@@ -8695,9 +8695,16 @@ window.addEventListener('error', function(e) {
     <!-- ============ THƯ VIỆN NỘI DUNG CHÉP CHÍNH TẢ ============ -->
     <div id="dict-library" class="max-w-7xl mx-auto w-full pb-24">
         <div class="mb-9">
-            <div class="flex items-center gap-2 mb-4">
-                <h3 class="font-black text-brandNavy text-base sm:text-lg">Hội thoại &amp; bài khóa giáo trình</h3>
-                <span id="dict-lesson-count" class="text-xs font-bold text-white bg-primary rounded-full px-2 py-0.5">0</span>
+            <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-black text-brandNavy text-base sm:text-lg">Hội thoại &amp; bài khóa giáo trình</h3>
+                    <span id="dict-lesson-count" class="text-xs font-bold text-white bg-primary rounded-full px-2 py-0.5">0</span>
+                </div>
+                <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                    <button id="dict-btn-filter-all" onclick="dictFilterType('all')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-primary shadow-xs transition-all">Tất cả</button>
+                    <button id="dict-btn-filter-dialogue" onclick="dictFilterType('dialogue')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-primary transition-all">Hội thoại</button>
+                    <button id="dict-btn-filter-paragraph" onclick="dictFilterType('paragraph')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-primary transition-all">Bài khóa</button>
+                </div>
             </div>
             <div id="dict-lesson-grid-wrap">
                 <div class="text-center text-slate-400 py-10 text-sm">Đang tải hội thoại &amp; bài khóa…</div>

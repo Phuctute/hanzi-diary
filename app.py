@@ -1008,7 +1008,7 @@ _ALL_DICTATION_JSON = json.dumps({
         for items in LESSON_CONTENTS.values()
         if isinstance(items, list)
         for it in items
-        if isinstance(it, dict) and it.get("type") in ("dialogue", "paragraph", "passage")
+        if isinstance(it, dict) and it.get("type") in ("dialogue", "paragraph", "passage", "lesson_text")
     ]
 }, ensure_ascii=False)
 
@@ -1304,6 +1304,8 @@ def api_php():
         res = SHADOWING_VIDEOS
         if topic:
             res = [v for v in res if v.get("topic") == topic]
+        if action == "get_top_shadowing_videos":
+            res = sorted(res, key=lambda v: int(v.get("play_count") or 0), reverse=True)
         limit_str = request.args.get("limit")
         if limit_str:
             try:
@@ -1313,6 +1315,19 @@ def api_php():
         elif action == "get_top_shadowing_videos":
             res = res[:8]
         return jsonify({"success": True, "data": res, "total": len(res)})
+    elif action == "bump_shadowing_video":
+        data = request.get_json(silent=True) or {}
+        vid = data.get("id") or request.args.get("id") or request.form.get("id")
+        if vid is not None:
+            v_match = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
+            if v_match:
+                v_match["play_count"] = int(v_match.get("play_count") or 0) + 1
+                try:
+                    save_json_atomic(os.path.join(DATA_DIR, "shadowing_videos.json"), SHADOWING_VIDEOS)
+                except Exception:
+                    pass
+                return jsonify({"success": True, "play_count": v_match["play_count"]})
+        return jsonify({"success": True, "data": []})
     elif action == "get_shadowing_video":
         vid = request.args.get("id")
         safe_vid = re.sub(r"[^a-zA-Z0-9_-]", "", str(vid or ""))
@@ -1325,6 +1340,20 @@ def api_php():
                         return jsonify(json.load(f))
                 except Exception:
                     pass
+            try:
+                url = f"https://zh.taiwandiary.vn/api.php?action=get_shadowing_video&id={safe_vid}"
+                req = urllib.request.Request(url, headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "Referer": "https://zh.taiwandiary.vn/"
+                })
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    remote_data = json.loads(resp.read().decode("utf-8"))
+                if remote_data.get("success") and remote_data.get("data"):
+                    os.makedirs(cache_dir, exist_ok=True)
+                    save_json_atomic(cache_file, remote_data)
+                    return jsonify(remote_data)
+            except Exception:
+                pass
         v_local = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
         return jsonify({"success": True if v_local else False, "data": v_local or {}})
     elif action == "dict_search_token":

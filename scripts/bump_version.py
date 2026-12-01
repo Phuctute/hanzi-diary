@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SEMVER_RE = re.compile(r"(?<![\d.])2\.\d+\.\d+(?![\d.])")
+SEMVER_RE = re.compile(r"(?<![\d.])[23]\.\d+\.\d+(?![\d.])")
 
 
 def replace_ver(rel_path: str, new_ver: str) -> None:
@@ -18,7 +18,7 @@ def replace_ver(rel_path: str, new_ver: str) -> None:
     raw = p.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
     updated = SEMVER_RE.sub(new_ver, raw)
     if "HanziDiary.cs" in rel_path:
-        updated = re.sub(r'Assembly(File)?Version\("2\.\d+\.\d+\.\d+"\)', f'Assembly\\1Version("{new_ver}.0")', updated)
+        updated = re.sub(r'Assembly(File)?Version\("[23]\.\d+\.\d+\.\d+"\)', f'Assembly\\1Version("{new_ver}.0")', updated)
     p.write_bytes(updated.encode("utf-8"))
     print(f"Updated {rel_path} -> {new_ver}")
 

@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.0 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.1 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.0';
+    const CURRENT_APP_VER = '3.0.1';
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
         if (b) b.textContent = 'v' + CURRENT_APP_VER;
@@ -356,7 +356,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.0">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.1">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -945,14 +945,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.0">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.0">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.0">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.0">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.0">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.0">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.0">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.0">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.1">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.1">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.1">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.1">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.1">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.1">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.1">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.1">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1140,7 +1140,7 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.0">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.1">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
     <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
@@ -1149,13 +1149,13 @@ window.addEventListener('error', function(e) {
 
     <script src="static/js/pinyin-pro.js" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.0" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.1" defer></script>
 
     <script src="static/js/chart.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.0" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.1" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.0" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.1" defer></script>
 
     
 
@@ -1619,7 +1619,7 @@ window.addEventListener('error', function(e) {
         }
 
         .header-dict-panel:not(.hidden) {
-            animation: headerDictPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: headerDictPanelIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
             transform-origin: top right;
             will-change: transform, opacity;
         }
@@ -1627,7 +1627,7 @@ window.addEventListener('error', function(e) {
             transform-origin: top center;
         }
         .header-dict-panel.is-closing {
-            animation: headerDictPanelOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+            animation: headerDictPanelOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards !important;
             pointer-events: none;
         }
 
@@ -3003,7 +3003,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.0" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.0'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.1" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.1'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3313,14 +3313,18 @@ window.addEventListener('error', function(e) {
             -webkit-backdrop-filter: blur(4px);
             z-index: 140;
             opacity: 0;
+            visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity;
+            transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.2s;
             touch-action: none;
             overscroll-behavior: contain;
         }
         #searchBackdrop.is-open {
             opacity: 1;
+            visibility: visible;
             pointer-events: auto;
+            transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
         }
         body.search-open {
             overflow: hidden !important;
@@ -3353,8 +3357,7 @@ window.addEventListener('error', function(e) {
     <div id="sidebarBackdrop" onclick="toggleSidebar()"
         class="fixed inset-0 bg-brandNavy/55 z-40 opacity-0 pointer-events-none transition-opacity duration-200 md:hidden">
     </div>
-    <div id="searchBackdrop" onclick="closeAllSearch()" ontouchmove="event.preventDefault()" onwheel="event.preventDefault()"
-        class="hidden">
+    <div id="searchBackdrop" onclick="closeAllSearch()" ontouchmove="event.preventDefault()" onwheel="event.preventDefault()">
     </div>
 
     <aside id="sidebar" style="padding-top: env(safe-area-inset-top, 0px); will-change: transform; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);"
@@ -3366,7 +3369,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.0" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.0';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.1" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.1';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3546,7 +3549,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.0</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.1</span>
             </div>
 
             </nav>
@@ -3578,7 +3581,7 @@ window.addEventListener('error', function(e) {
 
         <header id="main-app-header" style="padding-top: max(12px, env(safe-area-inset-top, 12px));"
 
-            class="relative h-auto md:h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex flex-col md:flex-row items-center justify-between px-4 md:px-8 py-3 md:py-0 shrink-0 z-20 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] w-full gap-3 md:gap-4 transition-all">
+            class="relative h-auto md:h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex flex-col md:flex-row items-center justify-between px-4 md:px-8 py-3 md:py-0 shrink-0 z-20 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.05)] w-full gap-3 md:gap-4">
 
             <div class="flex items-center justify-between w-full md:w-auto">
 
@@ -4429,7 +4432,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.1" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4589,7 +4592,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.1" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -5140,7 +5143,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.1" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5213,7 +5216,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.1" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5379,7 +5382,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.1" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -6385,7 +6388,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.0') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.1') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -7040,7 +7043,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.0') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.1') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -7870,7 +7873,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.1" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8251,7 +8254,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.1" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8361,7 +8364,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.1" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8432,7 +8435,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.1" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -8786,7 +8789,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.1" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -8998,7 +9001,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.0" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.1" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -10155,12 +10158,12 @@ window.addEventListener('error', function(e) {
            Trước đây các nút search trong header gọi hàm này nhưng hàm chưa từng được định nghĩa
            (dead reference) — search trong header không hoạt động. Bổ sung tại đây. */
         function openSearchBackdrop() {
-            const sb = document.getElementById('searchBackdrop');
-            if (sb) {
-                sb.classList.remove('hidden');
-                void sb.offsetWidth;
-                sb.classList.add('is-open');
+            if (window._searchBackdropTimer) {
+                clearTimeout(window._searchBackdropTimer);
+                window._searchBackdropTimer = null;
             }
+            const sb = document.getElementById('searchBackdrop');
+            if (sb) sb.classList.add('is-open');
             const mc = document.getElementById('mainContent');
             if (mc) {
                 mc.style.setProperty('overflow-y', 'hidden', 'important');
@@ -10170,53 +10173,69 @@ window.addEventListener('error', function(e) {
         }
 
         function closeSearchBackdrop() {
+            if (window._searchBackdropTimer) clearTimeout(window._searchBackdropTimer);
             const sb = document.getElementById('searchBackdrop');
-            if (sb) {
-                sb.classList.remove('is-open');
-                setTimeout(() => {
-                    if (!sb.classList.contains('is-open')) {
-                        sb.classList.add('hidden');
-                    }
-                }, 250);
-            }
+            if (sb) sb.classList.remove('is-open');
             const mc = document.getElementById('mainContent');
             if (mc) {
                 mc.style.removeProperty('overflow-y');
                 mc.style.removeProperty('touch-action');
             }
             document.body.classList.remove('search-open');
-            const appHeader = document.getElementById('main-app-header');
-            if (appHeader) {
-                appHeader.style.zIndex = '';
-                appHeader.classList.remove('header-search-active');
-            }
             const dashSec = document.getElementById('dash-section-search');
             if (dashSec) dashSec.classList.remove('search-active');
             const gmhWrap = document.getElementById('gmh-search-wrap');
             if (gmhWrap) gmhWrap.classList.remove('search-active');
+
+            const releaseHeader = () => {
+                if (sb && sb.classList.contains('is-open')) return;
+                const appHeader = document.getElementById('main-app-header');
+                if (appHeader) {
+                    appHeader.style.zIndex = '';
+                    appHeader.classList.remove('header-search-active');
+                }
+            };
+            if (sb) {
+                window._searchBackdropTimer = setTimeout(() => {
+                    window._searchBackdropTimer = null;
+                    releaseHeader();
+                }, 200);
+            } else {
+                releaseHeader();
+            }
         }
 
         function hideHeaderDictPanel(panel) {
             if (!panel || panel.classList.contains('hidden') || panel.classList.contains('is-closing')) return;
+            if (panel._closeTimer) clearTimeout(panel._closeTimer);
             panel.classList.add('is-closing');
-            setTimeout(() => {
+            const finishClose = () => {
+                if (panel._closeTimer) {
+                    clearTimeout(panel._closeTimer);
+                    panel._closeTimer = null;
+                }
                 if (panel.classList.contains('is-closing')) {
                     panel.classList.add('hidden');
                     panel.classList.remove('is-closing');
                     const dd = panel.querySelector('[id$="-dropdown"]');
                     if (dd) dd.classList.add('hidden');
                 }
-            }, 175);
+            };
+            const onAnimEnd = (e) => {
+                if (e.target !== panel) return;
+                panel.removeEventListener('animationend', onAnimEnd);
+                finishClose();
+            };
+            panel.addEventListener('animationend', onAnimEnd);
+            panel._closeTimer = setTimeout(() => {
+                panel.removeEventListener('animationend', onAnimEnd);
+                finishClose();
+            }, 200);
         }
 
         function closeAllSearch() {
             // 1. Đóng header panels mượt mà
             document.querySelectorAll('.header-dict-panel').forEach(p => hideHeaderDictPanel(p));
-            const appHeader = document.getElementById('main-app-header');
-            if (appHeader) {
-                appHeader.style.zIndex = '';
-                appHeader.classList.remove('header-search-active');
-            }
 
             // 2. Đóng dashboard search
             const dashInp = document.getElementById('dash-dict-search');
@@ -10228,7 +10247,7 @@ window.addEventListener('error', function(e) {
             if (gmhInp) gmhInp.blur();
             if (typeof gmhSearchClose === 'function') gmhSearchClose();
 
-            // 4. Đóng backdrop làm mờ & gỡ khóa cuộn
+            // 4. Đóng backdrop làm mờ & gỡ khóa cuộn (header-search-active giữ tới khi backdrop fade-out xong)
             closeSearchBackdrop();
         }
 
@@ -10241,6 +10260,10 @@ window.addEventListener('error', function(e) {
 
             const appHeader = document.getElementById('main-app-header');
             if (willOpen) {
+                if (panel._closeTimer) {
+                    clearTimeout(panel._closeTimer);
+                    panel._closeTimer = null;
+                }
                 panel.classList.remove('is-closing');
                 panel.classList.remove('hidden');
                 if (appHeader) {
@@ -10249,17 +10272,13 @@ window.addEventListener('error', function(e) {
                 }
                 openSearchBackdrop();
                 const input = document.getElementById(inputId);
-                if (input) setTimeout(() => {
-                    input.focus();
+                if (input) requestAnimationFrame(() => {
+                    input.focus({ preventScroll: true });
                     const clr = panel.querySelector('[id$="-clear"]');
                     if (clr) clr.classList.toggle('hidden', !input.value.trim());
-                }, 50);
+                });
             } else {
                 hideHeaderDictPanel(panel);
-                if (appHeader) {
-                    appHeader.style.zIndex = '';
-                    appHeader.classList.remove('header-search-active');
-                }
                 closeSearchBackdrop();
             }
         }
@@ -10274,11 +10293,6 @@ window.addEventListener('error', function(e) {
                 }
                 hideHeaderDictPanel(panel);
             });
-            const appHeader = document.getElementById('main-app-header');
-            if (appHeader && !anyHeaderOpen) {
-                appHeader.style.zIndex = '';
-                appHeader.classList.remove('header-search-active');
-            }
 
             // Kiểm tra click ra ngoài dashboard search
             const dashSec = document.getElementById('dash-section-search');
@@ -14152,7 +14166,7 @@ window.addEventListener('error', function(e) {
 
             window.addEventListener('load', () => {
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.0' : '/sw.js?v=3.0.0';
+                const swUrl = isGh ? 'sw.js?v=3.0.1' : '/sw.js?v=3.0.1';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

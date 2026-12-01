@@ -556,7 +556,6 @@ let fcSrsScope = 'lesson';
         wrapper.style.transition = 'none';
         wrapper.style.transform = '';
         wrapper.style.opacity = '';
-        void wrapper.offsetWidth;
 
         const animClass = direction >= 0 ? 'fc-slide-next' : 'fc-slide-prev';
         requestAnimationFrame(() => {

@@ -10,15 +10,15 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Hanzi Diary")]
 [assembly: AssemblyProduct("Hanzi Diary")]
 [assembly: AssemblyDescription("Hanzi Diary - Desktop App (WebView2)")]
-[assembly: AssemblyVersion("3.0.1.0")]
-[assembly: AssemblyFileVersion("3.0.1.0")]
+[assembly: AssemblyVersion("3.0.2.0")]
+[assembly: AssemblyFileVersion("3.0.2.0")]
 
 namespace HanziDiaryApp
 {
     internal static class Program
     {
         private const string AppUrl = "https://p.vql.vn/";
-        private const string RuntimeVersion = "3.0.1";
+        private const string RuntimeVersion = "3.0.2";
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool SetDllDirectory(string lpPathName);
@@ -120,7 +120,7 @@ namespace HanziDiaryApp
                     await _webView.EnsureCoreWebView2Async(env);
 
                     var core = _webView.CoreWebView2;
-                    core.Settings.UserAgent = core.Settings.UserAgent + " HanziDiaryDesktop/3.0.1";
+                    core.Settings.UserAgent = core.Settings.UserAgent + " HanziDiaryDesktop/3.0.2";
                     core.Settings.IsStatusBarEnabled = false;
                     core.Settings.AreDefaultContextMenusEnabled = true;
                     core.Settings.IsZoomControlEnabled = true;

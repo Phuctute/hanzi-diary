@@ -823,7 +823,11 @@ function dashDictClearInput(inputId, dropdownId, clearBtnId) {
     const inp = document.getElementById(inputId);
     if (inp) {
         inp.value = '';
-        inp.focus();
+        if (inputId === 'dash-dict-search') {
+            inp.blur();
+        } else {
+            inp.focus();
+        }
     }
     const btn = clearBtnId ? document.getElementById(clearBtnId) : (inp ? inp.parentElement?.querySelector('[id$="-clear"]') : null);
     if (btn) {
@@ -832,6 +836,11 @@ function dashDictClearInput(inputId, dropdownId, clearBtnId) {
     }
     if (_dashDictCtrls[inputId]) { _dashDictCtrls[inputId].abort(); delete _dashDictCtrls[inputId]; }
     dashDictSearchClose(dropdownId);
+    if (inputId === 'dash-dict-search') {
+        const dashSec = document.getElementById('dash-section-search');
+        if (dashSec) dashSec.classList.remove('search-active');
+        if (typeof closeSearchBackdrop === 'function') closeSearchBackdrop();
+    }
 }
 function dashDictSearchClose(dropdownId) {
     const dd = document.getElementById(dropdownId || 'dash-dict-dropdown');

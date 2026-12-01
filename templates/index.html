@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v2.9.4 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v2.9.5 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '2.9.4';
+    const CURRENT_APP_VER = '2.9.5';
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
         if (b) b.textContent = 'v' + CURRENT_APP_VER;
@@ -312,7 +312,7 @@
                     '#mnav-dashboard i { transform: none !important; }',
                     '#mnav-' + targetTab + ' { color: #027AB3 !important; }',
                     '#mnav-' + targetTab + ' i { transform: translateY(-2px) scale(1.14) !important; }',
-                    '#header-dict-search-wrap-desktop { display: block !important; }'
+                    targetTab !== 'dict-lookup' ? '#header-dict-search-wrap-desktop { display: block !important; }' : ''
                 ];
                 var showLessonTabs = ['vocab', 'flashcard', 'quiz', 'karaoke', 'writing', 'typing', 'listening', 'dictation'];
                 if (showLessonTabs.includes(targetTab)) {
@@ -356,7 +356,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=2.9.4">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=2.9.5">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -945,14 +945,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2.9.4">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=2.9.4">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=2.9.4">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=2.9.4">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=2.9.4">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=2.9.4">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=2.9.4">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=2.9.4">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2.9.5">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=2.9.5">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=2.9.5">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=2.9.5">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=2.9.5">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=2.9.5">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=2.9.5">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=2.9.5">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1140,7 +1140,7 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=2.9.4">
+    <link rel="stylesheet" href="static/css/tw.css?v=2.9.5">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
     <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
@@ -1149,13 +1149,13 @@ window.addEventListener('error', function(e) {
 
     <script src="static/js/pinyin-pro.js" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=2.9.4" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=2.9.5" defer></script>
 
     <script src="static/js/chart.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=2.9.4" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=2.9.5" defer></script>
 
-    <script src="static/js/offline-store.js?v=2.9.4" defer></script>
+    <script src="static/js/offline-store.js?v=2.9.5" defer></script>
 
     
 
@@ -1517,8 +1517,7 @@ window.addEventListener('error', function(e) {
             }
         }
         .animate-fade-in {
-            animation: tabFadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
-            will-change: opacity, transform;
+            animation: tabFadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
 
         /* Cross-dissolve lesson switch: dùng opacity transition, không animation để tránh flash */
@@ -2998,7 +2997,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=2.9.4" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=2.9.4'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=2.9.5" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=2.9.5'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3358,7 +3357,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=2.9.4" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=2.9.4';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=2.9.5" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=2.9.5';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3538,7 +3537,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v2.9.4</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v2.9.5</span>
             </div>
 
             </nav>
@@ -3597,23 +3596,6 @@ window.addEventListener('error', function(e) {
                     <button aria-label="Tra từ điển" onclick="toggleHeaderDictSearch('header-dict-mobile-panel','header-dict-mobile-search')" class="w-10 h-10 rounded-xl bg-slate-50 text-slate-500 active:bg-slate-200 active:text-primary flex items-center justify-center transition-colors outline-none border border-slate-200 shadow-sm">
                         <i class="fa-solid fa-magnifying-glass text-sm"></i>
                     </button>
-                    <div id="header-dict-mobile-panel" style="top: calc(100% + 8px); left: 12px; right: 12px; max-width: 32rem; margin: 0 auto;" class="header-dict-panel hidden absolute bg-white rounded-2xl border border-slate-200 shadow-2xl p-3 z-[80]">
-                        <div class="relative flex items-center">
-                            <input id="header-dict-mobile-search"
-                                oninput="dashDictSearchDebounced('header-dict-mobile-search','header-dict-mobile-dropdown','header-dict-mobile-clear')"
-                                onkeydown="if(event.key==='Escape'){dashDictSearchClose('header-dict-mobile-dropdown');document.getElementById('header-dict-mobile-panel').classList.add('hidden');} if(event.key==='Enter'){event.preventDefault();dashDictSearchEnter('header-dict-mobile-search','header-dict-mobile-dropdown');}"
-                                placeholder="Tra từ điển: Hanzi, Pinyin, nghĩa..." autocomplete="off"
-                                class="w-full h-12 rounded-xl border-2 border-slate-200 bg-slate-50 pl-11 pr-11 text-base font-semibold outline-none focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all text-slate-700 placeholder:text-slate-400">
-                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
-                            <button type="button" id="header-dict-mobile-clear"
-                                onclick="dashDictClearInput('header-dict-mobile-search','header-dict-mobile-dropdown','header-dict-mobile-clear')"
-                                class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 active:scale-90 transition-all outline-none"
-                                aria-label="Xoá tìm kiếm">
-                                <i class="fa-solid fa-circle-xmark text-lg"></i>
-                            </button>
-                        </div>
-                        <div id="header-dict-mobile-dropdown" class="hidden mt-2 rounded-xl max-h-[60vh] overflow-y-auto"></div>
-                    </div>
                 </div>
 
                 <button type="button" onclick="toggleGlobalCharMode()" aria-label="Đổi Phồn thể / Giản thể"
@@ -3623,6 +3605,24 @@ window.addEventListener('error', function(e) {
 
                 </div>
             </div><!-- /flex items-center justify-between w-full md:w-auto -->
+
+            <div id="header-dict-mobile-panel" class="header-dict-panel hidden w-full md:hidden bg-white rounded-2xl border border-slate-200 shadow-lg p-2.5 z-[160]">
+                <div class="relative flex items-center">
+                    <input id="header-dict-mobile-search"
+                        oninput="dashDictSearchDebounced('header-dict-mobile-search','header-dict-mobile-dropdown','header-dict-mobile-clear')"
+                        onkeydown="if(event.key==='Escape'){closeAllSearch();} if(event.key==='Enter'){event.preventDefault();dashDictSearchEnter('header-dict-mobile-search','header-dict-mobile-dropdown');}"
+                        placeholder="Tra từ điển: Hanzi, Pinyin, nghĩa..." autocomplete="off"
+                        class="w-full h-11 rounded-xl border-2 border-slate-200 bg-slate-50 pl-10 pr-10 text-base font-semibold outline-none focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all text-slate-700 placeholder:text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+                    <button type="button" id="header-dict-mobile-clear"
+                        onclick="dashDictClearInput('header-dict-mobile-search','header-dict-mobile-dropdown','header-dict-mobile-clear')"
+                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 active:scale-90 transition-all outline-none"
+                        aria-label="Xoá tìm kiếm">
+                        <i class="fa-solid fa-circle-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div id="header-dict-mobile-dropdown" class="hidden mt-2 rounded-xl max-h-[55vh] overflow-y-auto"></div>
+            </div>
 
             <!-- Cụm search + avatar desktop: gộp chung 1 khối, đẩy sát mép phải bằng ml-auto
                  (không dùng order-* rời rạc — tránh bị justify-between của header dàn trải ra xa nhau). -->
@@ -3639,7 +3639,7 @@ window.addEventListener('error', function(e) {
                     <div class="relative flex items-center">
                         <input id="header-dict-desktop-search"
                             oninput="dashDictSearchDebounced('header-dict-desktop-search','header-dict-desktop-dropdown','header-dict-desktop-clear')"
-                            onkeydown="if(event.key==='Escape'){dashDictSearchClose('header-dict-desktop-dropdown');document.getElementById('header-dict-desktop-panel').classList.add('hidden');} if(event.key==='Enter'){event.preventDefault();dashDictSearchEnter('header-dict-desktop-search','header-dict-desktop-dropdown');}"
+                            onkeydown="if(event.key==='Escape'){closeAllSearch();} if(event.key==='Enter'){event.preventDefault();dashDictSearchEnter('header-dict-desktop-search','header-dict-desktop-dropdown');}"
                             placeholder="Tra từ điển: Hanzi, Pinyin, nghĩa..." autocomplete="off"
                             class="w-full h-12 rounded-xl border-2 border-slate-200 bg-slate-50 pl-11 pr-11 text-base font-semibold outline-none focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all text-slate-700 placeholder:text-slate-400">
                         <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
@@ -4421,7 +4421,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=2.9.5" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4438,7 +4438,7 @@ window.addEventListener('error', function(e) {
     <div class="relative mb-6 sm:mb-8 group" id="gmh-search-wrap">
         <input id="gmh-search-input" type="text"
             oninput="gmhSearchDebounced()"
-            onfocus="const w=document.getElementById('gmh-search-wrap'); if(w) w.classList.add('search-active'); openSearchBackdrop();"
+            onfocus="const vg=document.getElementById('view-grammar-hub'); if(vg) vg.classList.remove('animate-fade-in'); const w=document.getElementById('gmh-search-wrap'); if(w) w.classList.add('search-active'); openSearchBackdrop();"
             onkeydown="if(event.key==='Escape') closeAllSearch();"
             autocomplete="off"
             placeholder="Tìm ngữ pháp: cấu trúc, ý nghĩa..." class="w-full rounded-2xl border-2 border-slate-200 bg-white px-12 py-3.5 sm:px-14 sm:py-4 text-sm sm:text-base font-semibold outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 shadow-sm transition-all text-slate-700 placeholder:text-slate-400">
@@ -4581,7 +4581,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=2.9.5" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -5132,7 +5132,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=2.9.5" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5205,7 +5205,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/writing.js?v=2.9.5" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5371,7 +5371,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=2.9.5" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -6377,7 +6377,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.9.4') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.9.5') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -7032,7 +7032,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.9.4') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=2.9.5') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -7862,7 +7862,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=2.9.5" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8243,7 +8243,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/radicals.js?v=2.9.5" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8353,7 +8353,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=2.9.5" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8424,7 +8424,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/measure-words.js?v=2.9.5" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -8778,7 +8778,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/shadowing.js?v=2.9.5" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -8990,7 +8990,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=2.9.4" defer></script>
+    <script src="static/js/modules/dictation.js?v=2.9.5" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -11641,9 +11641,10 @@ window.addEventListener('error', function(e) {
 
             // Ô tra từ điển trên header: chỉ hiện ở các tab khác Trang chủ (Trang chủ đã có sẵn
             // ô search riêng to đẹp trong nội dung chính, tránh trùng lặp 2 ô search).
+            if (typeof closeAllSearch === 'function') closeAllSearch();
             const headerDictDesktop = document.getElementById('header-dict-search-wrap-desktop');
             const headerDictMobile  = document.getElementById('header-dict-search-wrap-mobile');
-            const showHeaderDict = tabName !== 'dashboard';
+            const showHeaderDict = tabName !== 'dashboard' && tabName !== 'dict-lookup';
             // Desktop wrapper dùng "hidden md:block" (Tailwind) nên phải ép qua style.display —
             // classList.toggle('hidden') sẽ bị md:block ở màn desktop lấn át, không ẩn được.
             if (headerDictDesktop) headerDictDesktop.style.display = showHeaderDict ? '' : 'none';
@@ -14132,7 +14133,7 @@ window.addEventListener('error', function(e) {
 
             window.addEventListener('load', () => {
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=2.9.4' : '/sw.js?v=2.9.4';
+                const swUrl = isGh ? 'sw.js?v=2.9.5' : '/sw.js?v=2.9.5';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

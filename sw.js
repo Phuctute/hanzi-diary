@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.11';
-const API_CACHE_NAME = 'hanzi-api-v3.0.11';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.11';
+const CACHE_NAME = 'hanzi-pwa-v3.0.12';
+const API_CACHE_NAME = 'hanzi-api-v3.0.12';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.12';
 
 const BASE_SCOPE = self.registration ? self.registration.scope : '/';
 const PRECACHE_ASSETS = [

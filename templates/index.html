@@ -13580,6 +13580,7 @@ window.addEventListener('error', function(e) {
         async function loadLessons(bookId) {
 
             if (!bookId) return;
+            const mySeq = (window.__loadLessonsSeq = (window.__loadLessonsSeq || 0) + 1);
 
             // Tự động kích hoạt nạp trước mô-đun giáo trình ngoại tuyến ngầm (0ms cho các bài kế tiếp)
             try {
@@ -13600,6 +13601,7 @@ window.addEventListener('error', function(e) {
                     const res = await fetch('/api.php?action=get_lesson_topics');
 
                     let topics = await res.json();
+                    if (mySeq !== window.__loadLessonsSeq) return;
 
                     if (!Array.isArray(topics)) topics = [];
 
@@ -13626,6 +13628,7 @@ window.addEventListener('error', function(e) {
                 const res = await fetch(`/api.php?action=get_lessons&book_id=${bookId}`);
 
                 let lessons = await res.json();
+                if (mySeq !== window.__loadLessonsSeq) return;
 
                 
 
@@ -13781,6 +13784,7 @@ window.addEventListener('error', function(e) {
 
         async function loadVocabulariesAndContent(lessonId) {
             if (!lessonId) return;
+            const mySeq = (window.__loadVocabSeq = (window.__loadVocabSeq || 0) + 1);
 
             window.currentLessonId = parseInt(lessonId);
             window.__lastLoadedLessonId = String(lessonId);
@@ -13806,6 +13810,7 @@ window.addEventListener('error', function(e) {
                     const vocabLists = await Promise.all((Array.isArray(topicLessons) ? topicLessons : []).map(l =>
                         fetch(`/api.php?action=get_vocabularies&lesson_id=${l.lesson_id}`).then(r => r.json()).catch(() => [])
                     ));
+                    if (mySeq !== window.__loadVocabSeq) return;
                     vocabData = vocabLists.flat().filter(Boolean);
                 } catch (err) { vocabData = []; }
 
@@ -13880,6 +13885,7 @@ window.addEventListener('error', function(e) {
                     fetch(`/api.php?action=get_vocabularies&lesson_id=${lessonId}`).then(r => r.json()).catch(() => null),
                     fetch(`/api.php?action=get_lesson_contents&lesson_id=${lessonId}`).then(r => r.json()).catch(() => null)
                 ]);
+                if (mySeq !== window.__loadVocabSeq) return;
                 let dataChanged = false;
                 if (Array.isArray(vocabJson) && vocabJson.length > 0) {
                     vocabData = vocabJson;

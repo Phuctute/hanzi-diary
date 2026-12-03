@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.22';
-const API_CACHE_NAME = 'hanzi-api-v3.0.22';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.22';
+const CACHE_NAME = 'hanzi-pwa-v3.0.23';
+const API_CACHE_NAME = 'hanzi-api-v3.0.23';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.23';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.location && self.location.origin)
   ? (self.location.origin + '/')
@@ -237,18 +237,24 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         const hasVerParam = url.searchParams.has('v') || url.searchParams.has('_v');
-        const cached = (await cache.match(req)) ||
-                       (await cache.match(url.pathname, { ignoreSearch: true })) ||
-                       (await cache.match(url.href, { ignoreSearch: true }));
+        const cached = await cache.match(req);
         if (cached) {
-          if (!hasVerParam && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
-            fetch(req).then((networkRes) => {
-              if (networkRes && networkRes.status === 200) {
-                cache.put(req, networkRes.clone());
-              }
-            }).catch(() => {});
-          }
           return cached;
+        }
+        // Chỉ dùng loose match (ignoreSearch) cho URL không gắn ?v=; URL có ?v= bắt buộc lấy đúng bản mới từ mạng khi online
+        if (!hasVerParam) {
+          const looseCached = (await cache.match(url.pathname, { ignoreSearch: true })) ||
+                              (await cache.match(url.href, { ignoreSearch: true }));
+          if (looseCached) {
+            if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+              fetch(req).then((networkRes) => {
+                if (networkRes && networkRes.status === 200) {
+                  cache.put(req, networkRes.clone());
+                }
+              }).catch(() => {});
+            }
+            return looseCached;
+          }
         }
         try {
           const networkRes = await fetch(req);
@@ -257,6 +263,9 @@ self.addEventListener('fetch', (event) => {
           }
           return networkRes;
         } catch (err) {
+          const offlineCached = (await cache.match(url.pathname, { ignoreSearch: true })) ||
+                                (await cache.match(url.href, { ignoreSearch: true }));
+          if (offlineCached) return offlineCached;
           return new Response('', { status: 408, statusText: 'Static Asset Unavailable Offline' });
         }
       })()

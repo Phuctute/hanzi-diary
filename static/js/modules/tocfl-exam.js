@@ -437,7 +437,7 @@ window.addEventListener('beforeunload', function (e) {
                                     <div class="w-1.5 h-5 bg-${color}-500 rounded-full"></div>
                                     <h4 class="font-black text-slate-700 text-sm tracking-wide">Đề đầy đủ</h4>
                                 </div>
-                                <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">50 phút</span>
+                                <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">~140 phút</span>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">${fullHtml}</div>
 

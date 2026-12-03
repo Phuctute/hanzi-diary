@@ -42,6 +42,11 @@
     };
 
     // ============ Modal chọn sổ tay khi bấm bookmark ============
+    function vnhEscHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
     window.vnhOpenSaveModal = function (dictId, onDone) {
         vnhSaveModalCtx = { dictId: dictId, onDone: onDone };
         document.getElementById('vnh-save-modal-backdrop').classList.remove('hidden');
@@ -51,10 +56,10 @@
             var groups = (res.success && (res.groups || res.data)) ? (res.groups || res.data) : [];
             if (!groups.length) { box.innerHTML = '<div class="text-center text-slate-400 text-xs py-2">Chưa có sổ tay riêng nào.</div>'; return; }
             box.innerHTML = groups.map(function (g) {
-                var gid = g.group_id || g.id || 1;
+                var gid = Number(g.group_id || g.id || 1) || 1;
                 var cnt = (typeof g.word_count !== 'undefined') ? g.word_count : (Array.isArray(g.words) ? g.words.length : 0);
                 return '<button onclick="vnhSaveModalPick(' + gid + ')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-amber-50 font-bold text-sm text-slate-600 flex items-center justify-between transition-colors">' +
-                    '<span><i class="fa-solid fa-book-bookmark text-primary mr-2"></i>' + g.name + '</span>' +
+                    '<span><i class="fa-solid fa-book-bookmark text-primary mr-2"></i>' + vnhEscHtml(g.name) + '</span>' +
                     '<span class="text-xs text-slate-400">' + cnt + ' từ</span></button>';
             }).join('');
         }).catch(function () { box.innerHTML = ''; });
@@ -291,13 +296,13 @@
     function vnhGroupCard(g, i) {
         var th = HUB_THEMES[i % HUB_THEMES.length];
         var icon = 'fa-solid fa-book-bookmark';
-        var gid = g.group_id || g.id || 1;
+        var gid = Number(g.group_id || g.id || 1) || 1;
         var cnt = (typeof g.word_count !== 'undefined') ? g.word_count : (Array.isArray(g.words) ? g.words.length : 0);
-        var safeName = String(g.name).replace(/'/g, "\\'");
-        return '<button type="button" class="vnh-hub-card group relative overflow-hidden text-left flex flex-col rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br ' + th.grad + ' ring-1 ' + th.ring + ' shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1.5 transition-all duration-300" style="--hub-shadow:' + th.hover + '" onclick="vnhOpenGroupDetail(' + gid + ', \'' + safeName + '\')">' +
+        var escName = vnhEscHtml(g.name);
+        return '<button type="button" class="vnh-hub-card group relative overflow-hidden text-left flex flex-col rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br ' + th.grad + ' ring-1 ' + th.ring + ' shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1.5 transition-all duration-300" style="--hub-shadow:' + th.hover + '" data-gname="' + escName + '" onclick="vnhOpenGroupDetail(' + gid + ', this.dataset.gname)">' +
                 '<i class="' + icon + ' absolute -right-2 -bottom-2 text-5xl ' + th.wm + ' group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-500 pointer-events-none"></i>' +
                 '<span class="relative z-10 w-9 h-9 rounded-xl bg-gradient-to-br ' + th.iconBg + ' text-white flex items-center justify-center text-xs shadow-lg ' + th.iconShadow + ' mb-2.5 group-hover:scale-110 group-hover:-rotate-3 transition-transform"><i class="' + icon + '"></i></span>' +
-                '<h4 class="relative z-10 font-black text-slate-800 text-[12.5px] sm:text-[13px] leading-tight truncate">' + g.name + '</h4>' +
+                '<h4 class="relative z-10 font-black text-slate-800 text-[12.5px] sm:text-[13px] leading-tight truncate">' + escName + '</h4>' +
                 '<p class="relative z-10 text-slate-500 text-[11px] mt-1 font-medium">' + cnt + ' từ</p>' +
                 '<span class="hub-arrow relative z-10 mt-auto pt-1.5 inline-flex items-center gap-1 ' + th.text + ' text-[10.5px] font-black">Mở <i class="fa-solid fa-arrow-right text-[8px]"></i></span>' +
             '</button>';

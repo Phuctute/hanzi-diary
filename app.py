@@ -10,6 +10,7 @@ import urllib.parse
 import subprocess
 import gzip
 import mimetypes
+import threading
 try:
     import edge_tts
 except ImportError:
@@ -349,13 +350,36 @@ for it in DICT_INDEX:
         TOCFL_VOCAB[b].append(it)
 print(f"Indexed TOCFL_VOCAB: {', '.join(f'Band {k}: {len(v)}' for k, v in TOCFL_VOCAB.items())}")
 
+_TRANSLATE_CACHE_LOCK = threading.Lock()
+_PROXY_RL_LOCK = threading.Lock()
+_PROXY_RL = {}
+
+def _check_proxy_rate_limit(bucket, limit=60, window=60):
+    ip = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Real-IP") or request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "unknown"
+    now = time.time()
+    key = f"{bucket}:{ip}"
+    with _PROXY_RL_LOCK:
+        if len(_PROXY_RL) > 4000:
+            cutoff = now - window
+            for k in list(_PROXY_RL.keys()):
+                if not _PROXY_RL[k] or _PROXY_RL[k][-1] < cutoff:
+                    _PROXY_RL.pop(k, None)
+        ts_list = [t for t in _PROXY_RL.get(key, []) if now - t < window]
+        if len(ts_list) >= limit:
+            _PROXY_RL[key] = ts_list
+            return False
+        ts_list.append(now)
+        _PROXY_RL[key] = ts_list
+        return True
+
 def _cache_mem_put(key, val):
-    if len(TRANSLATE_MEM_CACHE) >= 1000:
-        try:
-            TRANSLATE_MEM_CACHE.pop(next(iter(TRANSLATE_MEM_CACHE)))
-        except StopIteration:
-            pass
-    TRANSLATE_MEM_CACHE[key] = val
+    with _TRANSLATE_CACHE_LOCK:
+        if len(TRANSLATE_MEM_CACHE) >= 1000:
+            try:
+                TRANSLATE_MEM_CACHE.pop(next(iter(TRANSLATE_MEM_CACHE)))
+            except (StopIteration, KeyError):
+                pass
+        TRANSLATE_MEM_CACHE[key] = val
 
 def _build_pinyin(zh_text, gtx_rm=""):
     rm = (gtx_rm or "").strip()
@@ -609,6 +633,7 @@ def add_cors_and_security_headers(response):
     return response
 
 ALLOWED_DATA_EXTS = {".json", ".gz", ".webp", ".png", ".jpg", ".jpeg", ".txt", ".mp3"}
+PRIVATE_DATA_FILES = {"user_history.json", "srs_progress.json", "notebook.json", "last_position.json"}
 
 @app.route("/data/<path:filename>")
 def serve_data_files(filename):
@@ -616,6 +641,8 @@ def serve_data_files(filename):
         return proxy_image(filename[len("image_cache/"):])
     ext = os.path.splitext(filename)[1].lower()
     if ext not in ALLOWED_DATA_EXTS or ".." in filename or filename.startswith(("/", "\\", ".")):
+        return "Not Found", 404
+    if os.path.basename(filename).lower() in PRIVATE_DATA_FILES:
         return "Not Found", 404
     resp = send_from_directory(DATA_DIR, filename)
     resp.headers["Access-Control-Allow-Origin"] = "*"
@@ -746,8 +773,10 @@ def generate_tts_mp3(text):
 def serve_audio_tts(filename):
     text = filename[:-4] if filename.endswith(".mp3") else filename
     text = text.strip()
-    if not text:
-        return "Missing text", 400
+    if not text or len(text) > 300:
+        return "Invalid text", 400
+    if not _check_proxy_rate_limit("tts", limit=80, window=60):
+        return "Too Many Requests", 429
     cache_path = generate_tts_mp3(text)
     if cache_path and os.path.exists(cache_path):
         resp = send_file(cache_path, mimetype="audio/mpeg")
@@ -944,6 +973,7 @@ def get_rich_dict_detail(did, hanzi=None):
 
     return data
 
+_OFFLINE_FILE_CACHE = {}
 _OFFLINE_BUNDLE_JSON = None
 _OFFLINE_BUNDLE_GZ = None
 
@@ -962,15 +992,20 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     p_raw = os.path.join(DATA_DIR, fn)
     
     if os.path.exists(p_raw) and os.path.exists(p_gz):
+        mt = os.path.getmtime(p_gz)
+        cached = _OFFLINE_FILE_CACHE.get(fn)
+        if cached and cached[0] == mt:
+            return cached[1], cached[2]
         with open(p_raw, "r", encoding="utf-8") as f:
             j = f.read()
         with open(p_gz, "rb") as f:
             gz = f.read()
+        _OFFLINE_FILE_CACHE[fn] = (mt, j, gz)
         return j, gz
         
     if _OFFLINE_BUNDLE_JSON is None:
         bundle = {
-            "version": "3.0.9",
+            "version": "3.0.10",
             "curriculums": CURRICULUMS,
             "books": BOOKS,
             "lessons": LESSONS,
@@ -1648,10 +1683,10 @@ def api_php():
             "success": True,
             "user": {
                 "id": 1,
-                "name": "Vũ Duy Phúc",
-                "username": "phuc",
-                "email": "manhq7@gmail.com",
-                "role": "admin",
+                "name": "Người học",
+                "username": "guest",
+                "email": "",
+                "role": "user",
                 "vip": 1,
                 "tocfl_level": "Band A",
                 "avatar": "/static/img/hanzi_icon.png"
@@ -1662,10 +1697,10 @@ def api_php():
             "success": True,
             "data": {
                 "id": 1,
-                "name": "Vũ Duy Phúc",
-                "username": "phuc",
-                "email": "manhq7@gmail.com",
-                "role": "admin",
+                "name": "Người học",
+                "username": "guest",
+                "email": "",
+                "role": "user",
                 "vip": 1,
                 "tocfl_level": "Band A",
                 "avatar": "/static/img/hanzi_icon.png"
@@ -2003,15 +2038,10 @@ def api_php():
         save_srs_progress(prog)
         return jsonify({"success": True, "result_id": new_id, "message": "Lưu kết quả thành công", "data": item})
     elif action in ("get_history", "get_exam_history"):
-        hist = load_user_history()
-        return jsonify({"success": True, "data": list(reversed(hist))})
+        # History is stored per-device in client localStorage; do not expose shared server file.
+        return jsonify({"success": True, "data": []})
     elif action == "get_review":
-        rid = request.args.get("result_id") or request.args.get("id")
-        hist = load_user_history()
-        item = next((h for h in hist if str(h.get("id")) == str(rid)), None)
-        if not item and hist:
-            item = hist[-1]
-        return jsonify({"success": True if item else False, "data": item or {}})
+        return jsonify({"success": False, "data": {}})
 
     elif action == "unlock_exams":
         return jsonify({"success": True, "message": "Đã mở khóa đề thi"})
@@ -2188,8 +2218,10 @@ def api_search():
 @app.route("/api/tts")
 def api_tts():
     text = request.args.get("text", "").strip()
-    if not text:
-        return "Missing text", 400
+    if not text or len(text) > 300:
+        return "Invalid text", 400
+    if not _check_proxy_rate_limit("tts", limit=80, window=60):
+        return "Too Many Requests", 429
     cache_path = generate_tts_mp3(text)
     if cache_path and os.path.exists(cache_path):
         resp = send_file(cache_path, mimetype="audio/mpeg")
@@ -2199,19 +2231,24 @@ def api_tts():
 
 AUDIO_CACHE_DIR = os.path.join(DATA_DIR, "audio_cache")
 os.makedirs(AUDIO_CACHE_DIR, exist_ok=True)
+_SAFE_AUDIO_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.mp3$", re.IGNORECASE)
+_SAFE_IMAGE_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.(?:webp|png|jpg|jpeg)$", re.IGNORECASE)
 
 @app.route("/audio/<path:filepath>")
 def proxy_audio(filepath):
-    if ".." in filepath or filepath.startswith(("/", "\\")):
+    if ".." in filepath or filepath.startswith(("/", "\\", ".")) or not _SAFE_AUDIO_PATH_RE.fullmatch(filepath):
         return "Invalid path", 400
-    cache_path = os.path.abspath(os.path.join(AUDIO_CACHE_DIR, filepath))
-    if not cache_path.startswith(os.path.abspath(AUDIO_CACHE_DIR)):
+    base_dir = os.path.abspath(AUDIO_CACHE_DIR)
+    cache_path = os.path.abspath(os.path.join(base_dir, filepath))
+    if os.path.commonpath([base_dir, cache_path]) != base_dir:
         return "Invalid path", 400
     if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
         resp = send_file(cache_path, mimetype="audio/mpeg")
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return resp
-    
+
+    if not _check_proxy_rate_limit("audio_proxy", limit=60, window=60):
+        return "Too Many Requests", 429
     url = f"https://zh.taiwandiary.vn/audio/{filepath}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Referer": "https://zh.taiwandiary.vn/"})
@@ -2219,7 +2256,9 @@ def proxy_audio(filepath):
             ct = resp.headers.get("Content-Type", "").lower()
             if "audio" not in ct and "octet-stream" not in ct:
                 return "Audio not found", 404
-            content = resp.read()
+            content = resp.read(15 * 1024 * 1024 + 1)
+            if len(content) > 15 * 1024 * 1024:
+                return "File too large", 413
             save_bytes_atomic(cache_path, content)
         resp = send_file(cache_path, mimetype="audio/mpeg")
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
@@ -2232,10 +2271,11 @@ os.makedirs(IMAGE_CACHE_DIR, exist_ok=True)
 
 @app.route("/image/<path:filepath>")
 def proxy_image(filepath):
-    if ".." in filepath or filepath.startswith(("/", "\\")):
+    if ".." in filepath or filepath.startswith(("/", "\\", ".")) or not _SAFE_IMAGE_PATH_RE.fullmatch(filepath):
         return "Invalid path", 400
-    cache_path = os.path.abspath(os.path.join(IMAGE_CACHE_DIR, filepath))
-    if not cache_path.startswith(os.path.abspath(IMAGE_CACHE_DIR)):
+    base_dir = os.path.abspath(IMAGE_CACHE_DIR)
+    cache_path = os.path.abspath(os.path.join(base_dir, filepath))
+    if os.path.commonpath([base_dir, cache_path]) != base_dir:
         return "Invalid path", 400
     if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
         mime = "image/webp" if filepath.endswith(".webp") else ("image/png" if filepath.endswith(".png") else "image/jpeg")
@@ -2246,24 +2286,28 @@ def proxy_image(filepath):
     # Check alias Daidai <-> Dangdai locally before fetching
     base_name = os.path.basename(filepath)
     if "Daidai" in base_name:
-        alt_path = os.path.join(IMAGE_CACHE_DIR, filepath.replace("Daidai", "Dangdai"))
-        if os.path.exists(alt_path) and os.path.getsize(alt_path) > 0:
+        alt_path = os.path.abspath(os.path.join(base_dir, filepath.replace("Daidai", "Dangdai")))
+        if os.path.commonpath([base_dir, alt_path]) == base_dir and os.path.exists(alt_path) and os.path.getsize(alt_path) > 0:
             resp = send_file(alt_path, mimetype="image/webp")
             resp.headers["Cache-Control"] = "public, max-age=2592000"
             return resp
     elif "Dangdai" in base_name:
-        alt_path = os.path.join(IMAGE_CACHE_DIR, filepath.replace("Dangdai", "Daidai"))
-        if os.path.exists(alt_path) and os.path.getsize(alt_path) > 0:
+        alt_path = os.path.abspath(os.path.join(base_dir, filepath.replace("Dangdai", "Daidai")))
+        if os.path.commonpath([base_dir, alt_path]) == base_dir and os.path.exists(alt_path) and os.path.getsize(alt_path) > 0:
             resp = send_file(alt_path, mimetype="image/webp")
             resp.headers["Cache-Control"] = "public, max-age=2592000"
             return resp
 
+    if not _check_proxy_rate_limit("image_proxy", limit=60, window=60):
+        return "Too Many Requests", 429
     url = f"https://zh.taiwandiary.vn/image/{filepath}"
     try:
         os.makedirs(os.path.dirname(cache_path), exist_ok=True)
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Referer": "https://zh.taiwandiary.vn/"})
         with urllib.request.urlopen(req, timeout=10) as resp:
-            content = resp.read()
+            content = resp.read(5 * 1024 * 1024 + 1)
+            if len(content) > 5 * 1024 * 1024:
+                return "File too large", 413
             if content.startswith(b"<!DOCTYPE") or content.startswith(b"<html") or b"LiteSpeed" in content[:200]:
                 return "Not Found", 404
             save_bytes_atomic(cache_path, content)
@@ -2278,6 +2322,8 @@ def proxy_image(filepath):
 def serve_dict_file(filename):
     ext = os.path.splitext(filename)[1].lower()
     if ext != ".json" or ".." in filename or filename.startswith(("/", "\\", ".")):
+        return "Not Found", 404
+    if os.path.basename(filename).lower() in PRIVATE_DATA_FILES:
         return "Not Found", 404
     return send_from_directory(DATA_DIR, filename, mimetype="application/json")
 

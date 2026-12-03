@@ -35,6 +35,7 @@ def main() -> None:
         "sw.js",
         "static/js/offline-store.js",
         "static/manifest.json",
+        "manifest.json",
         "app.py",
         "desktop_app/HanziDiary.cs",
     ]:

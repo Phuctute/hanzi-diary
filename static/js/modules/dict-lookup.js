@@ -227,7 +227,7 @@ function dictHighlightKeyword(text, keyword) {
     const convertedKw = keyword ? getChar(keyword) : '';
     const safe = String(convertedText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     if (!convertedKw) return safe;
-    const esc = convertedKw.replace(/[.*+?^${}()|[\]\\]/g, '\$&');
+    const esc = convertedKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (!esc) return safe;
     return safe.replace(new RegExp(esc, 'g'), m => `<span class="dict-kw-hl">${m}</span>`);
 }
@@ -238,7 +238,7 @@ function dictHighlightQuery(text, q) {
     if (!text) return '';
     const safe = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     if (!q) return safe;
-    const esc = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\$&');
+    const esc = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (!esc) return safe;
     return safe.replace(new RegExp(esc, 'gi'), m => `<span class="dict-kw-hl">${m}</span>`);
 }

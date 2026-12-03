@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.0.9)
+ * Hanzi Diary Offline Data Engine (v3.0.10)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.0.9';
+    const CURRENT_VERSION = '3.0.10';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
     let dbInstance = null;
@@ -474,9 +474,13 @@
             
             const scheduleSync = (cid, delayMs) => {
                 setTimeout(() => {
+                    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
                     if (window.HanziOffline && !window.HanziOffline.isCurriculumDownloaded(cid)) {
                         if ('requestIdleCallback' in window) {
-                            requestIdleCallback(() => window.HanziOffline.syncCurriculum(cid).catch(() => {}), { timeout: 6000 });
+                            requestIdleCallback(() => {
+                                if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+                                window.HanziOffline.syncCurriculum(cid).catch(() => {});
+                            }, { timeout: 6000 });
                         } else {
                             window.HanziOffline.syncCurriculum(cid).catch(() => {});
                         }
@@ -495,29 +499,19 @@
     // Khởi tạo nhẹ, không chặn main thread lúc mở app
     async function init() {
         const storedVer = localStorage.getItem(OFFLINE_VER_KEY);
-        if (storedVer !== CURRENT_VERSION) {
-            // Phiên bản mới: xoá cache bundle cũ trong IndexedDB để tránh giữ data bài học cũ
-            try {
-                const db = await openDB();
-                if (db) {
-                    const tx = db.transaction(STORE_NAME, 'readwrite');
-                    tx.objectStore(STORE_NAME).clear();
-                }
-            } catch(e) {}
-            cachedBundle = null;
-        } else if (!navigator.onLine) {
-            // Chỉ nạp toàn bộ bundle (10-27MB) từ IndexedDB lên RAM khi thật sự offline
+        if (!navigator.onLine) {
+            // Ngoại tuyến: TUYỆT ĐỐI không xoá IndexedDB dù lệch version — giữ bản cũ để người dùng vẫn học được
             cachedBundle = await loadBundleFromDB();
             if (cachedBundle) {
                 syncState = 'ready';
                 updateUIBadge();
             }
-        } else {
+        } else if (storedVer === CURRENT_VERSION) {
             syncState = 'ready';
             updateUIBadge();
         }
 
-        // Tự tải Core Bundle ở nền sau khi trang đã ổn định hoàn toàn
+        // Tự tải Core Bundle ở nền khi có mạng và lệch version (syncCore ghi đè IDB sau khi tải xong)
         if (navigator.onLine && localStorage.getItem(OFFLINE_VER_KEY) !== CURRENT_VERSION) {
             const runSync = () => {
                 syncCore().then(() => {

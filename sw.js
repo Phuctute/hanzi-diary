@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.9';
-const API_CACHE_NAME = 'hanzi-api-v3.0.9';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.9';
+const CACHE_NAME = 'hanzi-pwa-v3.0.10';
+const API_CACHE_NAME = 'hanzi-api-v3.0.10';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.10';
 
 const BASE_SCOPE = self.registration ? self.registration.scope : '/';
 const PRECACHE_ASSETS = [
@@ -38,13 +38,22 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // Nạp độc lập từng tài nguyên bằng Promise.allSettled để không bao giờ bị huỷ bỏ toàn bộ nếu 1 file gặp sự cố
+      // Nạp độc lập từng tài nguyên; nếu mạng yếu/lỗi thì copy fallback từ cache phiên bản cũ để không mất logo/FA/CSS khi activate xoá cache cũ
       await Promise.allSettled(
-        PRECACHE_ASSETS.map((url) =>
-          cache.add(url).catch((err) => {
+        PRECACHE_ASSETS.map(async (url) => {
+          try {
+            await cache.add(url);
+          } catch (err) {
+            try {
+              const prev = await caches.match(url, { ignoreSearch: true });
+              if (prev) {
+                await cache.put(url, prev.clone());
+                return;
+              }
+            } catch (_) {}
             console.warn('[SW] Pre-cache item failed:', url, err);
-          })
-        )
+          }
+        })
       );
     })
   );
@@ -123,7 +132,7 @@ self.addEventListener('fetch', (event) => {
               cache.put(req, networkRes.clone());
             }
             return networkRes;
-          }).catch(() => cached);
+          }).catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
           return cached || fetchPromise;
         });
       })
@@ -255,7 +264,7 @@ self.addEventListener('fetch', (event) => {
               cache.put(req, networkRes.clone());
             }
             return networkRes;
-          }).catch(() => cached);
+          }).catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
           return cached || fetchPromise;
         });
       })
@@ -287,7 +296,8 @@ self.addEventListener('fetch', (event) => {
           const cached = (await apiCache.match(req)) || (await caches.match(req));
           if (cached) return cached;
           return new Response(JSON.stringify({ error: 'offline', data: [] }), {
-            status: 200,
+            status: 503,
+            statusText: 'Offline',
             headers: { 'Content-Type': 'application/json' }
           });
         }

@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.0.20)
+ * Hanzi Diary Offline Data Engine (v3.0.21)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.0.20';
+    const CURRENT_VERSION = '3.0.21';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
     let dbInstance = null;
@@ -599,4 +599,35 @@
     } else {
         window.addEventListener('load', scheduleInit, { once: true });
     }
+})();
+
+// Chuẩn nét Phồn thể Bộ Giáo dục Đài Loan (MOE), fallback hanzi-writer-data cho Giản thể / ký tự ngoài bảng
+(function () {
+    if (typeof HanziWriter === 'undefined' || !HanziWriter.create || HanziWriter.__twPatched) return;
+    const origCreate = HanziWriter.create.bind(HanziWriter);
+    const memCache = new Map();
+    function twCharDataLoader(char, onComplete, onError) {
+        const c = String(char || '').trim();
+        if (!c) { if (onError) onError(); return; }
+        const isSimp = document.documentElement.getAttribute('data-charmode') === 'simplified';
+        const key = (isSimp ? 'sc:' : 'tc:') + c;
+        if (memCache.has(key)) { onComplete(memCache.get(key)); return; }
+        const cdnUrl = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(c) + '.json';
+        const primaryUrl = isSimp ? cdnUrl : ('/hanzi-tw/' + encodeURIComponent(c) + '.json');
+        fetch(primaryUrl)
+            .then(r => r.ok ? r.json() : Promise.reject(r.status))
+            .then(d => { memCache.set(key, d); onComplete(d); })
+            .catch(() => {
+                if (isSimp) { if (onError) onError(); return; }
+                fetch(cdnUrl)
+                    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                    .then(d => { memCache.set(key, d); onComplete(d); })
+                    .catch(() => { if (onError) onError(); });
+            });
+    }
+    HanziWriter.create = function (target, char, opts) {
+        const merged = Object.assign({ charDataLoader: twCharDataLoader }, opts || {});
+        return origCreate(target, char, merged);
+    };
+    HanziWriter.__twPatched = true;
 })();

@@ -1088,7 +1088,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.0.20",
+                "version": "3.0.21",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -2533,6 +2533,45 @@ def serve_dict_file(filename):
     if os.path.basename(filename).lower() in PRIVATE_DATA_FILES:
         return "Not Found", 404
     return send_from_directory(DATA_DIR, filename, mimetype="application/json")
+
+_HANZI_TW_LOCK = threading.Lock()
+_HANZI_TW_CACHE = None
+
+def _get_hanzi_tw_cache():
+    global _HANZI_TW_CACHE
+    if _HANZI_TW_CACHE is not None:
+        return _HANZI_TW_CACHE
+    with _HANZI_TW_LOCK:
+        if _HANZI_TW_CACHE is not None:
+            return _HANZI_TW_CACHE
+        cache = {}
+        gz_path = os.path.join(DATA_DIR, "hanzi_tw.json.gz")
+        if os.path.exists(gz_path):
+            try:
+                with gzip.open(gz_path, "rt", encoding="utf-8") as f:
+                    raw = json.load(f)
+                if isinstance(raw, dict):
+                    for ch, obj in raw.items():
+                        cache[ch] = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                print(f"Loaded {len(cache)} Taiwan MOE stroke characters.")
+            except Exception as e:
+                print(f"Error loading hanzi_tw.json.gz: {e}")
+        _HANZI_TW_CACHE = cache
+        return _HANZI_TW_CACHE
+
+@app.route("/hanzi-tw/<path:filename>")
+def serve_hanzi_tw(filename):
+    if not filename.endswith(".json") or "/" in filename or "\\" in filename or ".." in filename:
+        return "Not Found", 404
+    ch = filename[:-5]
+    if len(ch) != 1:
+        return "Not Found", 404
+    payload = _get_hanzi_tw_cache().get(ch)
+    if not payload:
+        return "Not Found", 404
+    resp = Response(payload, mimetype="application/json")
+    resp.headers["Cache-Control"] = "public, max-age=2592000"
+    return resp
 
 @app.route("/admin_content_api.php")
 def admin_content_api():

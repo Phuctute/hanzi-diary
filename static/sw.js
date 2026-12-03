@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.20';
-const API_CACHE_NAME = 'hanzi-api-v3.0.20';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.20';
+const CACHE_NAME = 'hanzi-pwa-v3.0.21';
+const API_CACHE_NAME = 'hanzi-api-v3.0.21';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.21';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.location && self.location.origin)
   ? (self.location.origin + '/')
@@ -129,8 +129,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Dict JSON / Hanzi Writer Data: Cache-First (1ms local hit)
-  if (url.pathname.startsWith('/dict/') || url.pathname.includes('hanzi-writer-data')) {
+  // 2. Dict JSON / Hanzi Writer Data (MOE TW + fallback CDN): Cache-First (1ms local hit)
+  if (url.pathname.startsWith('/dict/') || url.pathname.startsWith('/hanzi-tw/') || url.pathname.includes('hanzi-writer-data')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true }));

@@ -42,12 +42,18 @@ def replace_ver(rel_path: str, new_ver: str) -> None:
     print(f"Updated {rel_path} -> {new_ver}")
 
 
+DATA_VERSION_RE = re.compile(r"(DATA_VERSION\s*=\s*['\"])\d+\.\d+\.\d+(['\"])")
+
+
 def main() -> None:
-    if len(sys.argv) != 2 or not re.fullmatch(r"\d+\.\d+\.\d+", sys.argv[1]):
-        print("Usage: python scripts/bump_version.py <X.Y.Z>")
+    args = sys.argv[1:]
+    bump_data = "--bump-data" in args
+    pos = [a for a in args if a != "--bump-data"]
+    if len(pos) != 1 or not re.fullmatch(r"\d+\.\d+\.\d+", pos[0]):
+        print("Usage: python scripts/bump_version.py <X.Y.Z> [--bump-data]")
         sys.exit(1)
 
-    new_ver = sys.argv[1]
+    new_ver = pos[0]
 
     for rel in [
         "templates/index.html",
@@ -65,16 +71,23 @@ def main() -> None:
     shutil.copy2(ROOT / "static/manifest.json", ROOT / "manifest.json")
     print("Synced manifest.json == static/manifest.json")
 
-    for jp in sorted(glob.glob(str(ROOT / "data" / "offline_*.json"))):
-        with open(jp, "r", encoding="utf-8") as f:
-            d = json.load(f)
-        if isinstance(d, dict) and "version" in d:
-            d["version"] = new_ver
-            raw = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            pathlib.Path(jp).write_bytes(raw)
-            with gzip.open(jp + ".gz", "wb", compresslevel=6) as gz:
-                gz.write(raw)
-            print(f"Updated {pathlib.Path(jp).name} (.gz) -> {new_ver}")
+    if bump_data:
+        os_path = ROOT / "static/js/offline-store.js"
+        raw_os = os_path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+        os_path.write_bytes(DATA_VERSION_RE.sub(rf"\g<1>{new_ver}\g<2>", raw_os).encode("utf-8"))
+        print(f"Updated DATA_VERSION in static/js/offline-store.js -> {new_ver}")
+        for jp in sorted(glob.glob(str(ROOT / "data" / "offline_*.json"))):
+            with open(jp, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            if isinstance(d, dict) and "version" in d:
+                d["version"] = new_ver
+                raw = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                pathlib.Path(jp).write_bytes(raw)
+                with gzip.open(jp + ".gz", "wb", compresslevel=6) as gz:
+                    gz.write(raw)
+                print(f"Updated {pathlib.Path(jp).name} (.gz) -> {new_ver}")
+    else:
+        print("Skipped data/offline_*.json(.gz) (pass --bump-data when lesson/dict data changes).")
 
     subprocess.run([sys.executable, str(ROOT / "desktop_app" / "build_exe.py")], check=True)
     print(f"All components bumped to {new_ver}.")

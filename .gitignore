@@ -17,3 +17,6 @@ data/tts_cache/
 *.patch_backup
 
 book2.pdf
+
+book1.pdf
+translation_cache.json

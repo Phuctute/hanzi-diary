@@ -821,6 +821,7 @@ def generate_tts_mp3(text):
                         asyncio.run(_gen())
                         if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
                             os.replace(tmp_path, cache_path)
+                            _evict_tts_cache_if_needed()
                             return cache_path
                     except Exception:
                         pass
@@ -831,6 +832,7 @@ def generate_tts_mp3(text):
                     res = subprocess.run(cmd, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     if res.returncode == 0 and os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
                         os.replace(tmp_path, cache_path)
+                        _evict_tts_cache_if_needed()
                         return cache_path
                 except Exception:
                     pass
@@ -848,6 +850,42 @@ def generate_tts_mp3(text):
         with _TTS_INFLIGHT_GUARD:
             if _TTS_INFLIGHT_LOCKS.get(h) is lock and not lock.locked():
                 _TTS_INFLIGHT_LOCKS.pop(h, None)
+
+_TTS_EVICT_LOCK = threading.Lock()
+_TTS_EVICT_LAST = 0.0
+_TTS_WRITE_COUNT = 0
+
+def _evict_tts_cache_if_needed(max_bytes=500 * 1024 * 1024, target_bytes=400 * 1024 * 1024):
+    global _TTS_EVICT_LAST, _TTS_WRITE_COUNT
+    now = time.time()
+    with _TTS_EVICT_LOCK:
+        _TTS_WRITE_COUNT += 1
+        if _TTS_WRITE_COUNT < 50 and (now - _TTS_EVICT_LAST) < 300:
+            return
+        _TTS_WRITE_COUNT = 0
+        _TTS_EVICT_LAST = now
+        try:
+            entries = []
+            total = 0
+            with os.scandir(TTS_CACHE_DIR) as it:
+                for e in it:
+                    if e.is_file() and e.name.endswith(".mp3"):
+                        st = e.stat()
+                        total += st.st_size
+                        entries.append((st.st_mtime, st.st_size, e.path))
+            if total <= max_bytes:
+                return
+            entries.sort(key=lambda x: x[0])
+            for _, sz, path in entries:
+                if total <= target_bytes:
+                    break
+                try:
+                    os.remove(path)
+                    total -= sz
+                except OSError:
+                    pass
+        except OSError:
+            pass
 
 @app.route("/audio/tts/<path:filename>")
 def serve_audio_tts(filename):
@@ -1088,7 +1126,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.0.23",
+                "version": "3.0.24",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -2572,6 +2610,9 @@ def serve_hanzi_tw(filename):
     resp = Response(payload, mimetype="application/json")
     resp.headers["Cache-Control"] = "public, max-age=2592000"
     return resp
+
+# Nạp sẵn trước khi Gunicorn --preload fork để 2 worker dùng chung RAM (copy-on-write)
+_get_hanzi_tw_cache()
 
 @app.route("/admin_content_api.php")
 def admin_content_api():

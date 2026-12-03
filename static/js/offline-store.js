@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.0.23)
+ * Hanzi Diary Offline Data Engine (v3.0.24)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,8 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.0.23';
+    const CURRENT_VERSION = '3.0.24';
+    const DATA_VERSION = '3.0.23';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
     let dbInstance = null;
@@ -76,7 +77,7 @@
                 if (dbBundle && !cachedBundle) {
                     cachedBundle = dbBundle;
                     if ((typeof navigator !== 'undefined' && !navigator.onLine) ||
-                        (localStorage.getItem(OFFLINE_VER_KEY) === CURRENT_VERSION && cachedBundle.version === CURRENT_VERSION)) {
+                        (localStorage.getItem(OFFLINE_VER_KEY) === DATA_VERSION && cachedBundle.version === DATA_VERSION)) {
                         syncState = 'ready';
                         updateUIBadge();
                     }
@@ -102,7 +103,7 @@
         for (const url of candidates) {
             try {
                 const sep = url.includes('?') ? '&' : '?';
-                const bustUrl = `${url}${sep}_v=${CURRENT_VERSION}`;
+                const bustUrl = `${url}${sep}_v=${DATA_VERSION}`;
                 const res = await fetch(bustUrl);
                 if (res && res.ok) return await res.json();
             } catch(e) {}
@@ -127,7 +128,7 @@
             const prevVer = cachedBundle ? cachedBundle.version : null;
             if (!cachedBundle) {
                 cachedBundle = {
-                    version: CURRENT_VERSION,
+                    version: DATA_VERSION,
                     lesson_vocab: {},
                     lesson_contents: {},
                     downloaded_curriculums: []
@@ -136,7 +137,7 @@
             Object.assign(cachedBundle, core);
             cachedBundle.lesson_vocab = cachedBundle.lesson_vocab || {};
             cachedBundle.lesson_contents = cachedBundle.lesson_contents || {};
-            if (prevVer && prevVer !== CURRENT_VERSION) {
+            if (prevVer && prevVer !== DATA_VERSION) {
                 cachedBundle.downloaded_curriculums = [];
                 cachedBundle._staleCurriculums = true;
             } else {
@@ -145,7 +146,7 @@
 
             if (!skipSave) {
                 await saveBundleToDB(cachedBundle);
-                localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
+                localStorage.setItem(OFFLINE_VER_KEY, DATA_VERSION);
             }
             syncState = 'ready';
             updateUIBadge();
@@ -167,12 +168,12 @@
             activeSyncs.add(cid);
             try {
                 await whenReady();
-                if (localStorage.getItem(OFFLINE_VER_KEY) === CURRENT_VERSION && isCurriculumDownloaded(cid)) {
+                if (localStorage.getItem(OFFLINE_VER_KEY) === DATA_VERSION && isCurriculumDownloaded(cid)) {
                     return true;
                 }
 
                 console.log(`[HanziOffline] Đang tải mô-đun giáo trình #${cid}...`);
-                const needCore = !cachedBundle || (typeof navigator !== 'undefined' && navigator.onLine !== false && cachedBundle.version !== CURRENT_VERSION);
+                const needCore = !cachedBundle || (typeof navigator !== 'undefined' && navigator.onLine !== false && cachedBundle.version !== DATA_VERSION);
                 const corePromise = needCore
                     ? syncCore({ skipSave: true }).catch(() => null)
                     : Promise.resolve(cachedBundle);
@@ -183,16 +184,16 @@
                 ]);
                 const [cData] = await Promise.all([cDataPromise, corePromise]);
                 if (!cData) {
-                    if (needCore && cachedBundle && cachedBundle.version === CURRENT_VERSION) {
+                    if (needCore && cachedBundle && cachedBundle.version === DATA_VERSION) {
                         await saveBundleToDB(cachedBundle);
-                        localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
+                        localStorage.setItem(OFFLINE_VER_KEY, DATA_VERSION);
                     }
                     throw new Error(`Không thể tải giáo trình #${cid}`);
                 }
 
                 if (!cachedBundle) {
                     cachedBundle = {
-                        version: CURRENT_VERSION,
+                        version: DATA_VERSION,
                         lesson_vocab: {},
                         lesson_contents: {},
                         downloaded_curriculums: []
@@ -211,7 +212,7 @@
                 }
 
                 await saveBundleToDB(cachedBundle);
-                localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
+                localStorage.setItem(OFFLINE_VER_KEY, DATA_VERSION);
 
                 console.log(`[HanziOffline] Đã tải xong giáo trình #${cid} (${cData.curriculum_name || ''})`);
                 try {
@@ -234,7 +235,7 @@
     function isCurriculumDownloaded(curriculumId) {
         const cid = parseInt(curriculumId, 10);
         if (!cachedBundle || !cachedBundle.books || !cachedBundle.lessons) return false;
-        if (typeof navigator !== 'undefined' && navigator.onLine !== false && cachedBundle.version && cachedBundle.version !== CURRENT_VERSION) {
+        if (typeof navigator !== 'undefined' && navigator.onLine !== false && cachedBundle.version && cachedBundle.version !== DATA_VERSION) {
             return false;
         }
         if (cachedBundle.downloaded_curriculums && cachedBundle.downloaded_curriculums.includes(cid)) return true;
@@ -250,7 +251,7 @@
         return !!(cachedBundle.lesson_vocab && cachedBundle.lesson_vocab[sampleLid] && cachedBundle.lesson_vocab[sampleLid].length > 0);
     }
 
-    // Tải tất cả giáo trình
+    // Tải tất cả giáo trình (dùng trực tiếp core + curriculum_1..3, không cần offline_bundle.json trùng lặp)
     async function syncAll() {
         if (syncState === 'syncing') return;
         syncState = 'syncing';
@@ -258,24 +259,14 @@
 
         try {
             console.log('[HanziOffline] Bắt đầu tải toàn bộ dữ liệu offline...');
-            let full = await fetchBundleFile([
-                'data/offline_bundle.json',
-                '/api/offline_bundle',
-                'https://p.vql.vn/api/offline_bundle'
-            ]);
-            if (full) {
-                cachedBundle = full;
-                cachedBundle.downloaded_curriculums = [1, 2, 3];
-                await saveBundleToDB(full);
-            } else {
-                await syncCore();
-                if (cachedBundle && cachedBundle.curriculums) {
-                    for (const c of cachedBundle.curriculums) {
-                        await syncCurriculum(c.id);
-                    }
-                }
+            await syncCore();
+            const curList = (cachedBundle && cachedBundle.curriculums && cachedBundle.curriculums.length)
+                ? cachedBundle.curriculums.map(c => c.id)
+                : [1, 2, 3];
+            for (const cid of curList) {
+                await syncCurriculum(cid);
             }
-            localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
+            localStorage.setItem(OFFLINE_VER_KEY, DATA_VERSION);
             syncState = 'ready';
             updateUIBadge();
             console.log('[HanziOffline] Đã đồng bộ offline 100% tất cả giáo trình.');
@@ -490,7 +481,8 @@
         isCurriculumDownloaded: isCurriculumDownloaded,
         getBundle: () => cachedBundle,
         getState: () => syncState,
-        version: CURRENT_VERSION
+        version: CURRENT_VERSION,
+        dataVersion: DATA_VERSION
     };
 
     function preloadActiveCurriculum() {
@@ -537,16 +529,16 @@
                 syncState = 'ready';
                 updateUIBadge();
             }
-        } else if (storedVer === CURRENT_VERSION && cachedBundle && cachedBundle.version === CURRENT_VERSION) {
+        } else if (storedVer === DATA_VERSION && cachedBundle && cachedBundle.version === DATA_VERSION) {
             syncState = 'ready';
             updateUIBadge();
             preloadActiveCurriculum();
         }
 
-        // Tự tải Core Bundle ở nền khi có mạng và lệch version hoặc IDB chưa có
-        if (isOnline && (localStorage.getItem(OFFLINE_VER_KEY) !== CURRENT_VERSION || !cachedBundle || cachedBundle.version !== CURRENT_VERSION)) {
+        // Tự tải Core Bundle ở nền khi có mạng và lệch data version hoặc IDB chưa có
+        if (isOnline && (localStorage.getItem(OFFLINE_VER_KEY) !== DATA_VERSION || !cachedBundle || cachedBundle.version !== DATA_VERSION)) {
             const runSync = () => {
-                if (localStorage.getItem(OFFLINE_VER_KEY) === CURRENT_VERSION && cachedBundle && cachedBundle.version === CURRENT_VERSION) {
+                if (localStorage.getItem(OFFLINE_VER_KEY) === DATA_VERSION && cachedBundle && cachedBundle.version === DATA_VERSION) {
                     preloadActiveCurriculum();
                     return;
                 }
@@ -564,7 +556,7 @@
         // Lắng nghe trạng thái mạng
         window.addEventListener('online', () => {
             updateUIBadge();
-            if (localStorage.getItem(OFFLINE_VER_KEY) !== CURRENT_VERSION || !cachedBundle || cachedBundle.version !== CURRENT_VERSION) {
+            if (localStorage.getItem(OFFLINE_VER_KEY) !== DATA_VERSION || !cachedBundle || cachedBundle.version !== DATA_VERSION) {
                 syncCore().then(() => preloadActiveCurriculum()).catch(() => {});
             }
         });

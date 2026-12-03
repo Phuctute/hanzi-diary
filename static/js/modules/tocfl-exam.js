@@ -365,11 +365,14 @@ window.addEventListener('beforeunload', function (e) {
     }
 
     function renderTOCFLOfflineNotice(container) {
-        container.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10 font-medium flex flex-col items-center gap-3"><i class="fa-solid fa-wifi text-2xl text-slate-400"></i><div>Đang ngoại tuyến — cần kết nối mạng để tải danh sách đề thi TOCFL.</div><button type="button" onclick="renderTOCFLList()" class="bg-primary text-white rounded-xl px-4 py-2 font-bold text-sm">Thử lại</button></div>`;
+        container.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10 font-medium flex flex-col items-center gap-3"><i class="fa-solid fa-wifi text-2xl text-slate-400"></i><div>Đang ngoại tuyến — cần kết nối mạng để tải danh sách đề thi TOCFL.</div><button type="button" onclick="renderTOCFLList(true)" class="bg-primary text-white rounded-xl px-4 py-2 font-bold text-sm">Thử lại</button></div>`;
     }
 
-    function renderTOCFLList() {
+    function renderTOCFLList(forceRefresh) {
         const container = document.getElementById('tocfl-list-container');
+        if (!forceRefresh && window.__tocflExamsLoaded && container && container.children.length > 0 && !container.querySelector('.fa-spinner')) {
+            return;
+        }
         container.innerHTML = `<div class="col-span-full flex justify-center py-10"><i class="fa-solid fa-spinner fa-spin text-4xl text-primary"></i></div>`;
         fetch('/api.php?action=get_exams')
             .then(async res => {
@@ -478,6 +481,7 @@ window.addEventListener('beforeunload', function (e) {
                     </div>`;
                 });
                 container.innerHTML = html;
+                window.__tocflExamsLoaded = true;
             }).catch(() => {
                 if (typeof navigator !== 'undefined' && navigator.onLine === false) {
                     renderTOCFLOfflineNotice(container);
@@ -631,6 +635,7 @@ window.addEventListener('beforeunload', function (e) {
     }
 
     function loadTocflHonors() {
+        if (window.tocflHonorsData) return;
         fetch('/api.php?action=get_tocfl_honors')
             .then(r => (r.ok ? r.json().catch(() => ({ success: false })) : { success: false }))
             .then(res => {

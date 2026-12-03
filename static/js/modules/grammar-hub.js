@@ -24,10 +24,14 @@
         curriculum:  { params: null, page: 1, title: '' }
     };
 
+    var gmhStaticLoaded = false;
     window.gmhOnOpen = function () {
-        gmhLoadTopNTabs();
-        gmhLoadTocflGrid();
-        gmhLoadCurriculumTags();
+        if (!gmhStaticLoaded) {
+            gmhStaticLoaded = true;
+            gmhLoadTopNTabs();
+            gmhLoadTocflGrid();
+            gmhLoadCurriculumTags();
+        }
         gmhCheckDeepLink();
     };
 

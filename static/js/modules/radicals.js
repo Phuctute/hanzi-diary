@@ -27,7 +27,13 @@ let radData = null;          // full array
 
     async function initRadicals() {
         setRadMode('learn');
-        if (radLoaded) { renderRadicals(); updateRadSidebar(); return; }
+        if (radLoaded) {
+            const g = document.getElementById('rad-all-grid');
+            if (g && g.children.length > 0) return;
+            renderRadicals();
+            updateRadSidebar();
+            return;
+        }
         try {
             const [r1, r2] = await Promise.all([
                 fetch('/dict/radicals.json').then(r => r.json()),

@@ -33,12 +33,16 @@
     var saveModal = document.getElementById('vnh-save-modal-backdrop');
     if (saveModal && saveModal.parentElement !== document.body) document.body.appendChild(saveModal);
 
+    var vnhStaticLoaded = false;
     window.vnhOnOpen = function () {
         vnhLoadGroups();
-        vnhLoadRoadmap();
-        vnhLoadTocflCounts();
-        vnhLoadDictTags();
-        vnhLoadDictTagsMajor();
+        if (!vnhStaticLoaded) {
+            vnhStaticLoaded = true;
+            vnhLoadRoadmap();
+            vnhLoadTocflCounts();
+            vnhLoadDictTags();
+            vnhLoadDictTagsMajor();
+        }
     };
 
     // ============ Modal chọn sổ tay khi bấm bookmark ============

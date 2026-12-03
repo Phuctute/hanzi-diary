@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.25 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.26 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.25';
+    const CURRENT_APP_VER = '3.0.26';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -351,7 +351,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.25">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.26">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -1054,14 +1054,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.25">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.25">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.25">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.25">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.25">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.25">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.25">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.25">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.26">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.26">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.26">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.26">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.26">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.26">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.26">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.26">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1249,22 +1249,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.25">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.26">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.25" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.26" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.0.25" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.26" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.25" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.26" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.0.25" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.26" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.25" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.26" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.25" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.26" defer></script>
 
     
 
@@ -3121,38 +3121,65 @@ window.addEventListener('error', function(e) {
             #mainContent > [id^="view-"].pb-32 { padding-bottom: 2rem; }
         }
 
-        /* Smooth & consistent rounded corners (soft optical scale + squircle progressive enhancement) */
-        .rounded { border-radius: 0.4375rem; }
-        .rounded-md { border-radius: 0.625rem; }
-        .rounded-lg { border-radius: 0.8125rem; }
-        .rounded-xl { border-radius: 1.0625rem; }
-        .rounded-2xl { border-radius: 1.375rem; }
-        .rounded-3xl { border-radius: 1.75rem; }
-        .rounded-t-md { border-top-left-radius: 0.625rem; border-top-right-radius: 0.625rem; }
-        .rounded-t-lg { border-top-left-radius: 0.8125rem; border-top-right-radius: 0.8125rem; }
-        .rounded-t-2xl { border-top-left-radius: 1.375rem; border-top-right-radius: 1.375rem; }
-        .rounded-t-3xl { border-top-left-radius: 1.75rem; border-top-right-radius: 1.75rem; }
-        .rounded-r-xl { border-top-right-radius: 1.0625rem; border-bottom-right-radius: 1.0625rem; }
-        body .nav-item, body #sidebar-nav-pill { border-radius: 15px; }
-        body .dict-nav-link, body .dict-char-tab { border-radius: 13px; }
-        body .tw-post-card { border-radius: 18px; }
-        body .vnh-panel, body .gmh-panel { border-radius: 26px; }
-        body .vnh-card, body .gmh-hub-card, body .gmh-item, body .gmh-detail-structure { border-radius: 20px; }
+        /* Smooth & generous rounded corners (with squircle radius compensation on Chromium/WebView2) */
+        .rounded { border-radius: 0.5rem; }
+        .rounded-md { border-radius: 0.75rem; }
+        .rounded-lg { border-radius: 0.9375rem; }
+        .rounded-xl { border-radius: 1.25rem; }
+        .rounded-2xl { border-radius: 1.625rem; }
+        .rounded-3xl { border-radius: 2rem; }
+        .rounded-\[20px\] { border-radius: 26px; }
+        .rounded-\[22px\] { border-radius: 28px; }
+        .rounded-\[24px\] { border-radius: 30px; }
+        .rounded-\[28px\] { border-radius: 34px; }
+        .rounded-\[32px\] { border-radius: 38px; }
+        .rounded-t-md { border-top-left-radius: 0.75rem; border-top-right-radius: 0.75rem; }
+        .rounded-t-lg { border-top-left-radius: 0.9375rem; border-top-right-radius: 0.9375rem; }
+        .rounded-t-2xl { border-top-left-radius: 1.625rem; border-top-right-radius: 1.625rem; }
+        .rounded-t-3xl { border-top-left-radius: 2rem; border-top-right-radius: 2rem; }
+        .rounded-t-\[24px\] { border-top-left-radius: 30px; border-top-right-radius: 30px; }
+        .rounded-t-\[28px\] { border-top-left-radius: 34px; border-top-right-radius: 34px; }
+        .rounded-t-\[32px\] { border-top-left-radius: 38px; border-top-right-radius: 38px; }
+        .rounded-b-\[24px\] { border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; }
+        .rounded-r-xl { border-top-right-radius: 1.25rem; border-bottom-right-radius: 1.25rem; }
+        body .nav-item, body #sidebar-nav-pill { border-radius: 18px; }
+        body .dict-nav-link, body .dict-char-tab { border-radius: 16px; }
+        body .tw-post-card { border-radius: 22px; }
+        body .vnh-panel, body .gmh-panel { border-radius: 32px; }
+        body .vnh-card, body .gmh-hub-card, body .gmh-item, body .gmh-detail-structure { border-radius: 24px; }
         body .vnh-lesson, body .vnh-word-row, body .vnh-book .b-cover,
-        body .gmh-tab, body .gmh-example, body .gmh-bookmark-btn { border-radius: 16px; }
-        body .vnh-btn-create, body .vnh-btn-flash, body .gmh-confusable-chip { border-radius: 14px; }
-        body .gmh-pager-btn, body .gmh-pager-input, body .gmh-fb-vote-btn { border-radius: 12px; }
-        body .gmh-fc-face { border-radius: 24px; }
+        body .gmh-tab, body .gmh-example, body .gmh-bookmark-btn { border-radius: 20px; }
+        body .vnh-btn-create, body .vnh-btn-flash, body .gmh-confusable-chip { border-radius: 18px; }
+        body .gmh-pager-btn, body .gmh-pager-input, body .gmh-fb-vote-btn { border-radius: 14px; }
+        body .gmh-fc-face { border-radius: 30px; }
         @supports (corner-shape: squircle) {
-            .rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl,
-            .rounded-\[20px\], .rounded-\[22px\], .rounded-\[24px\], .rounded-\[28px\], .rounded-\[32px\],
-            .rounded-t-2xl, .rounded-t-3xl, .rounded-t-\[24px\], .rounded-t-\[28px\], .rounded-t-\[32px\],
-            .nav-item, #sidebar-nav-pill, .dict-nav-link, .dict-char-tab, .tw-post-card,
-            .vnh-panel, .vnh-card, .vnh-lesson, .vnh-word-row, .vnh-btn-create, .vnh-btn-flash,
-            .gmh-panel, .gmh-hub-card, .gmh-item, .gmh-tab, .gmh-detail-structure, .gmh-example, .gmh-fc-face,
-            .app-sheet-panel {
-                corner-shape: squircle;
-            }
+            /* Compensate squircle's tighter curve (~1.35x) so corners look visibly rounder and smoother */
+            .rounded { border-radius: 11px; corner-shape: squircle; }
+            .rounded-md { border-radius: 16px; corner-shape: squircle; }
+            .rounded-lg { border-radius: 20px; corner-shape: squircle; }
+            .rounded-xl { border-radius: 26px; corner-shape: squircle; }
+            .rounded-2xl { border-radius: 34px; corner-shape: squircle; }
+            .rounded-3xl { border-radius: 42px; corner-shape: squircle; }
+            .rounded-\[20px\] { border-radius: 34px; corner-shape: squircle; }
+            .rounded-\[22px\] { border-radius: 36px; corner-shape: squircle; }
+            .rounded-\[24px\] { border-radius: 40px; corner-shape: squircle; }
+            .rounded-\[28px\] { border-radius: 44px; corner-shape: squircle; }
+            .rounded-\[32px\] { border-radius: 48px; corner-shape: squircle; }
+            .rounded-t-2xl { border-top-left-radius: 34px; border-top-right-radius: 34px; corner-shape: squircle; }
+            .rounded-t-3xl { border-top-left-radius: 42px; border-top-right-radius: 42px; corner-shape: squircle; }
+            .rounded-t-\[24px\] { border-top-left-radius: 40px; border-top-right-radius: 40px; corner-shape: squircle; }
+            .rounded-t-\[28px\] { border-top-left-radius: 44px; border-top-right-radius: 44px; corner-shape: squircle; }
+            .rounded-t-\[32px\] { border-top-left-radius: 48px; border-top-right-radius: 48px; corner-shape: squircle; }
+            body .nav-item, body #sidebar-nav-pill { border-radius: 24px; corner-shape: squircle; }
+            body .dict-nav-link, body .dict-char-tab { border-radius: 22px; corner-shape: squircle; }
+            body .tw-post-card { border-radius: 30px; corner-shape: squircle; }
+            body .vnh-panel, body .gmh-panel { border-radius: 42px; corner-shape: squircle; }
+            body .vnh-card, body .gmh-hub-card, body .gmh-item, body .gmh-detail-structure { border-radius: 32px; corner-shape: squircle; }
+            body .vnh-lesson, body .vnh-word-row, body .vnh-book .b-cover,
+            body .gmh-tab, body .gmh-example, body .gmh-bookmark-btn { border-radius: 26px; corner-shape: squircle; }
+            body .vnh-btn-create, body .vnh-btn-flash, body .gmh-confusable-chip { border-radius: 24px; corner-shape: squircle; }
+            body .gmh-fc-face { border-radius: 40px; corner-shape: squircle; }
+            .app-sheet-panel { corner-shape: squircle; }
         }
 
     </style>
@@ -3188,7 +3215,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.25" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.25'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.26" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.26'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3558,7 +3585,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.25" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.25';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.26" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.26';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3738,7 +3765,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.25</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.26</span>
             </div>
 
             </nav>
@@ -4621,7 +4648,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.26" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4781,7 +4808,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.26" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -5336,7 +5363,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.26" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5409,7 +5436,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.26" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5576,7 +5603,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.26" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -6582,7 +6609,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.25') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.26') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -7238,7 +7265,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.25') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.26') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -8068,7 +8095,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.26" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8449,7 +8476,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.26" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8559,7 +8586,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.26" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8630,7 +8657,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.26" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -8984,7 +9011,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.26" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -9196,7 +9223,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.25" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.26" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -10689,7 +10716,7 @@ window.addEventListener('error', function(e) {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.0.25';
+            sc.src = 'static/js/opencc-full.js?v=3.0.26';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -14369,7 +14396,7 @@ window.addEventListener('error', function(e) {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.25' : '/sw.js?v=3.0.25';
+                const swUrl = isGh ? 'sw.js?v=3.0.26' : '/sw.js?v=3.0.26';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

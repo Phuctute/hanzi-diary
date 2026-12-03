@@ -342,6 +342,14 @@ for w in ALL_VOCAB:
     DICT_BY_ID[str(did)] = item
 print(f"Compiled optimized DICT_INDEX with {len(DICT_INDEX)} unique entries.")
 
+DICT_BY_HANZI = {}
+for _it in DICT_INDEX:
+    _hz = _it["hanzi"].lower()
+    _simp = (_it["hanzi_simplified"] or _hz).lower()
+    DICT_BY_HANZI.setdefault(_hz, _it)
+    DICT_BY_HANZI.setdefault(_simp, _it)
+    DICT_BY_HANZI.setdefault(_hz.replace("臺", "台"), _it)
+
 # Pre-computed TOCFL vocabulary by band (1-6)
 TOCFL_VOCAB = {i: [] for i in range(1, 7)}
 for it in DICT_INDEX:
@@ -351,6 +359,8 @@ for it in DICT_INDEX:
 print(f"Indexed TOCFL_VOCAB: {', '.join(f'Band {k}: {len(v)}' for k, v in TOCFL_VOCAB.items())}")
 
 _TRANSLATE_CACHE_LOCK = threading.Lock()
+_SHADOWING_LOCK = threading.Lock()
+_SHADOWING_LAST_SAVE = 0.0
 _PROXY_RL_LOCK = threading.Lock()
 _PROXY_RL = {}
 
@@ -654,11 +664,40 @@ def health_check():
     return "OK", 200, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache"}
 
 _INDEX_HTML_CACHE = None
+_INDEX_HTML_GZ = None
 _INDEX_HTML_MTIME = 0
 _INDEX_HTML_ETAG = ""
 
+_JSON_FILE_CACHE_LOCK = threading.Lock()
+_JSON_FILE_CACHE = {}  # path -> (mtime, raw_bytes, gz_bytes)
+
+def _serve_cached_json_file(path, cache_control="public, max-age=3600"):
+    try:
+        mtime = os.path.getmtime(path)
+    except OSError:
+        return None
+    with _JSON_FILE_CACHE_LOCK:
+        entry = _JSON_FILE_CACHE.get(path)
+        if not entry or entry[0] != mtime:
+            with open(path, "rb") as f:
+                raw = f.read()
+            gz = gzip.compress(raw, compresslevel=6) if len(raw) >= 1024 else None
+            entry = (mtime, raw, gz)
+            if len(_JSON_FILE_CACHE) > 64:
+                _JSON_FILE_CACHE.clear()
+            _JSON_FILE_CACHE[path] = entry
+    _, raw, gz = entry
+    if gz and "gzip" in request.headers.get("Accept-Encoding", ""):
+        resp = Response(gz, mimetype="application/json; charset=utf-8")
+        resp.headers["Content-Encoding"] = "gzip"
+    else:
+        resp = Response(raw, mimetype="application/json; charset=utf-8")
+    resp.headers["Vary"] = "Accept-Encoding"
+    resp.headers["Cache-Control"] = cache_control
+    return resp
+
 def get_index_response():
-    global _INDEX_HTML_CACHE, _INDEX_HTML_MTIME, _INDEX_HTML_ETAG
+    global _INDEX_HTML_CACHE, _INDEX_HTML_GZ, _INDEX_HTML_MTIME, _INDEX_HTML_ETAG
     index_path = os.path.join(BASE_DIR, "templates", "index.html")
     try:
         mtime = os.path.getmtime(index_path)
@@ -669,7 +708,9 @@ def get_index_response():
             with open(index_path, "r", encoding="utf-8") as f:
                 _INDEX_HTML_CACHE = f.read()
             _INDEX_HTML_MTIME = mtime
-            _INDEX_HTML_ETAG = f'"{hashlib.md5(_INDEX_HTML_CACHE.encode("utf-8")).hexdigest()[:16]}"'
+            encoded_html = _INDEX_HTML_CACHE.encode("utf-8")
+            _INDEX_HTML_GZ = gzip.compress(encoded_html, compresslevel=6)
+            _INDEX_HTML_ETAG = f'"{hashlib.md5(encoded_html).hexdigest()[:16]}"'
         except Exception as e:
             print(f"Error loading index.html: {e}")
             return make_response(render_template("index.html"))
@@ -680,8 +721,13 @@ def get_index_response():
         res.headers["Cache-Control"] = "no-cache, must-revalidate"
         return res
 
-    res = make_response(_INDEX_HTML_CACHE)
+    if _INDEX_HTML_GZ and "gzip" in request.headers.get("Accept-Encoding", ""):
+        res = make_response(_INDEX_HTML_GZ)
+        res.headers["Content-Encoding"] = "gzip"
+    else:
+        res = make_response(_INDEX_HTML_CACHE)
     res.headers["Content-Type"] = "text/html; charset=utf-8"
+    res.headers["Vary"] = "Accept-Encoding"
     res.headers["ETag"] = _INDEX_HTML_ETAG
     res.headers["Cache-Control"] = "no-cache, must-revalidate"
     return res
@@ -1005,7 +1051,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
         
     if _OFFLINE_BUNDLE_JSON is None:
         bundle = {
-            "version": "3.0.12",
+            "version": "3.0.13",
             "curriculums": CURRICULUMS,
             "books": BOOKS,
             "lessons": LESSONS,
@@ -1357,29 +1403,38 @@ def api_php():
             res = res[:8]
         return jsonify({"success": True, "data": res, "total": len(res)})
     elif action == "bump_shadowing_video":
-        global _BUMP_COOLDOWN
+        global _BUMP_COOLDOWN, _SHADOWING_LAST_SAVE
         data = request.get_json(silent=True) or {}
         vid = data.get("id") or request.args.get("id") or request.form.get("id")
         if vid is not None:
-            v_match = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
-            if v_match:
-                client_ip = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Real-IP") or request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "unknown"
-                now = time.time()
-                key = f"{client_ip}:{vid}"
-                # Rate-limit: 1 bump per video per client IP every 30 seconds to prevent disk thrashing
-                if key in _BUMP_COOLDOWN and (now - _BUMP_COOLDOWN[key]) < 30:
-                    return jsonify({"success": True, "play_count": v_match["play_count"]})
-                _BUMP_COOLDOWN[key] = now
-                if len(_BUMP_COOLDOWN) > 5000:
-                    cutoff = now - 60
-                    _BUMP_COOLDOWN = {k: ts for k, ts in _BUMP_COOLDOWN.items() if ts > cutoff}
+            snapshot = None
+            play_count = None
+            with _SHADOWING_LOCK:
+                v_match = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
+                if v_match:
+                    client_ip = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Real-IP") or request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "unknown"
+                    now = time.time()
+                    key = f"{client_ip}:{vid}"
+                    # Rate-limit: 1 bump per video per client IP every 30 seconds to prevent disk thrashing
+                    if key in _BUMP_COOLDOWN and (now - _BUMP_COOLDOWN[key]) < 30:
+                        return jsonify({"success": True, "play_count": v_match["play_count"]})
+                    _BUMP_COOLDOWN[key] = now
+                    if len(_BUMP_COOLDOWN) > 5000:
+                        cutoff = now - 60
+                        _BUMP_COOLDOWN = {k: ts for k, ts in _BUMP_COOLDOWN.items() if ts > cutoff}
 
-                v_match["play_count"] = int(v_match.get("play_count") or 0) + 1
+                    v_match["play_count"] = int(v_match.get("play_count") or 0) + 1
+                    play_count = v_match["play_count"]
+                    if now - _SHADOWING_LAST_SAVE >= 15:
+                        _SHADOWING_LAST_SAVE = now
+                        snapshot = [dict(v) for v in SHADOWING_VIDEOS]
+            if snapshot is not None:
                 try:
-                    save_json_atomic(os.path.join(DATA_DIR, "shadowing_videos.json"), SHADOWING_VIDEOS)
+                    save_json_atomic(os.path.join(DATA_DIR, "shadowing_videos.json"), snapshot)
                 except Exception:
                     pass
-                return jsonify({"success": True, "play_count": v_match["play_count"]})
+            if play_count is not None:
+                return jsonify({"success": True, "play_count": play_count})
         return jsonify({"success": True, "data": []})
     elif action == "get_shadowing_video":
         vid = request.args.get("id")
@@ -1435,18 +1490,13 @@ def api_php():
         q_norm = _norm_hz(q_raw)
         q_trad_norm = _norm_hz(q_trad)
         
-        # 1. Exact match in local DICT_INDEX / ALL_VOCAB
-        match_item = None
-        for it in DICT_INDEX:
-            hz = it["hanzi"].lower()
-            simp = (it["hanzi_simplified"] or hz).lower()
-            hz_norm = _norm_hz(hz)
-            if hz == q_raw or simp == q_raw or hz == q_trad or simp == q_trad:
-                match_item = it
-                break
-            if hz_norm == q_norm or hz_norm == q_trad_norm:
-                match_item = it
-                break
+        # 1. Exact match in local DICT_INDEX / ALL_VOCAB (O(1) dict lookup)
+        match_item = (
+            DICT_BY_HANZI.get(q_raw)
+            or DICT_BY_HANZI.get(q_trad)
+            or DICT_BY_HANZI.get(q_norm)
+            or DICT_BY_HANZI.get(q_trad_norm)
+        )
         
         if match_item:
             defn = match_item.get("definition") or match_item.get("first_meaning_vi") or ""
@@ -1960,9 +2010,9 @@ def api_php():
         return jsonify({"success": True, "data": due_list})
     elif action == "get_exams":
         exams_path = os.path.join(DATA_DIR, "exams.json")
-        if os.path.exists(exams_path):
-            with open(exams_path, "r", encoding="utf-8") as f:
-                return jsonify(json.load(f))
+        cached_resp = _serve_cached_json_file(exams_path)
+        if cached_resp is not None:
+            return cached_resp
         return jsonify({"success": True, "data": []})
     elif action == "get_exam_detail":
         raw_eid = request.args.get("exam_id") or request.args.get("id") or ""
@@ -1970,9 +2020,9 @@ def api_php():
         if not eid:
             return jsonify({"success": False, "message": "Thiếu mã đề thi"}), 400
         cache_path = os.path.join(DATA_DIR, "exam_cache", f"exam_{eid}.json")
-        if os.path.exists(cache_path):
-            with open(cache_path, "r", encoding="utf-8") as f:
-                return jsonify(json.load(f))
+        cached_resp = _serve_cached_json_file(cache_path)
+        if cached_resp is not None:
+            return cached_resp
         try:
             url = f"https://zh.taiwandiary.vn/api.php?action=get_exam_detail&exam_id={eid}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -1984,9 +2034,9 @@ def api_php():
             return jsonify({"success": False, "message": f"Lỗi tải đề thi: {e}"})
     elif action == "get_cat_exam_detail":
         cat_path = os.path.join(DATA_DIR, "exam_cache", "cat_all.json")
-        if os.path.exists(cat_path):
-            with open(cat_path, "r", encoding="utf-8") as f:
-                return jsonify(json.load(f))
+        cached_resp = _serve_cached_json_file(cat_path)
+        if cached_resp is not None:
+            return cached_resp
         try:
             url = "https://zh.taiwandiary.vn/api.php?action=get_cat_exam_detail"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})

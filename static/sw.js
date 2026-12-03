@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.12';
-const API_CACHE_NAME = 'hanzi-api-v3.0.12';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.12';
+const CACHE_NAME = 'hanzi-pwa-v3.0.13';
+const API_CACHE_NAME = 'hanzi-api-v3.0.13';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.13';
 
 const BASE_SCOPE = self.registration ? self.registration.scope : '/';
 const PRECACHE_ASSETS = [
@@ -310,8 +310,15 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.includes('/image/') || url.pathname.includes('/image_cache/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = (await cache.match(req)) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          const placeholderSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160"><rect width="120" height="160" fill="#eef2f7"/><rect x="18" y="24" width="84" height="112" rx="10" fill="#dbeafe" stroke="#bfdbfe" stroke-width="2"/><path d="M44 64h32M44 82h24" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/></svg>';
+          return new Response(placeholderSvg, {
+            status: 200,
+            headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' }
+          });
+        }
         const baseImg = url.pathname.split('/').pop();
         if (baseImg) {
           try {

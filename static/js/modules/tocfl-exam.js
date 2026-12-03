@@ -364,17 +364,38 @@ window.addEventListener('beforeunload', function (e) {
         body.innerHTML = tabsBar + panes;
     }
 
+    function renderTOCFLOfflineNotice(container) {
+        container.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10 font-medium flex flex-col items-center gap-3"><i class="fa-solid fa-wifi text-2xl text-slate-400"></i><div>Đang ngoại tuyến — cần kết nối mạng để tải danh sách đề thi TOCFL.</div><button type="button" onclick="renderTOCFLList()" class="bg-primary text-white rounded-xl px-4 py-2 font-bold text-sm">Thử lại</button></div>`;
+    }
+
     function renderTOCFLList() {
         const container = document.getElementById('tocfl-list-container');
         container.innerHTML = `<div class="col-span-full flex justify-center py-10"><i class="fa-solid fa-spinner fa-spin text-4xl text-primary"></i></div>`;
         fetch('/api.php?action=get_exams')
-            .then(res => res.json())
+            .then(async res => {
+                let data = null;
+                try { data = await res.json(); } catch (_) { data = null; }
+                const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false) || res.status === 503 || (data && data.error === 'offline');
+                if (!res.ok) {
+                    return { __offline: isOffline, __httpError: !isOffline, data };
+                }
+                return data;
+            })
             .then(data => {
+                if (!data || data.__offline || (data && data.error === 'offline')) {
+                    renderTOCFLOfflineNotice(container);
+                    return;
+                }
+                if (data.__httpError) {
+                    const msg = (data.data && data.data.message) || 'Lỗi không xác định';
+                    container.innerHTML = `<div class="col-span-full text-center text-red-500 py-10 font-medium">Lỗi tải danh sách đề: ${msg}</div>`;
+                    return;
+                }
                 let exams = [];
                 if (Array.isArray(data)) exams = data;
                 else if (data.success && Array.isArray(data.data)) exams = data.data;
                 else if (!data.success) {
-                    console.error(data.message);
+                    if (data.message) console.error(data.message);
                     container.innerHTML = `<div class="col-span-full text-center text-red-500 py-10 font-medium">Lỗi tải danh sách đề: ${data.message || 'Lỗi không xác định'}</div>`;
                     return;
                 }
@@ -457,7 +478,13 @@ window.addEventListener('beforeunload', function (e) {
                     </div>`;
                 });
                 container.innerHTML = html;
-            }).catch(err => { container.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10 font-medium">Lỗi tải đề thi: Không kết nối được API.</div>`; });
+            }).catch(() => {
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                    renderTOCFLOfflineNotice(container);
+                } else {
+                    container.innerHTML = `<div class="col-span-full text-center text-slate-500 py-10 font-medium">Lỗi tải đề thi: Không kết nối được API.</div>`;
+                }
+            });
     }
 
     function scrollToBand(key) {
@@ -605,9 +632,9 @@ window.addEventListener('beforeunload', function (e) {
 
     function loadTocflHonors() {
         fetch('/api.php?action=get_tocfl_honors')
-            .then(r => r.json())
+            .then(r => (r.ok ? r.json().catch(() => ({ success: false })) : { success: false }))
             .then(res => {
-                if (!res.success) { honorsDesktopError(); return; }
+                if (!res || !res.success) { honorsDesktopError(); return; }
                 const monthTxt = res.month ? 'tháng ' + res.month : '';
                 const mEl = document.getElementById('honor-month');
                 if (mEl) mEl.textContent = monthTxt;

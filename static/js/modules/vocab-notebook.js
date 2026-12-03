@@ -148,7 +148,7 @@
         var s = vnhGetBookImage(book, typeLabel);
         if (s && s.src) {
             var alts = s.alts ? JSON.stringify(s.alts).replace(/"/g, '&quot;') : '[]';
-            return '<img src="' + s.src + '" data-alts=\'' + alts + '\' class="w-full h-full object-cover" onerror="vnhBookImgError(this)">' +
+            return '<img src="' + s.src + '" loading="lazy" decoding="async" data-alts=\'' + alts + '\' class="w-full h-full object-cover" onerror="vnhBookImgError(this)">' +
                 '<div class="vnh-book-fb hidden absolute inset-0">' + fb + '</div>';
         }
         return fb;

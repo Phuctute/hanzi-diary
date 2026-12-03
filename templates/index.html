@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.10 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.11 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.10';
+    const CURRENT_APP_VER = '3.0.11';
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
         if (b) b.textContent = 'v' + CURRENT_APP_VER;
@@ -358,7 +358,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.10">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.11">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -1000,14 +1000,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.10">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.10">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.10">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.10">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.10">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.10">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.10">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.10">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.11">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.11">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.11">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.11">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.11">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.11">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.11">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.11">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1195,7 +1195,7 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.10">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.11">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
     <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
@@ -1204,13 +1204,13 @@ window.addEventListener('error', function(e) {
 
     <script src="static/js/pinyin-pro.js" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.10" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.11" defer></script>
 
     <script src="static/js/chart.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.10" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.11" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.10" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.11" defer></script>
 
     
 
@@ -3095,7 +3095,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.10" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.10'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.11" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.11'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3234,11 +3234,11 @@ window.addEventListener('error', function(e) {
     </div>
 
     <!-- Modal xem nét bút trong Luyện gõ (Typing Practice) -->
-    <div id="typing-stroke-modal" class="fixed inset-0 z-[850] flex items-center justify-center hidden bg-slate-900/60 p-3 sm:p-4 animate-fade-in" onclick="if(event.target===this) closeTypingStrokeModal()">
+    <div id="typing-stroke-modal" class="fixed inset-0 z-[800] flex items-center justify-center hidden bg-slate-900/60 p-3 sm:p-4 animate-fade-in" onclick="if(event.target===this) closeTypingStrokeModal()">
         <div class="bg-white rounded-3xl p-4 sm:p-6 max-w-sm sm:max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center relative animate-scale-up" onclick="event.stopPropagation()">
             <!-- Nút đóng -->
             <button type="button" onclick="closeTypingStrokeModal()" aria-label="Đóng"
-                class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 text-slate-400 hover:text-slate-600 hover:bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer outline-none">
+                class="absolute top-3 right-3 sm:top-4 sm:right-4 text-slate-400 hover:text-slate-600 hover:bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer outline-none">
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
 
@@ -3465,7 +3465,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.10" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.10';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.11" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.11';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3645,7 +3645,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.10</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.11</span>
             </div>
 
             </nav>
@@ -3772,7 +3772,7 @@ window.addEventListener('error', function(e) {
 
                 <div class="relative group flex-1 min-w-0 md:flex-initial md:w-auto md:min-w-[220px] lg:w-[260px]">
 
-                    <select id="select-book" aria-label="Chọn giáo trình học tiếng Trung" onchange="loadLessons(this.value)" class="h-9 md:h-11 w-full rounded-lg md:rounded-xl border border-slate-200 bg-slate-50 pl-2.5 pr-7 md:pl-4 md:pr-10 text-xs md:text-sm font-semibold text-slate-700 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all appearance-none cursor-pointer truncate hover:border-td-lightBlue">
+                    <select id="select-book" aria-label="Chọn giáo trình học tiếng Trung" onchange="loadLessons(this.value)" class="h-9 md:h-11 w-full rounded-lg md:rounded-xl border border-slate-200 bg-slate-50 pl-2.5 pr-8 md:pl-4 md:pr-10 text-xs md:text-sm font-semibold text-slate-700 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all appearance-none cursor-pointer truncate hover:border-td-lightBlue">
 
                         <option value="">-- Giáo trình --</option>
 
@@ -3790,7 +3790,7 @@ window.addEventListener('error', function(e) {
 
                 <div class="relative group flex-1 min-w-0 md:flex-initial md:w-auto md:min-w-[220px] lg:w-[260px]">
 
-                    <select id="select-lesson" aria-label="Chọn bài học tiếng Trung" onchange="loadVocabulariesAndContent(this.value); if (typeof loadFcSrsPanel === 'function') loadFcSrsPanel();" class="h-9 md:h-11 w-full rounded-lg md:rounded-xl border border-slate-200 bg-slate-50 pl-2.5 pr-7 md:pl-4 md:pr-10 text-xs md:text-sm font-semibold text-slate-700 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all appearance-none cursor-pointer truncate hover:border-td-lightBlue">
+                    <select id="select-lesson" aria-label="Chọn bài học tiếng Trung" onchange="loadVocabulariesAndContent(this.value); if (typeof loadFcSrsPanel === 'function') loadFcSrsPanel();" class="h-9 md:h-11 w-full rounded-lg md:rounded-xl border border-slate-200 bg-slate-50 pl-2.5 pr-8 md:pl-4 md:pr-10 text-xs md:text-sm font-semibold text-slate-700 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all appearance-none cursor-pointer truncate hover:border-td-lightBlue">
 
                         <option value="">-- Bài học --</option>
 
@@ -3816,27 +3816,27 @@ window.addEventListener('error', function(e) {
             class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 flex items-stretch justify-around shadow-[0_-4px_16px_-4px_rgba(0,0,0,0.08)]">
             <div id="mnav-dynamic-pill" class="hidden"></div>
             <button onclick="switchTab('dashboard')" id="mnav-dashboard" data-mnav="dashboard"
-                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-0.5 min-h-[52px] text-slate-400 outline-none transition-colors">
+                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-1 min-h-[52px] text-slate-400 outline-none transition-colors">
                 <i class="fa-solid fa-house-chimney text-[18px] leading-none mb-0.5"></i>
                 <span class="text-[10px] font-bold leading-tight">Trang chủ</span>
             </button>
             <button onclick="switchTab('quiz')" id="mnav-quiz" data-mnav="quiz"
-                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-0.5 min-h-[52px] text-slate-400 outline-none transition-colors">
+                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-1 min-h-[52px] text-slate-400 outline-none transition-colors">
                 <i class="fa-solid fa-circle-check text-[18px] leading-none mb-0.5"></i>
                 <span class="text-[10px] font-bold leading-tight">Trắc nghiệm</span>
             </button>
             <button onclick="switchTab('flashcard')" id="mnav-flashcard" data-mnav="flashcard"
-                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-0.5 min-h-[52px] text-slate-400 outline-none transition-colors">
+                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-1 min-h-[52px] text-slate-400 outline-none transition-colors">
                 <i class="fa-solid fa-clone text-[18px] leading-none mb-0.5"></i>
                 <span class="text-[10px] font-bold leading-tight">Flashcard</span>
             </button>
             <button onclick="window.__isCustomVocabActive = false; switchTab('vocab')" id="mnav-vocab" data-mnav="vocab"
-                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-0.5 min-h-[52px] text-slate-400 outline-none transition-colors">
+                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-1 min-h-[52px] text-slate-400 outline-none transition-colors">
                 <i class="fa-solid fa-book-bookmark text-[18px] leading-none mb-0.5"></i>
                 <span class="text-[10px] font-bold leading-tight">Từ vựng</span>
             </button>
             <button onclick="switchTab('karaoke')" id="mnav-karaoke" data-mnav="karaoke"
-                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-0.5 min-h-[52px] text-slate-400 outline-none transition-colors">
+                class="mnav-item flex-1 flex flex-col items-center justify-center pt-1.5 pb-1 min-h-[52px] text-slate-400 outline-none transition-colors">
                 <i class="fa-solid fa-comments text-[18px] leading-none mb-0.5"></i>
                 <span class="text-[10px] font-bold leading-tight">Hội thoại</span>
             </button>
@@ -4528,7 +4528,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.11" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4688,7 +4688,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.11" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -5239,7 +5239,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.11" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5312,7 +5312,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.11" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5478,7 +5478,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.11" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -5830,7 +5830,7 @@ window.addEventListener('error', function(e) {
             const optVId = opt.vocab_id || opt.id;
             const isCorrect = (opt === q) || (String(optVId) === String(currentVId));
             optionsHtml += `
-                <button onclick="checkQuizAnswer(this, ${isCorrect})" data-correct="${isCorrect}" class="quiz-opt-btn px-3.5 py-2.5 sm:px-4.5 sm:py-3.5 rounded-xl sm:rounded-2xl border-2 border-slate-100 bg-white text-slate-700 font-bold hover:border-primary md:hover:text-primary md:hover:bg-td-lightBlue/10 active:bg-td-lightBlue/10 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 w-full text-left flex items-center gap-2.5 sm:gap-3.5 group outline-none select-none">
+                <button onclick="checkQuizAnswer(this, ${isCorrect})" data-correct="${isCorrect}" class="quiz-opt-btn px-3.5 py-2.5 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl border-2 border-slate-100 bg-white text-slate-700 font-bold hover:border-primary md:hover:text-primary md:hover:bg-td-lightBlue/10 active:bg-td-lightBlue/10 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 w-full text-left flex items-center gap-2.5 sm:gap-3.5 group outline-none select-none">
                     <span class="quiz-opt-badge w-8 h-8 sm:w-10 sm:h-10 aspect-square rounded-lg sm:rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center shrink-0 text-xs sm:text-sm font-black group-hover:bg-primary group-hover:text-white transition-colors">${String.fromCharCode(65 + idx)}</span>
                     <span class="quiz-opt-def leading-snug sm:leading-relaxed flex-1">${opt.definition}</span>
                 </button>`;
@@ -5842,7 +5842,7 @@ window.addEventListener('error', function(e) {
         
         document.getElementById('quiz-container').innerHTML = `
             <div class="text-center relative pt-0.5 sm:pt-1" style="margin-bottom: clamp(44px, 6.5vw, 68px);">
-                <h3 class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 sm:mb-1.5 px-9">Chọn nghĩa đúng cho từ:</h3>
+                <h3 class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 sm:mb-1.5 px-8">Chọn nghĩa đúng cho từ:</h3>
                 <div class="h-5 sm:h-6 flex items-center justify-center mb-1">
                     ${q.tocfl_band ? `<span class="inline-block px-2 py-0.5 bg-amber-50 text-amber-500 text-[9px] font-black rounded-full border border-amber-200 uppercase tracking-widest leading-none">TOCFL ${q.tocfl_band}</span>` : ''}
                 </div>
@@ -6484,7 +6484,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.10') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.11') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -7139,7 +7139,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.10') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.11') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -7969,7 +7969,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.11" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8350,7 +8350,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.11" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8460,7 +8460,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.11" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8531,7 +8531,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.11" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -8885,7 +8885,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.11" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -9097,7 +9097,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.10" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.11" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -9824,7 +9824,7 @@ window.addEventListener('error', function(e) {
 
                 <div class="flex items-center gap-2.5 min-w-0">
 
-                    <button aria-label="Mục lục đề thi" onclick="toggleExamSidebar()" class="md:hidden w-9 h-9 rounded-xl bg-white/15 text-white active:bg-white/25 flex items-center justify-center transition-colors outline-none">
+                    <button aria-label="Mục lục đề thi" onclick="toggleExamSidebar()" class="md:hidden shrink-0 w-9 h-9 rounded-xl bg-white/15 text-white active:bg-white/25 flex items-center justify-center transition-colors outline-none">
 
                         <i class="fa-solid fa-bars text-sm"></i>
 
@@ -10471,6 +10471,14 @@ window.addEventListener('error', function(e) {
             document.querySelectorAll('.global-charmode-btn').forEach(btn => {
                 btn.querySelector('.global-charmode-label').innerText = charMode === 'simplified' ? '简' : '繁';
                 btn.title = charMode === 'simplified' ? 'Đang dùng Giản thể — bấm để đổi sang Phồn thể' : 'Đang dùng Phồn thể — bấm để đổi sang Giản thể';
+            });
+            ['select-book', 'select-lesson'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                Array.from(sel.options).forEach(opt => {
+                    if (!opt.dataset.origText) opt.dataset.origText = opt.textContent;
+                    opt.textContent = typeof getChar === 'function' ? getChar(opt.dataset.origText) : opt.dataset.origText;
+                });
             });
         }
 
@@ -14295,7 +14303,7 @@ window.addEventListener('error', function(e) {
 
             window.addEventListener('load', () => {
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.10' : '/sw.js?v=3.0.10';
+                const swUrl = isGh ? 'sw.js?v=3.0.11' : '/sw.js?v=3.0.11';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

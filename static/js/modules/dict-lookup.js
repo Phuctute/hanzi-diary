@@ -102,6 +102,153 @@ function dictRenderAiTranslationFallback(aiTranslation) {
     </div>`;
 }
 
+// Bộ tra cứu từ điển Offline fallback từ kho từ vựng giáo trình HanziOffline
+function dictIsOffline() {
+    return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+function dictStripDiacritics(str) {
+    return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+}
+let _dictOfflineIndex = null, _dictOfflineLessonCount = 0;
+function dictGetOfflineIndex() {
+    const bundle = (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function') ? window.HanziOffline.getBundle() : null;
+    const lv = bundle && bundle.lesson_vocab ? bundle.lesson_vocab : null;
+    if (!lv) return { list: [], byId: new Map(), byHanzi: new Map() };
+    const lessonCount = Object.keys(lv).length;
+    if (_dictOfflineIndex && lessonCount === _dictOfflineLessonCount) return _dictOfflineIndex;
+
+    if (typeof ensureOpenCC === 'function') ensureOpenCC();
+    const byId = new Map(), byHanzi = new Map(), list = [];
+    let fallbackId = -1;
+
+    for (const vocabs of Object.values(lv)) {
+        if (!Array.isArray(vocabs)) continue;
+        for (const v of vocabs) {
+            const hz = (v && v.hanzi ? String(v.hanzi) : '').trim();
+            if (!hz) continue;
+            let did = Number(v.dict_id);
+            if (!did) {
+                const existingByHz = byHanzi.get(hz);
+                did = existingByHz ? existingByHz.dict_id : fallbackId--;
+            }
+            let item = byId.get(did);
+            if (!item) {
+                const simp = (typeof converterT2S === 'function') ? converterT2S(hz) : hz;
+                const py = String(v.pinyin || '').trim();
+                const def = String(v.definition || '').trim();
+                item = {
+                    dict_id: did,
+                    hanzi: hz,
+                    hanzi_simplified: simp,
+                    pinyin: py,
+                    pinyin_norm: dictStripDiacritics(py).replace(/[\s'’]+/g, ''),
+                    definition: def,
+                    definition_norm: dictStripDiacritics(def),
+                    part_of_speech: String(v.part_of_speech || '').trim(),
+                    tocfl_band: v.tocfl_band || null,
+                    han_viet: v.han_viet || null,
+                    examples: [],
+                    _exSeen: new Set()
+                };
+                byId.set(did, item);
+                if (!byHanzi.has(hz)) byHanzi.set(hz, item);
+                if (simp && !byHanzi.has(simp)) byHanzi.set(simp, item);
+                list.push(item);
+            } else {
+                if (!item.definition && v.definition) {
+                    item.definition = String(v.definition).trim();
+                    item.definition_norm = dictStripDiacritics(item.definition);
+                }
+                if (!item.part_of_speech && v.part_of_speech) item.part_of_speech = String(v.part_of_speech).trim();
+                if (!item.han_viet && v.han_viet) item.han_viet = v.han_viet;
+            }
+            if (Array.isArray(v.examples)) {
+                for (const ex of v.examples) {
+                    const key = (ex && (ex.examples_hanzi || ex.example_zh || '')).trim();
+                    if (key && !item._exSeen.has(key)) {
+                        item._exSeen.add(key);
+                        item.examples.push(ex);
+                    }
+                }
+            }
+        }
+    }
+    _dictOfflineIndex = { list, byId, byHanzi };
+    _dictOfflineLessonCount = lessonCount;
+    return _dictOfflineIndex;
+}
+function dictOfflineSearch(q) {
+    const query = String(q || '').trim();
+    if (!query) return { data: [], offline: true };
+    const { list } = dictGetOfflineIndex();
+    const qNorm = dictStripDiacritics(query);
+    const qNoSpace = qNorm.replace(/[\s'’]+/g, '');
+    const scored = [];
+    for (const item of list) {
+        let score = 0;
+        if (item.hanzi === query || item.hanzi_simplified === query) score = 100;
+        else if (item.hanzi.startsWith(query) || item.hanzi_simplified.startsWith(query)) score = 85;
+        else if (qNoSpace && item.pinyin_norm === qNoSpace) score = 80;
+        else if (qNoSpace && item.pinyin_norm.startsWith(qNoSpace)) score = 65;
+        else if (item.hanzi.includes(query) || item.hanzi_simplified.includes(query)) score = 55;
+        else if (qNorm && item.definition_norm.includes(qNorm)) score = 40;
+        if (score > 0) scored.push({ item, score });
+    }
+    scored.sort((a, b) => (b.score - a.score) || (a.item.hanzi.length - b.item.hanzi.length));
+    return {
+        data: scored.slice(0, 10).map(({ item }) => ({
+            dict_id: item.dict_id,
+            hanzi: item.hanzi,
+            hanzi_simplified: item.hanzi_simplified,
+            pinyin: item.pinyin,
+            first_meaning_vi: item.definition
+        })),
+        offline: true
+    };
+}
+function dictOfflineBuildDetail(item) {
+    if (!item) return null;
+    const { list } = dictGetOfflineIndex();
+    const related = [];
+    for (const r of list) {
+        if (r.hanzi !== item.hanzi && r.hanzi.includes(item.hanzi)) {
+            related.push({ dict_id: r.dict_id, hanzi: r.hanzi, hanzi_simplified: r.hanzi_simplified, pinyin: r.pinyin, definition: r.definition });
+            if (related.length >= 6) break;
+        }
+    }
+    const senses = [{
+        source: 'Offline (Giáo trình)',
+        register: 'common',
+        meaning_vi: item.definition,
+        examples: item.examples || []
+    }];
+    return {
+        dict_id: item.dict_id,
+        hanzi: item.hanzi,
+        hanzi_simplified: item.hanzi_simplified,
+        pinyin: item.pinyin,
+        han_viet: item.han_viet,
+        tocfl_band: item.tocfl_band,
+        tags: [],
+        chars_info: [],
+        synonyms: [],
+        antonyms: [],
+        feedback: [],
+        is_logged_in: false,
+        related,
+        senses,
+        sense_groups: [{ pos: item.part_of_speech || 'Khác', senses }]
+    };
+}
+function dictOfflineDetailById(dictId) {
+    const { byId } = dictGetOfflineIndex();
+    return dictOfflineBuildDetail(byId.get(Number(dictId)));
+}
+function dictOfflineDetailByHanzi(hanzi) {
+    const { byHanzi } = dictGetOfflineIndex();
+    return dictOfflineBuildDetail(byHanzi.get(String(hanzi || '').trim()));
+}
+
 // Token ngắn hạn cho các request tra cứu từ điển (chống cào). Cache lại và chỉ xin token
 // mới khi hết hạn (server TTL 120s, xin lại sau mỗi 100s để có biên an toàn).
 let _dictToken = null, _dictTokenAt = 0;
@@ -141,34 +288,47 @@ async function dictSearchDropdownRun(forceOpenFirst) {
     if (_dictSearchCtrl) _dictSearchCtrl.abort();
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     _dictSearchCtrl = ctrl;
+    let json = null;
     try {
-        const res = await dictAuthedFetch(`/api.php?action=dict_lookup_search&q=${encodeURIComponent(q)}`, ctrl ? ctrl.signal : undefined);
-        const json = await res.json();
-        if (_dictSearchCtrl !== ctrl) return;
-        const entries = (json.data || []).slice(0, 10);
-        dictDropdownEntries = entries;
-        dictDropdownActiveIdx = -1;
-        if (!entries.length) {
-            dd.innerHTML = dictRenderAiTranslationFallback(json.ai_translation);
-            dd.classList.remove('hidden');
-            return;
+        if (dictIsOffline()) {
+            json = dictOfflineSearch(q);
+        } else {
+            const res = await dictAuthedFetch(`/api.php?action=dict_lookup_search&q=${encodeURIComponent(q)}`, ctrl ? ctrl.signal : undefined);
+            if (!res.ok) {
+                json = dictOfflineSearch(q);
+            } else {
+                json = await res.json();
+                if (json && json.error === 'offline') json = dictOfflineSearch(q);
+            }
         }
-        dd.innerHTML = entries.map((e, i) => {
-            const firstVi = e.first_meaning_vi || '';
-            return `<div class="dict-dd-item" data-idx="${i}" onclick="dictLookupOpenDetail(${e.dict_id})">
-                <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
-                <span class="min-w-0 flex-1">
-                    <span class="block text-xs font-bold text-slate-500">${dictHighlightQuery(e.pinyin || '', q)}</span>
-                    ${firstVi ? `<span class="block text-xs text-slate-400 truncate">${dictHighlightQuery(firstVi, q)}</span>` : ''}
-                </span>
-            </div>`;
-        }).join('');
-        dd.classList.remove('hidden');
-        if (forceOpenFirst) dictLookupOpenDetail(entries[0].dict_id);
     } catch (e) {
         if (e && e.name === 'AbortError') return;
-        dictCloseDropdown();
+        json = dictOfflineSearch(q);
     }
+    if (_dictSearchCtrl !== ctrl) return;
+    if (!json) { dictCloseDropdown(); return; }
+    const entries = (json.data || []).slice(0, 10);
+    dictDropdownEntries = entries;
+    dictDropdownActiveIdx = -1;
+    if (!entries.length) {
+        dd.innerHTML = json.offline
+            ? '<div class="p-4 text-center text-xs text-slate-400">Không tìm thấy trong kho từ vựng Offline</div>'
+            : dictRenderAiTranslationFallback(json.ai_translation);
+        dd.classList.remove('hidden');
+        return;
+    }
+    dd.innerHTML = entries.map((e, i) => {
+        const firstVi = e.first_meaning_vi || '';
+        return `<div class="dict-dd-item" data-idx="${i}" onclick="dictLookupOpenDetail(${e.dict_id})">
+            <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-xs font-bold text-slate-500">${dictHighlightQuery(e.pinyin || '', q)}</span>
+                ${firstVi ? `<span class="block text-xs text-slate-400 truncate">${dictHighlightQuery(firstVi, q)}</span>` : ''}
+            </span>
+        </div>`;
+    }).join('');
+    dd.classList.remove('hidden');
+    if (forceOpenFirst) dictLookupOpenDetail(entries[0].dict_id);
 }
 
 document.addEventListener('click', (ev) => {
@@ -183,18 +343,32 @@ async function dictLookupOpenDetail(dictId, updateUrl) {
     const box = document.getElementById('dict-lookup-detail');
     box.classList.remove('hidden');
     box.innerHTML = '<div class="text-center text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>';
+    let entryData = null;
     try {
-        const res = await dictAuthedFetch(`/api.php?action=dict_lookup_detail&dict_id=${dictId}`);
-        const json = await res.json();
-        renderDictLookupDetail(json.data);
-        // Deep-link riêng cho từng từ: URL phản ánh đúng dict_id đang xem (chia sẻ được, F5
-        // không mất, cảm giác "trang riêng" thay vì luôn dừng ở /dict-lookup chung chung).
-        if (updateUrl && json.data) {
-            const url = `/dict-lookup?dict_id=${dictId}`;
-            window.history.pushState({ tab: 'dict-lookup', dict_id: dictId }, '', url);
-            document.title = `${json.data.hanzi}${json.data.pinyin ? ' (' + json.data.pinyin + ')' : ''} là gì? | Từ điển Trung-Việt Hanzi Diary`;
+        if (dictIsOffline()) {
+            entryData = dictOfflineDetailById(Number(dictId));
+        } else {
+            const res = await dictAuthedFetch(`/api.php?action=dict_lookup_detail&dict_id=${dictId}`);
+            if (res.ok) {
+                const json = await res.json();
+                entryData = (json && json.data) ? json.data : dictOfflineDetailById(Number(dictId));
+            } else {
+                entryData = dictOfflineDetailById(Number(dictId));
+            }
         }
     } catch (e) {
+        entryData = dictOfflineDetailById(Number(dictId));
+    }
+    if (entryData) {
+        renderDictLookupDetail(entryData);
+        // Deep-link riêng cho từng từ: URL phản ánh đúng dict_id đang xem (chia sẻ được, F5
+        // không mất, cảm giác "trang riêng" thay vì luôn dừng ở /dict-lookup chung chung).
+        if (updateUrl) {
+            const url = `/dict-lookup?dict_id=${dictId}`;
+            window.history.pushState({ tab: 'dict-lookup', dict_id: dictId }, '', url);
+            document.title = `${entryData.hanzi}${entryData.pinyin ? ' (' + entryData.pinyin + ')' : ''} là gì? | Từ điển Trung-Việt Hanzi Diary`;
+        }
+    } else {
         box.innerHTML = '<p class="text-center text-red-400 py-16">Lỗi tải dữ liệu. Vui lòng thử lại.</p>';
     }
 }
@@ -543,6 +717,7 @@ function renderDictLookupDetail(entry) {
 async function dictLoadContextsInline(box) {
     if (!box || box.getAttribute('data-loaded') === '1') return;
     box.setAttribute('data-loaded', '1');
+    if (dictIsOffline()) return;
     const dictId = box.getAttribute('data-dict-id');
     if (!dictId) return;
     try {
@@ -668,20 +843,32 @@ async function dictLookupOpenByHanzi(hanzi) {
         box.classList.remove('hidden');
         box.innerHTML = '<div class="text-center text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>';
     }
+    let entryData = null;
     try {
-        const res = await dictAuthedFetch(`/api.php?action=dict_lookup_detail&hanzi=${encodeURIComponent(hanzi)}`);
-        const json = await res.json();
-        if (json.success && json.data) {
-            renderDictLookupDetail(json.data);
-            if (json.data.dict_id) {
-                window.history.pushState({ tab: 'dict-lookup', dict_id: json.data.dict_id }, '', `/dict-lookup?dict_id=${json.data.dict_id}`);
-            }
+        if (dictIsOffline()) {
+            entryData = dictOfflineDetailByHanzi(hanzi);
         } else {
-            const input = document.getElementById('dict-search-input');
-            if (input) { input.value = hanzi; dictSearchInputChanged(); }
+            const res = await dictAuthedFetch(`/api.php?action=dict_lookup_detail&hanzi=${encodeURIComponent(hanzi)}`);
+            if (res.ok) {
+                const json = await res.json();
+                entryData = (json && json.success && json.data) ? json.data : dictOfflineDetailByHanzi(hanzi);
+            } else {
+                entryData = dictOfflineDetailByHanzi(hanzi);
+            }
         }
     } catch (e) {
+        entryData = dictOfflineDetailByHanzi(hanzi);
+    }
+    if (entryData) {
+        renderDictLookupDetail(entryData);
+        if (entryData.dict_id) {
+            window.history.pushState({ tab: 'dict-lookup', dict_id: entryData.dict_id }, '', `/dict-lookup?dict_id=${entryData.dict_id}`);
+        }
+    } else if (dictIsOffline()) {
         if (box) box.innerHTML = '<div class="text-center text-slate-400 py-16">Không tìm thấy từ vựng</div>';
+    } else {
+        const input = document.getElementById('dict-search-input');
+        if (input) { input.value = hanzi; dictSearchInputChanged(); }
     }
 }
 
@@ -872,7 +1059,9 @@ async function dashDictSearchRun(inputId, dropdownId) {
     function renderDashResults(json) {
         const entries = (json.data || []).slice(0, 10);
         if (!entries.length) {
-            dd.innerHTML = dictRenderAiTranslationFallback(json.ai_translation);
+            dd.innerHTML = json.offline
+                ? '<div class="p-4 text-center text-xs text-slate-400">Không tìm thấy trong kho từ vựng Offline</div>'
+                : dictRenderAiTranslationFallback(json.ai_translation);
         } else {
             dd.innerHTML = entries.map(e => {
                 const firstVi = e.first_meaning_vi || '';
@@ -889,6 +1078,12 @@ async function dashDictSearchRun(inputId, dropdownId) {
         dd.classList.remove('hidden');
     }
 
+    if (dictIsOffline()) {
+        if (_dashDictCtrls[inputId]) { _dashDictCtrls[inputId].abort(); delete _dashDictCtrls[inputId]; }
+        renderDashResults(dictOfflineSearch(q));
+        return;
+    }
+
     if (_dashDictCache.has(q)) {
         if (_dashDictCtrls[inputId]) { _dashDictCtrls[inputId].abort(); delete _dashDictCtrls[inputId]; }
         renderDashResults(_dashDictCache.get(q));
@@ -901,8 +1096,17 @@ async function dashDictSearchRun(inputId, dropdownId) {
 
     try {
         const res = await dictAuthedFetch(`/api.php?action=dict_lookup_search&q=${encodeURIComponent(q)}`, ctrl ? ctrl.signal : undefined);
+        if (!res.ok) {
+            if (_dashDictCtrls[inputId] !== ctrl) return;
+            renderDashResults(dictOfflineSearch(q));
+            return;
+        }
         const json = await res.json();
         if (_dashDictCtrls[inputId] !== ctrl) return;
+        if (json && json.error === 'offline') {
+            renderDashResults(dictOfflineSearch(q));
+            return;
+        }
         _dashDictCache.set(q, json);
         if (_dashDictCache.size > 80) {
             const firstK = _dashDictCache.keys().next().value;
@@ -911,7 +1115,7 @@ async function dashDictSearchRun(inputId, dropdownId) {
         renderDashResults(json);
     } catch (e) {
         if (e && e.name === 'AbortError') return;
-        dd.classList.add('hidden');
+        renderDashResults(dictOfflineSearch(q));
     }
 }
 function dashDictSearchPick(dictId, dropdownId) {

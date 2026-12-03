@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.18';
-const API_CACHE_NAME = 'hanzi-api-v3.0.18';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.18';
+const CACHE_NAME = 'hanzi-pwa-v3.0.19';
+const API_CACHE_NAME = 'hanzi-api-v3.0.19';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.19';
 
 const BASE_SCOPE = self.registration ? self.registration.scope : '/';
 const PRECACHE_ASSETS = [
@@ -122,19 +122,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Dict JSON / Hanzi Writer Data: Stale-While-Revalidate
+  // 2. Dict JSON / Hanzi Writer Data: Cache-First (1ms local hit)
   if (url.pathname.startsWith('/dict/') || url.pathname.includes('hanzi-writer-data')) {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) => {
-        return cache.match(req).then((cached) => {
-          const fetchPromise = fetch(req).then((networkRes) => {
-            if (networkRes && networkRes.status === 200) {
-              cache.put(req, networkRes.clone());
-            }
-            return networkRes;
-          }).catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
-          return cached || fetchPromise;
-        });
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const networkRes = await fetch(req);
+          if (networkRes && networkRes.status === 200) {
+            cache.put(req, networkRes.clone()).catch(() => {});
+          }
+          return networkRes;
+        } catch (err) {
+          return new Response('', { status: 503, statusText: 'Offline' });
+        }
       })
     );
     return;
@@ -272,16 +274,64 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-    // 5. Read-only APIs: Network-First with Cache Fallback (không bao giờ bị kẹt dữ liệu rỗng)
+  // 5. Read-only APIs: Cache-First cho dữ liệu học cố định, SWR cho feed động, Network-First cho còn lại
   const isReadOnlyApi = (url.pathname.includes('api.php') || url.pathname.startsWith('/api/')) && (
     !url.search.includes('action=logout') &&
     !url.pathname.includes('/api/tts')
   );
 
   if (isReadOnlyApi) {
+    const STATIC_API_ACTIONS = new Set([
+      'get_curriculum_types', 'get_books', 'get_lessons', 'get_lesson_topics', 'get_lessons_by_topic',
+      'get_vocabularies', 'get_lesson_contents', 'get_grammar', 'get_grammar_hub', 'get_grammar_detail',
+      'get_radicals', 'get_measure_words', 'get_exams', 'get_exam_detail', 'get_cat_exam_detail',
+      'get_dict_tags', 'get_dict_tags_major', 'get_tag_vocab', 'get_vocab_by_tag',
+      'get_tocfl_counts', 'get_vocab_by_tocfl_band', 'get_tocfl_vocab',
+      'get_char_meta', 'lookup_hanzi', 'dict_lookup_search', 'dict_lookup_detail'
+    ]);
+    const SWR_API_ACTIONS = new Set([
+      'get_tocfl_honors', 'get_shadowing_topics', 'get_shadowing_videos', 'get_top_shadowing_videos'
+    ]);
+    const action = url.searchParams.get('action') || '';
+    const isStaticApi = STATIC_API_ACTIONS.has(action) || (url.pathname.startsWith('/api/') && !url.pathname.includes('/api/tts'));
+    const offline503 = () => new Response(JSON.stringify({ error: 'offline', data: [] }), {
+      status: 503,
+      statusText: 'Offline',
+      headers: { 'Content-Type': 'application/json' }
+    });
+
     event.respondWith(
       (async () => {
         const apiCache = await caches.open(API_CACHE_NAME);
+
+        if (isStaticApi) {
+          const cached = (await apiCache.match(req)) || (await caches.match(req));
+          if (cached) return cached;
+          try {
+            const networkRes = await fetch(req);
+            if (networkRes && networkRes.status === 200) {
+              apiCache.put(req, networkRes.clone()).catch(() => {});
+            }
+            return networkRes;
+          } catch (err) {
+            return offline503();
+          }
+        }
+
+        if (SWR_API_ACTIONS.has(action)) {
+          const cached = (await apiCache.match(req)) || (await caches.match(req));
+          if (typeof navigator !== 'undefined' && navigator.onLine === false && cached) {
+            return cached;
+          }
+          const fetchPromise = fetch(req).then((networkRes) => {
+            if (networkRes && networkRes.status === 200) {
+              apiCache.put(req, networkRes.clone()).catch(() => {});
+            }
+            return networkRes;
+          }).catch(() => cached || offline503());
+          return cached || fetchPromise;
+        }
+
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           const offlineCached = (await apiCache.match(req)) || (await caches.match(req));
           if (offlineCached) return offlineCached;
@@ -295,11 +345,7 @@ self.addEventListener('fetch', (event) => {
         } catch (err) {
           const cached = (await apiCache.match(req)) || (await caches.match(req));
           if (cached) return cached;
-          return new Response(JSON.stringify({ error: 'offline', data: [] }), {
-            status: 503,
-            statusText: 'Offline',
-            headers: { 'Content-Type': 'application/json' }
-          });
+          return offline503();
         }
       })()
     );

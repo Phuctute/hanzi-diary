@@ -28,8 +28,27 @@ let ltData = [];
         if (ltLoaded) return;
         ltLoaded = true;
         try {
-            const res = await fetch('/dict/measure_words.json');
-            const json = await res.json();
+            let json = null;
+            try {
+                const res = await fetch('/dict/measure_words.json');
+                if (res.ok) json = await res.json();
+            } catch (e) {}
+            if (!json || !Array.isArray(json.words)) {
+                try {
+                    if (window.HanziOffline) {
+                        if (typeof window.HanziOffline.whenReady === 'function') await window.HanziOffline.whenReady();
+                        const b = typeof window.HanziOffline.getBundle === 'function' ? window.HanziOffline.getBundle() : null;
+                        if (b && b.measure_words && Array.isArray(b.measure_words.words)) {
+                            json = b.measure_words;
+                        }
+                    }
+                } catch (e) {}
+            }
+            if (!json || !Array.isArray(json.words)) {
+                const apiRes = await fetch('/api.php?action=get_measure_words').then(r => r.json());
+                if (apiRes && Array.isArray(apiRes.words)) json = apiRes;
+            }
+            if (!json || !Array.isArray(json.words) || json.words.length === 0) throw new Error('Empty measure words');
             ltGroups = json.groups || [];
             ltData = json.words || [];
             document.getElementById('lt-loading').classList.add('hidden');

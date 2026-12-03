@@ -94,6 +94,28 @@
 
     // ============ 1. Top hay dùng: Tab Bar ============
     var _gmhTopnCache = null;
+    var GMH_FALLBACK_TOPN = [
+        { tag_id: 6, tag_type: 'top_n', tag_name: 'Top 10 hay dùng', sort_order: 1, grammar_count: 10 },
+        { tag_id: 7, tag_type: 'top_n', tag_name: 'Top 20 hay dùng', sort_order: 2, grammar_count: 20 },
+        { tag_id: 8, tag_type: 'top_n', tag_name: 'Top 50 hay dùng', sort_order: 3, grammar_count: 50 }
+    ];
+    var GMH_FALLBACK_CURRICULUM = [
+        { tag_id: 9, tag_type: 'curriculum', tag_name: 'TBCL Chính thức (Đài Loan)', sort_order: 0, grammar_count: 495 },
+        { tag_id: 1, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 1', sort_order: 1, grammar_count: 3 },
+        { tag_id: 2, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 2', sort_order: 2, grammar_count: 2 },
+        { tag_id: 12, tag_type: 'curriculum', tag_name: 'Giáo trình Thời Đại 2', sort_order: 3, grammar_count: 48 },
+        { tag_id: 29, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 4', sort_order: 5, grammar_count: 43 },
+        { tag_id: 42, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 5', sort_order: 6, grammar_count: 34 }
+    ];
+    function gmhGetOfflineGrammar() {
+        try {
+            if (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function') {
+                var b = window.HanziOffline.getBundle();
+                if (b && Array.isArray(b.grammar)) return b.grammar;
+            }
+        } catch (e) {}
+        return [];
+    }
     function gmhLoadTopNTabs() {
         var wrap = document.getElementById('gmh-topn-tabbar');
         if (!wrap) return;
@@ -108,11 +130,14 @@
                 return '<button type="button" class="gmh-tab" id="gmh-tab-' + t.tag_id + '" onclick="gmhSelectTopTab(' + t.tag_id + ',\'' + safeName + '\')">' + t.tag_name + ' <span class="opacity-70">(' + cnt + ')</span></button>';
             }).join('') : '<div class="text-slate-400 text-xs py-2">Chưa có dữ liệu Top ngữ pháp.</div>';
         }
-        fetch('/api.php?action=get_grammar_tags&tag_type=top_n').then(function (r) { return r.json(); }).then(function (res) {
-            var tags = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+        fetch('/api.php?action=get_grammar_tags&tag_type=top_n').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (res) {
+            var tags = (res && res.success && Array.isArray(res.data) && res.data.length) ? res.data : GMH_FALLBACK_TOPN;
             _gmhTopnCache = tags;
             renderTopnTags(tags);
-        }).catch(function () { if (!wrap.innerHTML) wrap.innerHTML = ''; });
+        }).catch(function () {
+            _gmhTopnCache = GMH_FALLBACK_TOPN;
+            renderTopnTags(GMH_FALLBACK_TOPN);
+        });
     }
     window.gmhSelectTopTab = function (tagId, tagName) {
         var st = gmhBlockState.topn;
@@ -164,12 +189,15 @@
 
     // ============ 3. Theo giáo trình ============
     function gmhLoadCurriculumTags() {
-        fetch('/api.php?action=get_grammar_tags&tag_type=curriculum').then(function (r) { return r.json(); }).then(function (res) {
-            var grid = document.getElementById('gmh-curriculum-grid');
-            var tags = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+        var grid = document.getElementById('gmh-curriculum-grid');
+        if (!grid) return;
+        fetch('/api.php?action=get_grammar_tags&tag_type=curriculum').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (res) {
+            var tags = (res && res.success && Array.isArray(res.data) && res.data.length) ? res.data : GMH_FALLBACK_CURRICULUM;
             grid.innerHTML = tags.length ? tags.map(function (t, i) { return gmhHubCardHtml(t, i, 'gmhSelectCurriculum', 'cur'); }).join('')
                 : '<div class="col-span-full text-center text-slate-400 text-xs py-6">Chưa có giáo trình nào.</div>';
-        }).catch(function () { document.getElementById('gmh-curriculum-grid').innerHTML = ''; });
+        }).catch(function () {
+            grid.innerHTML = GMH_FALLBACK_CURRICULUM.map(function (t, i) { return gmhHubCardHtml(t, i, 'gmhSelectCurriculum', 'cur'); }).join('');
+        });
     }
     window.gmhSelectCurriculum = function (tagId, tagName) {
         var st = gmhBlockState.curriculum;
@@ -273,18 +301,18 @@
         }
     }
 
+    var gmhBlockSeq = { topn: 0, tocfl: 0, curriculum: 0 };
     function gmhLoadBlock(blockKey, title, params, page) {
         var st = gmhBlockState[blockKey];
         st.params = params; st.page = page; st.title = title;
+        var mySeq = ++gmhBlockSeq[blockKey];
         var resultEl = document.getElementById('gmh-' + blockKey + '-result');
         if (!resultEl) return;
         resultEl.innerHTML = '<div class="text-center text-slate-400 text-sm py-6"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải ngữ pháp...</div>';
         gmhScrollToResult(resultEl);
         var qs = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
         qs += '&page=' + page + '&page_size=' + GMH_PAGE_SIZE;
-        fetch('/api.php?action=get_grammar_list&' + qs).then(function (r) { return r.json(); }).then(function (res) {
-            var rows = (res && res.success && Array.isArray(res.data)) ? res.data : [];
-            var total = (res && res.success) ? (res.total || 0) : 0;
+        var renderRows = function (rows, total) {
             if (!rows.length) {
                 resultEl.innerHTML = '<div class="text-center text-slate-400 text-sm py-6">Chưa có ngữ pháp nào trong mục này.</div>';
                 return;
@@ -295,15 +323,37 @@
                 '</div>' +
                 '<div class="flex items-center gap-2 sm:gap-3 shrink-0">' +
                     '<span class="text-xs font-bold text-slate-400">' + total + ' điểm ngữ pháp</span>' +
-                    '<button type="button" onclick="gmhCloseBlock(\'' + blockKey + '\')" class="text-slate-400 hover:text-slate-600 hover:bg-slate-100 text-xs font-bold w-7 h-7 sm:w-auto sm:px-2.5 sm:py-1 rounded-lg transition-colors flex items-center justify-center gap-1 border border-slate-200 shadow-xs shrink-0" title="Thu gọn danh sách"><i class="fa-solid fa-xmark text-[13px] sm:text-[11px]"></i><span class="hidden sm:inline"> Thu gọn</span></button>' +
+                    '<button type="button" onclick="gmhCloseBlock(\'' + blockKey + '\')" class="text-slate-400 hover:text-slate-600 hover:bg-slate-100 text-xs font-bold w-7 h-7 sm:w-auto sm:px-2.5 sm:py-1 rounded-lg transition-colors flex items-center justify-center gap-1 border border-slate-200 shadow-sm shrink-0" title="Thu gọn danh sách"><i class="fa-solid fa-xmark text-[13px] sm:text-[11px]"></i><span class="hidden sm:inline"> Thu gọn</span></button>' +
                 '</div>' +
             '</div>';
             resultEl.innerHTML = headerHtml + '<div class="grid sm:grid-cols-2 gap-3">' + rows.map(gmhItemHtml).join('') + '</div>' + gmhPagerHtml(blockKey, page, total);
             setTimeout(function () {
-                gmhScrollToResult(resultEl);
+                if (mySeq === gmhBlockSeq[blockKey]) gmhScrollToResult(resultEl);
             }, 60);
-        }).catch(function () {
-            resultEl.innerHTML = '<div class="text-center text-slate-400 text-sm py-6">Lỗi tải dữ liệu.</div>';
+        };
+        fetch('/api.php?action=get_grammar_list&' + qs).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (res) {
+            if (mySeq !== gmhBlockSeq[blockKey]) return;
+            var rows = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+            var total = (res && res.success) ? (res.total || 0) : 0;
+            renderRows(rows, total);
+        }).catch(async function () {
+            if (mySeq !== gmhBlockSeq[blockKey]) return;
+            try {
+                if (window.HanziOffline && typeof window.HanziOffline.whenReady === 'function') await window.HanziOffline.whenReady();
+            } catch (e) {}
+            if (mySeq !== gmhBlockSeq[blockKey]) return;
+            var all = gmhGetOfflineGrammar();
+            if (all.length) {
+                var list = all;
+                if (params.band) list = list.filter(function (g) { return Number(g.tocfl_band) === Number(params.band); });
+                else if (params.tag_id === 6) list = list.slice(0, 10);
+                else if (params.tag_id === 7) list = list.slice(0, 20);
+                else if (params.tag_id === 8) list = list.slice(0, 50);
+                var start = (page - 1) * GMH_PAGE_SIZE;
+                renderRows(list.slice(start, start + GMH_PAGE_SIZE), list.length);
+            } else {
+                resultEl.innerHTML = '<div class="text-center text-slate-400 text-sm py-6">Lỗi tải dữ liệu.</div>';
+            }
         });
     }
 
@@ -318,7 +368,9 @@
     }
     window.gmhSpeak = gmhSpeak;
 
+    var gmhDetailSeq = 0;
     function gmhOpenDetail(grammarId) {
+        var mySeq = ++gmhDetailSeq;
         window.gmhCurrentDetailId = grammarId;
         var overlay = document.getElementById('gmh-detail-overlay');
         var body = document.getElementById('gmh-detail-body');
@@ -329,9 +381,8 @@
         if (window.location.hash !== '#grammar-' + grammarId) {
             history.replaceState(null, '', '#grammar-' + grammarId);
         }
-        fetch('/api.php?action=grammar_detail&grammar_id=' + grammarId).then(function (r) { return r.json(); }).then(function (res) {
-            if (!res || !res.success) { body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16">Không tải được nội dung.</div>'; return; }
-            var data = res.data;
+        var renderDetail = function (data) {
+            if (!data) { body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16">Không tải được nội dung.</div>'; return; }
             try {
                 var bm = JSON.parse(localStorage.getItem('tocfl_grammar_bookmarks') || '[]');
                 if (Array.isArray(bm)) data.is_bookmarked = bm.map(String).includes(String(grammarId));
@@ -341,7 +392,17 @@
                 preloadAudio(data.examples.map(function(ex) { return ttsLocalPath(ex.example_zh); }));
             }
             gmhLoadContexts(grammarId);
-        }).catch(function () { body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16">Lỗi tải dữ liệu.</div>'; });
+        };
+        fetch('/api.php?action=grammar_detail&grammar_id=' + grammarId).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (res) {
+            if (mySeq !== gmhDetailSeq) return;
+            if (!res || !res.success || !res.data) { renderDetail(null); return; }
+            renderDetail(res.data);
+        }).catch(function () {
+            if (mySeq !== gmhDetailSeq) return;
+            var found = gmhGetOfflineGrammar().find(function (g) { return String(g.grammar_id || g.id) === String(grammarId); });
+            if (found) renderDetail(Object.assign({}, found));
+            else body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16">Lỗi tải dữ liệu.</div>';
+        });
     }
     window.gmhOpenDetail = gmhOpenDetail;
 
@@ -406,12 +467,16 @@
 
     // "Ngữ pháp này dùng trong hội thoại nào" — liên kết ngược Ngữ pháp -> Hội thoại,
     // load riêng (không nằm trong grammar_detail) vì phải quét lesson_contents.content.
+    var gmhContextsSeq = 0;
     function gmhLoadContexts(grammarId) {
         var box = document.getElementById('gmh-contexts-box');
         if (!box) return;
-        fetch('/api.php?action=get_grammar_contexts&grammar_id=' + grammarId).then(function (r) { return r.json(); }).then(function (res) {
+        var mySeq = ++gmhContextsSeq;
+        fetch('/api.php?action=get_grammar_contexts&grammar_id=' + grammarId).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (res) {
+            if (mySeq !== gmhContextsSeq) return;
             if (!res || !res.success || !res.data || !res.data.length) return;
             var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+            var attrEsc = function (s) { return esc(s).replace(/"/g, '&quot;'); };
             var html = '<div class="text-[11.5px] font-black text-slate-400 uppercase tracking-wide mb-2"><i class="fa-solid fa-comments mr-1"></i>Dùng trong hội thoại nào</div>';
             res.data.forEach(function (ctx) {
                 var linesHtml = (ctx.lines || []).map(function (l) {
@@ -421,7 +486,7 @@
                 var canJump = ctx.book_id && ctx.lesson_id;
                 var firstLine = (ctx.lines && ctx.lines[0]) ? ctx.lines[0].line : '';
                 html += '<div class="border border-slate-100 bg-slate-50/60 rounded-xl p-3 mb-2 last:mb-0' + (canJump ? ' cursor-pointer hover:bg-slate-100 active:scale-[0.99] transition-all' : '') + '"' +
-                    (canJump ? ' onclick="window.gmhCloseDetail(); window.tdJumpToLesson(' + ctx.book_id + ',' + ctx.lesson_id + ',' + ctx.content_id + ',' + JSON.stringify(firstLine) + ');"' : '') + '>' +
+                    (canJump ? ' data-book="' + attrEsc(ctx.book_id) + '" data-lesson="' + attrEsc(ctx.lesson_id) + '" data-content="' + attrEsc(ctx.content_id || '') + '" data-line="' + attrEsc(firstLine) + '" onclick="window.gmhCloseDetail(); if(window.tdJumpFromEl){window.tdJumpFromEl(this);}else if(window.tdJumpToLesson){window.tdJumpToLesson(this.dataset.book,this.dataset.lesson,this.dataset.content,this.dataset.line);}"' : '') + '>' +
                     '<div class="flex items-center justify-between gap-2 mb-1"><div class="text-[10px] font-bold text-primary uppercase tracking-widest">' + esc(ctx.title || 'Hội thoại') + '</div>' +
                     (canJump ? '<i class="fa-solid fa-arrow-up-right-from-square text-primary/50 text-[10px]"></i>' : '') + '</div>' +
                     linesHtml + '</div>';
@@ -557,8 +622,7 @@
             var q = document.getElementById('gmh-search-input').value.trim();
             var dd = document.getElementById('gmh-search-dropdown');
             if (!q) { dd.classList.add('hidden'); dd.innerHTML = ''; return; }
-            fetch('/api.php?action=search_grammar&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (res) {
-                var rows = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+            var renderSearchRows = function (rows) {
                 if (!rows.length) { dd.innerHTML = '<div class="p-3 text-xs text-slate-400 font-medium">Không tìm thấy ngữ pháp phù hợp.</div>'; dd.classList.remove('hidden'); return; }
                 dd.innerHTML = rows.map(function (g) {
                     return '<button type="button" class="w-full text-left px-3 py-2.5 flex items-center gap-2 hover:bg-slate-50 border-b border-slate-50 last:border-none text-xs" onclick="gmhSearchPick(' + g.grammar_id + ')">' +
@@ -568,7 +632,17 @@
                     '</button>';
                 }).join('');
                 dd.classList.remove('hidden');
-            }).catch(function () {});
+            };
+            fetch('/api.php?action=search_grammar&q=' + encodeURIComponent(q)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (res) {
+                var rows = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+                renderSearchRows(rows);
+            }).catch(function () {
+                var ql = q.toLowerCase();
+                var rows = gmhGetOfflineGrammar().filter(function (g) {
+                    return ((g.pattern_zh || '').toLowerCase().indexOf(ql) !== -1 || (g.pattern_pinyin || '').toLowerCase().indexOf(ql) !== -1 || (g.title_vi || '').toLowerCase().indexOf(ql) !== -1);
+                }).slice(0, 20);
+                renderSearchRows(rows);
+            });
         }, 200);
     };
     window.gmhSearchClose = function () {

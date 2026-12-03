@@ -29,18 +29,40 @@ let radData = null;          // full array
         setRadMode('learn');
         if (radLoaded) {
             const g = document.getElementById('rad-all-grid');
-            if (g && g.children.length > 0) return;
+            if (g && g.children.length > 0) {
+                initRadCardWriters();
+                return;
+            }
             renderRadicals();
             updateRadSidebar();
             return;
         }
         try {
             const [r1, r2] = await Promise.all([
-                fetch('/dict/radicals.json').then(r => r.json()),
-                fetch('/dict/char_decomp.json').then(r => r.json())
+                fetch('/dict/radicals.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(async () => {
+                    try {
+                        if (window.HanziOffline) {
+                            if (typeof window.HanziOffline.whenReady === 'function') await window.HanziOffline.whenReady();
+                            const b = typeof window.HanziOffline.getBundle === 'function' ? window.HanziOffline.getBundle() : null;
+                            if (b && Array.isArray(b.radicals) && b.radicals.length) return b.radicals;
+                        }
+                    } catch (err) {}
+                    const apiRes = await fetch('/api.php?action=get_radicals').then(r => r.json());
+                    return (apiRes && Array.isArray(apiRes.data)) ? apiRes.data : [];
+                }),
+                fetch('/dict/char_decomp.json').then(r => r.ok ? r.json() : {}).catch(async () => {
+                    try {
+                        if (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function') {
+                            const b = window.HanziOffline.getBundle();
+                            if (b && b.char_decomp) return b.char_decomp;
+                        }
+                    } catch (err) {}
+                    return {};
+                })
             ]);
+            if (!Array.isArray(r1) || r1.length === 0) throw new Error('Empty radicals');
             radData = r1;
-            radDecomp = r2;
+            radDecomp = r2 || {};
             radByChar = {};
             radData.forEach(r => { radByChar[r.radical] = r; });
             radLoaded = true;
@@ -189,36 +211,46 @@ let radData = null;          // full array
 
     // Chạy HanziWriter (nét trắng, nền gradient) trên từng card khi card lọt vào khung hình — lazy render mượt mà
     let radCardObserver = null;
+    window.radCleanup = function () {
+        if (radCardObserver) {
+            radCardObserver.disconnect();
+            radCardObserver = null;
+        }
+        document.querySelectorAll('[data-rad-observed]').forEach(el => {
+            if (!el.querySelector('svg')) delete el.dataset.radObserved;
+        });
+    };
     function initRadCardWriters() {
         if (typeof HanziWriter === 'undefined') return;
-        if (!radCardObserver) {
-            radCardObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-                    const el = entry.target;
-                    radCardObserver.unobserve(el);
-                    const char = el.dataset.radChar;
-                    const textClass = el.dataset.radTextClass || 'text-white';
-                    const w = drawWriter(el.id, char, {
-                        width: el.clientWidth || 72,
-                        height: el.clientHeight || 72,
-                        padding: 10,
-                        showCharacter: false,
-                        strokeColor: el.dataset.radStroke || '#ffffff',
-                        radicalColor: el.dataset.radRadical || '#ffffff',
-                        showOutline: true,
-                        outlineColor: 'rgba(255, 255, 255, 0.20)',
-                        delayBetweenStrokes: 180,
-                        delayBetweenLoops: 1800,
-                        strokeAnimationSpeed: 1.2,
-                        onLoadCharDataError: function () {
-                            el.innerHTML = `<span class="text-[38px] sm:text-[46px] leading-none font-black ${textClass} font-tc">${char}</span>`;
-                        }
-                    });
-                    if (w) w.loopCharacterAnimation();
-                });
-            }, { rootMargin: '150px' });
+        if (radCardObserver) {
+            radCardObserver.disconnect();
         }
+        radCardObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                if (radCardObserver) radCardObserver.unobserve(el);
+                const char = el.dataset.radChar;
+                const textClass = el.dataset.radTextClass || 'text-white';
+                const w = drawWriter(el.id, char, {
+                    width: el.clientWidth || 72,
+                    height: el.clientHeight || 72,
+                    padding: 10,
+                    showCharacter: false,
+                    strokeColor: el.dataset.radStroke || '#ffffff',
+                    radicalColor: el.dataset.radRadical || '#ffffff',
+                    showOutline: true,
+                    outlineColor: 'rgba(255, 255, 255, 0.20)',
+                    delayBetweenStrokes: 180,
+                    delayBetweenLoops: 1800,
+                    strokeAnimationSpeed: 1.2,
+                    onLoadCharDataError: function () {
+                        el.innerHTML = `<span class="text-[38px] sm:text-[46px] leading-none font-black ${textClass} font-tc">${char}</span>`;
+                    }
+                });
+                if (w) w.loopCharacterAnimation();
+            });
+        }, { rootMargin: '150px' });
         document.querySelectorAll('[data-rad-char]:not([data-rad-observed])').forEach(el => {
             el.dataset.radObserved = '1';
             radCardObserver.observe(el);

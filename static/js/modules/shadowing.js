@@ -283,11 +283,13 @@
     }
 
     // ================= TRANG CHI TIẾT =================
+    let shadowOpenSeq = 0;
     window.shadowOpenVideo = async function (id) {
+        const mySeq = ++shadowOpenSeq;
         try {
             const r = await fetch('/api.php?action=get_shadowing_video&id=' + encodeURIComponent(id));
             const j = await r.json();
-            if (!j.success) return;
+            if (mySeq !== shadowOpenSeq || !j.success) return;
             cur = j.data;
             cues = Array.isArray(cur.script_json) ? cur.script_json : [];
             if (typeof cur.script_json === 'string') {
@@ -306,6 +308,7 @@
             document.getElementById('sd-level').textContent = cur.hsk_level || '';
             document.getElementById('sd-level').style.display = cur.hsk_level ? '' : 'none';
             document.getElementById('sd-topic').textContent = cur.topic || '';
+            try { stopRecordingHard(); } catch (e) {}
             resetRecordUI();
 
             const mc = document.getElementById('mainContent');
@@ -808,6 +811,7 @@
         if (e.data === playingState) { setPlayBtn(true); startPoll(); }
         else { setPlayBtn(false); if (e.data === endedState) stopPoll(); }
     }
+    window.shadowRetryPlayer = function () { setupPlayer(); };
     function onPlayerError(e) {
         console.warn('Shadowing YouTube error:', e.data);
         if (![2, 5, 100, 101, 150].includes(e.data)) return;
@@ -829,7 +833,7 @@
                     '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(cur.youtube_id) + '" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg transition-transform active:scale-95">' +
                         '<i class="fa-solid fa-arrow-up-right-from-square"></i> Mở trên YouTube' +
                     '</a>' +
-                    '<button type="button" onclick="setupPlayer()" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors">' +
+                    '<button type="button" onclick="shadowRetryPlayer()" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors">' +
                         '<i class="fa-solid fa-rotate-right"></i> Thử lại' +
                     '</button>' +
                 '</div>' +

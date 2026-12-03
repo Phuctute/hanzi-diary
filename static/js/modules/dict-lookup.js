@@ -86,7 +86,7 @@ function dictRenderAiTranslationFallback(aiTranslation) {
             <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wide flex items-center gap-1.5">
                 <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>Bản dịch tự động (chưa có trong từ điển)
             </span>
-            <button type="button" data-text="${encodeURIComponent(zh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="w-8 h-8 rounded-full bg-white text-amber-600 hover:bg-amber-600 hover:text-white border border-amber-200/90 shadow-2xs flex items-center justify-center transition-all cursor-pointer shrink-0" title="Nghe phát âm">
+            <button type="button" data-text="${encodeURIComponent(zh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="w-8 h-8 rounded-full bg-white text-amber-600 hover:bg-amber-600 hover:text-white border border-amber-200/90 shadow-sm flex items-center justify-center transition-all cursor-pointer shrink-0" title="Nghe phát âm">
                 <i class="fa-solid fa-volume-high text-xs pointer-events-none"></i>
             </button>
         </div>
@@ -336,8 +336,10 @@ document.addEventListener('click', (ev) => {
     if (wrap && !wrap.contains(ev.target)) dictCloseDropdown();
 });
 
+let _dictDetailSeq = 0;
 async function dictLookupOpenDetail(dictId, updateUrl) {
     if (updateUrl === undefined) updateUrl = true;
+    const mySeq = ++_dictDetailSeq;
     dictCloseDropdown();
     document.getElementById('dict-lookup-empty').classList.add('hidden');
     const box = document.getElementById('dict-lookup-detail');
@@ -359,6 +361,7 @@ async function dictLookupOpenDetail(dictId, updateUrl) {
     } catch (e) {
         entryData = dictOfflineDetailById(Number(dictId));
     }
+    if (mySeq !== _dictDetailSeq) return;
     if (entryData) {
         renderDictLookupDetail(entryData);
         // Deep-link riêng cho từng từ: URL phản ánh đúng dict_id đang xem (chia sẻ được, F5
@@ -651,7 +654,7 @@ function renderDictLookupDetail(entry) {
         <main class="space-y-5">
             <div class="relative bg-white rounded-3xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.015)] p-6 sm:p-8">
                 <div class="absolute top-6 right-6 sm:top-8 sm:right-8 flex items-center gap-1">
-                    <button type="button" onclick="playTTS(encodeURIComponent('${entry.hanzi.replace(/'/g, "\\'")}'), event)" title="Nghe phát âm" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 outline-none shadow-2xs">
+                    <button type="button" onclick="playTTS(encodeURIComponent('${entry.hanzi.replace(/'/g, "\\'")}'), event)" title="Nghe phát âm" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 outline-none shadow-sm">
                         <i class="fa-solid fa-volume-high text-xs sm:text-sm pointer-events-none transition-transform"></i>
                     </button>
                     <button type="button" id="notebook-save-btn" data-dict-id="${entry.dict_id}" onclick="notebookSaveToggle(this)" title="Lưu vào sổ tay" class="w-8 h-8 rounded-full text-slate-400 hover:text-amber-500 hover:bg-slate-50 flex items-center justify-center transition-colors">
@@ -751,8 +754,9 @@ async function dictLoadContextsInline(box) {
             });
             const firstLine = (ctx.lines && ctx.lines[0]) ? ctx.lines[0].line : '';
             const canJump = ctx.book_id && ctx.lesson_id && typeof window.tdJumpToLesson === 'function';
+            const attrEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             html += `<div class="bg-slate-50/60 border border-slate-100 rounded-2xl p-4 mb-3 last:mb-0 ${canJump ? 'cursor-pointer hover:bg-slate-100/60 active:scale-[0.99] transition-all' : ''}"
-                ${canJump ? `onclick="window.tdJumpToLesson(${ctx.book_id}, ${ctx.lesson_id}, ${ctx.content_id}, ${JSON.stringify(firstLine)})"` : ''}>
+                ${canJump ? `data-book="${attrEsc(ctx.book_id)}" data-lesson="${attrEsc(ctx.lesson_id)}" data-content="${attrEsc(ctx.content_id || '')}" data-line="${attrEsc(firstLine)}" onclick="window.tdJumpFromEl ? window.tdJumpFromEl(this) : window.tdJumpToLesson(this.dataset.book, this.dataset.lesson, this.dataset.content, this.dataset.line)"` : ''}>
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <div class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">${esc(ctx.title || 'Hội thoại')}</div>
                     ${canJump ? '<i class="fa-solid fa-arrow-up-right-from-square text-amber-400 text-[10px]"></i>' : ''}
@@ -786,29 +790,50 @@ function dictVisibleStrokeTarget() {
 // khung nhìn (đa số trường hợp desktop vẫn nằm trong viewport nên vẫn hiện gần như tức thì, còn
 // trên mobile/khi khối bị cuộn khuất thì hoãn hẳn tới khi cần, tránh chặn render trang chính).
 let dictStrokeObserver = null;
+let dictStrokeTimer = null;
+let dictStrokeSeq = 0;
+
+window.dictCleanupView = function () {
+    dictStrokeSeq++;
+    if (dictStrokeTimer) { clearTimeout(dictStrokeTimer); dictStrokeTimer = null; }
+    if (dictStrokeObserver) { dictStrokeObserver.disconnect(); dictStrokeObserver = null; }
+    if (dictScrollSpyObserver) { dictScrollSpyObserver.disconnect(); dictScrollSpyObserver = null; }
+    if (dictCurrentWriter) {
+        try { dictCurrentWriter.cancelQuiz(); } catch (e) {}
+        dictCurrentWriter = null;
+    }
+};
 
 function dictInitStrokeWriter(char) {
     const el = dictVisibleStrokeTarget();
     if (!el) return;
+    const mySeq = ++dictStrokeSeq;
     el.innerHTML = `<span class="text-hanzi-2xl font-black text-slate-700 dict-hanzi-big flex items-center justify-center h-full">${char}</span>`;
     el.dataset.pendingChar = char;
     el.dataset.writerReady = '0';
 
-    if (dictStrokeObserver) dictStrokeObserver.disconnect();
-    setTimeout(() => { if (el && el.dataset.writerReady === '0') dictRealizeStrokeWriter(el, char); }, 60);
-    if (typeof IntersectionObserver === 'undefined') { dictRealizeStrokeWriter(el, char); return; }
+    if (dictStrokeTimer) { clearTimeout(dictStrokeTimer); dictStrokeTimer = null; }
+    if (dictStrokeObserver) { dictStrokeObserver.disconnect(); dictStrokeObserver = null; }
+    if (dictCurrentWriter) { try { dictCurrentWriter.cancelQuiz(); } catch (e) {} dictCurrentWriter = null; }
+    dictStrokeTimer = setTimeout(() => {
+        dictStrokeTimer = null;
+        if (mySeq === dictStrokeSeq && el && el.dataset.writerReady === '0') dictRealizeStrokeWriter(el, char, mySeq);
+    }, 60);
+    if (typeof IntersectionObserver === 'undefined') { dictRealizeStrokeWriter(el, char, mySeq); return; }
     dictStrokeObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            if (entry.isIntersecting && entry.target.dataset.writerReady === '0') {
-                dictRealizeStrokeWriter(entry.target, entry.target.dataset.pendingChar);
+            if (entry.isIntersecting && mySeq === dictStrokeSeq && entry.target.dataset.writerReady === '0') {
+                dictRealizeStrokeWriter(entry.target, entry.target.dataset.pendingChar, mySeq);
             }
         });
     }, { threshold: 0.1 });
     dictStrokeObserver.observe(el);
 }
 
-function dictRealizeStrokeWriter(el, char) {
+function dictRealizeStrokeWriter(el, char, seq) {
     if (!el || el.dataset.writerReady === '1' || typeof HanziWriter === 'undefined') return;
+    if (seq !== undefined && seq !== dictStrokeSeq) return;
+    const mySeq = seq !== undefined ? seq : dictStrokeSeq;
     el.dataset.writerReady = '1';
     el.innerHTML = '';
     try {
@@ -822,6 +847,7 @@ function dictRealizeStrokeWriter(el, char) {
             showCharacter: true,
             delayBetweenStrokes: 200,
             onLoadCharDataError: function () {
+                if (mySeq !== dictStrokeSeq) return;
                 el.innerHTML = `<span class="text-hanzi-2xl font-black text-slate-700 dict-hanzi-big flex items-center justify-center h-full">${char}</span>`;
             }
         });
@@ -848,6 +874,7 @@ function dictSwitchStrokeChar(btn, char, charIdx) {
 }
 
 async function dictLookupOpenByHanzi(hanzi) {
+    const mySeq = ++_dictDetailSeq;
     dictCloseDropdown();
     const emptyBox = document.getElementById('dict-lookup-empty');
     if (emptyBox) emptyBox.classList.add('hidden');
@@ -872,6 +899,7 @@ async function dictLookupOpenByHanzi(hanzi) {
     } catch (e) {
         entryData = dictOfflineDetailByHanzi(hanzi);
     }
+    if (mySeq !== _dictDetailSeq) return;
     if (entryData) {
         renderDictLookupDetail(entryData);
         if (entryData.dict_id) {
@@ -881,7 +909,7 @@ async function dictLookupOpenByHanzi(hanzi) {
         if (box) box.innerHTML = '<div class="text-center text-slate-400 py-16">Không tìm thấy từ vựng</div>';
     } else {
         const input = document.getElementById('dict-search-input');
-        if (input) { input.value = hanzi; dictSearchInputChanged(); }
+        if (input) { input.value = hanzi; dictSearchDropdownRun(true); }
     }
 }
 
@@ -976,17 +1004,19 @@ function dictNavClick(ev, el) {
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+let dictScrollSpyObserver = null;
 function dictSetupScrollSpy() {
+    if (dictScrollSpyObserver) { dictScrollSpyObserver.disconnect(); dictScrollSpyObserver = null; }
     const sections = document.querySelectorAll('#dict-lookup-detail section[id]');
     if (!sections.length || !('IntersectionObserver' in window)) return;
-    const obs = new IntersectionObserver((entries) => {
+    dictScrollSpyObserver = new IntersectionObserver((entries) => {
         entries.forEach(e => {
             if (!e.isIntersecting) return;
             document.querySelectorAll('.dict-nav-link').forEach(a => a.classList.remove('active'));
             document.querySelectorAll(`.dict-nav-link[href="#${e.target.id}"]`).forEach(a => a.classList.add('active'));
         });
     }, { rootMargin: '-20% 0px -70% 0px' });
-    sections.forEach(s => obs.observe(s));
+    sections.forEach(s => dictScrollSpyObserver.observe(s));
 }
 
 // Cho phép mở trang này kèm sẵn 1 dict_id cụ thể (từ dropdown gợi ý ở Dashboard)

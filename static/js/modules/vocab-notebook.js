@@ -140,9 +140,9 @@
         var n = numMatch ? numMatch[0] : '';
         var t = (typeLabel || '') + ' ' + ((book && book.book) || '');
         if (!n) return null;
-        if (/TOCFL/i.test(t)) return { src: '/image/tocfl-' + n + '.webp?v=2', alts: [] };
-        if (/Đương\s*Đại|當代/i.test(t)) return { src: '/image/Daidai' + n + '.webp?v=2', alts: ['/image/Dangdai' + n + '.webp?v=2'] };
-        if (/Thời\s*Đại|時代/i.test(t)) return { src: '/image/Shidai' + n + '.webp?v=2', alts: [] };
+        if (/TOCFL/i.test(t)) return { src: '/image/tocfl-' + n + '.webp?v=3', alts: [] };
+        if (/Đương\s*Đại|當代/i.test(t)) return { src: '/image/Daidai' + n + '.webp?v=3', alts: ['/image/Dangdai' + n + '.webp?v=3'] };
+        if (/Thời\s*Đại|時代/i.test(t)) return { src: '/image/Shidai' + n + '.webp?v=3', alts: [] };
         return null;
     }
 
@@ -345,11 +345,14 @@
         document.getElementById('vnh-groups-view').classList.remove('hidden');
         vnhLoadGroups();
     };
+    var vnhWordsSeq = 0;
     function vnhLoadGroupWords() {
         var box = document.getElementById('vnh-group-words');
         var empty = document.getElementById('vnh-group-words-empty');
+        var mySeq = ++vnhWordsSeq;
         box.innerHTML = '<div class="text-center text-slate-400 text-xs py-4"><i class="fa-solid fa-spinner fa-spin"></i></div>';
         fetch('/api.php?action=notebook_group_words&group_id=' + vnhState.currentGroupId).then(function (r) { return r.json(); }).then(function (res) {
+            if (mySeq !== vnhWordsSeq) return;
             if (!res.success) { box.innerHTML = ''; return; }
             vnhState.currentGroupWords = res.items || res.data || [];
             if (!vnhState.currentGroupWords.length) { box.innerHTML = ''; empty.classList.remove('hidden'); return; }

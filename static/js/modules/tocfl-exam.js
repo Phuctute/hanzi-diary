@@ -408,11 +408,28 @@ window.addEventListener('beforeunload', function (e) {
                     return;
                 }
 
-                // Nhóm đề theo Band, giữ thứ tự xuất hiện
+                // Nhóm đề theo Band, giữ thứ tự xuất hiện (static classes để CSS compile đầy đủ)
                 const bandMeta = {
-                    'Band A': { color: 'rose',  grad: 'from-rose-500 to-rose-600',   img: '/image/bandA.jpg', desc: 'Cơ bản · Sơ cấp (A1–A2)' },
-                    'Band B': { color: 'amber', grad: 'from-amber-500 to-amber-600', img: '/image/bandB.jpg', desc: 'Trung cấp (B1–B2)' },
-                    'Band C': { color: 'teal',  grad: 'from-teal-500 to-teal-600',   img: '/image/bandC.jpg', desc: 'Cao cấp (C1–C2)' }
+                    'Band A': {
+                        color: 'rose', grad: 'from-rose-500 to-rose-600', img: '/image/bandA.jpg', desc: 'Cơ bản · Sơ cấp (A1–A2)',
+                        imgGrad: 'from-rose-400 to-rose-600', cardHover: 'md:hover:border-rose-200', badgeBg: 'bg-rose-50 text-rose-600',
+                        titleHover: 'group-hover:text-rose-600', playBtn: 'bg-rose-50 text-rose-400', playHover: 'md:group-hover:bg-rose-500', accentBg: 'bg-rose-500'
+                    },
+                    'Band B': {
+                        color: 'amber', grad: 'from-amber-500 to-amber-600', img: '/image/bandB.jpg', desc: 'Trung cấp (B1–B2)',
+                        imgGrad: 'from-amber-400 to-amber-600', cardHover: 'md:hover:border-amber-200', badgeBg: 'bg-amber-50 text-amber-600',
+                        titleHover: 'group-hover:text-amber-600', playBtn: 'bg-amber-50 text-amber-400', playHover: 'md:group-hover:bg-amber-500', accentBg: 'bg-amber-500'
+                    },
+                    'Band C': {
+                        color: 'teal', grad: 'from-teal-500 to-teal-600', img: '/image/bandC.jpg', desc: 'Cao cấp (C1–C2)',
+                        imgGrad: 'from-teal-400 to-teal-600', cardHover: 'md:hover:border-teal-200', badgeBg: 'bg-teal-50 text-teal-600',
+                        titleHover: 'group-hover:text-teal-600', playBtn: 'bg-teal-50 text-teal-400', playHover: 'md:group-hover:bg-teal-500', accentBg: 'bg-teal-500'
+                    }
+                };
+                const defaultBandMeta = {
+                    color: 'slate', grad: 'from-slate-500 to-slate-600', img: '', desc: '',
+                    imgGrad: 'from-slate-400 to-slate-600', cardHover: 'md:hover:border-slate-200', badgeBg: 'bg-slate-50 text-slate-600',
+                    titleHover: 'group-hover:text-slate-600', playBtn: 'bg-slate-50 text-slate-400', playHover: 'md:group-hover:bg-slate-500', accentBg: 'bg-slate-500'
                 };
                 const order = [];
                 const groups = {};
@@ -423,23 +440,22 @@ window.addEventListener('beforeunload', function (e) {
 
                 let html = '';
                 order.forEach(bandName => {
-                    const meta = bandMeta[bandName] || { color: 'slate', grad: 'from-slate-500 to-slate-600', img: '', desc: '' };
-                    const color = meta.color;
+                    const meta = bandMeta[bandName] || defaultBandMeta;
                     const bandKey = bandName.replace('Band ', '').trim().toLowerCase();
                     const items = groups[bandName];
 
                     const imgHtml = meta.img
                         ? `<img src="${meta.img}" alt="${bandName}" class="w-full h-full object-cover">`
-                        : `<div class="w-full h-full bg-gradient-to-br from-${color}-400 to-${color}-600"></div>`;
+                        : `<div class="w-full h-full bg-gradient-to-br ${meta.imgGrad}"></div>`;
 
                     // Đề đầy đủ (50 phút) — thi cả Nghe + Đọc
                     const fullHtml = items.map((ex, i) => {
                         const isLocked = !!ex.locked;
                         return `
-                        <div onclick="openTestSetup(${ex.id}, '${bandName} · Đề ${i+1} (đầy đủ · ~140 phút)', false, false, null, '${bandName}', ${isLocked ? 1 : 0})" class="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-100 flex items-center gap-3 md:hover:shadow-md md:hover:border-${color}-200 active:bg-slate-50 transition-all cursor-pointer group">
-                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-${color}-50 text-${color}-600 flex items-center justify-center font-black text-sm sm:text-base shrink-0 group-hover:scale-110 transition-transform">${i+1}</div>
-                            <div class="flex-1 min-w-0"><h4 class="font-bold text-slate-800 text-[13px] sm:text-[14px] truncate group-hover:text-${color}-600 transition-colors">${bandName} · Đề ${i+1}${isLocked ? ' <i class="fa-solid fa-lock text-[10px] text-amber-500 ml-1"></i>' : ''}</h4><p class="text-[10px] sm:text-[11px] font-medium text-slate-400">${isLocked ? 'Cần mật khẩu · ' : ''}Nghe + Đọc · ~140 phút</p></div>
-                            <button class="w-7 h-7 sm:w-8 sm:h-8 rounded-full ${isLocked ? 'bg-amber-50 text-amber-500' : `bg-${color}-50 text-${color}-400`} flex items-center justify-center shrink-0 md:group-hover:bg-${color}-500 md:group-hover:text-white transition-all shadow-sm outline-none"><i class="fa-solid ${isLocked ? 'fa-lock text-[9px]' : 'fa-play text-[9px] ml-0.5'}"></i></button>
+                        <div onclick="openTestSetup(${ex.id}, '${bandName} · Đề ${i+1} (đầy đủ · ~140 phút)', false, false, null, '${bandName}', ${isLocked ? 1 : 0})" class="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-100 flex items-center gap-3 md:hover:shadow-md ${meta.cardHover} active:bg-slate-50 transition-all cursor-pointer group">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg ${meta.badgeBg} flex items-center justify-center font-black text-sm sm:text-base shrink-0 group-hover:scale-110 transition-transform">${i+1}</div>
+                            <div class="flex-1 min-w-0"><h4 class="font-bold text-slate-800 text-[13px] sm:text-[14px] truncate ${meta.titleHover} transition-colors">${bandName} · Đề ${i+1}${isLocked ? ' <i class="fa-solid fa-lock text-[10px] text-amber-500 ml-1"></i>' : ''}</h4><p class="text-[10px] sm:text-[11px] font-medium text-slate-400">${isLocked ? 'Cần mật khẩu · ' : ''}Nghe + Đọc · ~140 phút</p></div>
+                            <button class="w-7 h-7 sm:w-8 sm:h-8 rounded-full ${isLocked ? 'bg-amber-50 text-amber-500' : meta.playBtn} flex items-center justify-center shrink-0 ${meta.playHover} md:group-hover:text-white transition-all shadow-sm outline-none"><i class="fa-solid ${isLocked ? 'fa-lock text-[9px]' : 'fa-play text-[9px] ml-0.5'}"></i></button>
                         </div>`;
                     }).join('');
 
@@ -450,7 +466,7 @@ window.addEventListener('beforeunload', function (e) {
                             ${imgHtml}
                             <div class="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-black/55 via-black/10 to-transparent"></div>
                             <div class="absolute bottom-0 left-0 p-4">
-                                <span class="inline-block bg-${color}-500 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md mb-1.5">${bandName}</span>
+                                <span class="inline-block ${meta.accentBg} text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md mb-1.5">${bandName}</span>
                                 <div class="text-white text-xs font-bold drop-shadow">${meta.desc}</div>
                             </div>
                         </div>
@@ -458,7 +474,7 @@ window.addEventListener('beforeunload', function (e) {
                         <div class="flex-1 p-4 sm:p-5">
                             <div class="flex items-center justify-between mb-3">
                                 <div class="flex items-center gap-2">
-                                    <div class="w-1.5 h-5 bg-${color}-500 rounded-full"></div>
+                                    <div class="w-1.5 h-5 ${meta.accentBg} rounded-full"></div>
                                     <h4 class="font-black text-slate-700 text-sm tracking-wide">Đề đầy đủ</h4>
                                 </div>
                                 <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">~140 phút</span>
@@ -660,9 +676,9 @@ window.addEventListener('beforeunload', function (e) {
     }
 
     function renderHistory() {
-        if (!currentUser) currentUser = { id: 1, full_name: "Vũ Duy Phúc", role: "admin", vip: 1 };
+        const uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'guest';
         const container = document.getElementById('history-container');
-        fetch(`/api.php?action=get_history&user_id=${currentUser.id}`)
+        fetch(`/api.php?action=get_history&user_id=${encodeURIComponent(uid)}`)
             .then(res => res.json())
             .then(res => {
                 if(res.success && res.data && res.data.length > 0) {
@@ -1473,8 +1489,10 @@ window.addEventListener('beforeunload', function (e) {
             for (let i = currentTestIdx + 1; i <= currentTestIdx + 2 && i < currentSkillQs.length; i++) {
                 const nq = currentSkillQs[i];
                 if (nq) {
-                    if (nq.question_audio_url) nextAudio.push(nq.question_audio_url);
-                    if (nq.shared_audio_url) nextAudio.push(nq.shared_audio_url);
+                    const qAudio = (nq.question && nq.question.question_audio_url) || nq.question_audio_url;
+                    const gAudio = (nq.group && nq.group.shared_audio_url) || nq.shared_audio_url;
+                    if (qAudio) nextAudio.push(qAudio);
+                    if (gAudio) nextAudio.push(gAudio);
                 }
             }
             if (nextAudio.length > 0) preloadAudio(nextAudio);

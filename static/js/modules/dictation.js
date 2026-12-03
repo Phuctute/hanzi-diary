@@ -101,7 +101,7 @@
             const btn = document.getElementById('dict-btn-filter-' + t);
             if (!btn) return;
             if (t === type) {
-                btn.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-primary shadow-xs transition-all';
+                btn.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-primary shadow-sm transition-all';
             } else {
                 btn.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-primary transition-all';
             }
@@ -312,11 +312,13 @@
         openDetail();
     };
 
+    let dictOpenSeq = 0;
     window.dictOpenVideo = async function (id) {
+        const mySeq = ++dictOpenSeq;
         try {
             const r = await fetch('/api.php?action=get_shadowing_video&id=' + encodeURIComponent(id));
             const j = await r.json();
-            if (!j.success) return;
+            if (mySeq !== dictOpenSeq || !j.success) return;
             const d = j.data;
             cur = { source: 'shadowing', id: d.id, title: d.title, badge: d.hsk_level || 'Video luyện nghe', youtube_id: d.youtube_id, audio_url: d.audio_url, video_start_offset: Number(d.video_start_offset || 0) };
             const viLines = d.vietnamese ? String(d.vietnamese).split('\n') : [];
@@ -455,12 +457,18 @@
             ${vi}
         </div>`;
     }
+    window.dictFocusCue = function (i) {
+        if (curCueIdx !== i) setCurCue(i, false);
+    };
+    window.dictRetryPlayer = function () {
+        setupPlayer();
+    };
     function typeBodyHTML(i) {
         return `<div class="relative w-full">
             <input type="text" id="dt-input-${i}" placeholder="Gõ chữ Hán bạn nghe được..."
-                class="w-full border-2 border-slate-200 focus:border-primary rounded-xl px-4 py-3 pr-10 text-[20px] sm:text-[22px] font-tc text-brandNavy bg-white shadow-xs focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all placeholder:text-slate-300 placeholder:text-sm sm:placeholder:text-base placeholder:font-sans"
+                class="w-full border-2 border-slate-200 focus:border-primary rounded-xl px-4 py-3 pr-10 text-[20px] sm:text-[22px] font-tc text-brandNavy bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all placeholder:text-slate-300 placeholder:text-sm sm:placeholder:text-base placeholder:font-sans"
                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-                onfocus="if(curCueIdx !== ${i}) setCurCue(${i}, false);"
+                onfocus="dictFocusCue(${i})"
                 oninput="const clr=document.getElementById('dt-clear-${i}');if(clr)clr.classList.toggle('hidden',!this.value);"
                 onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode !== 229){event.preventDefault();dictCheckType(${i});}">
             <button id="dt-clear-${i}" type="button" onclick="const inp=document.getElementById('dt-input-${i}');if(inp){inp.value='';inp.focus();this.classList.add('hidden');}" title="Xóa gõ lại" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center text-xs transition-all outline-none">
@@ -473,10 +481,10 @@
         const slot = st.answer.map((_, pos) => {
             const id = st.order[pos];
             if (id === undefined) return `<span class="dt-tile inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-dashed border-slate-200 text-slate-300 font-tc text-xl">?</span>`;
-            return `<button type="button" onclick="dictTileRemove(${i},${pos})" class="dt-tile inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-primary bg-primary/10 text-brandNavy font-tc text-xl active:scale-95 transition-all shadow-xs">${esc(st.answer[id])}</button>`;
+            return `<button type="button" onclick="dictTileRemove(${i},${pos})" class="dt-tile inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-primary bg-primary/10 text-brandNavy font-tc text-xl active:scale-95 transition-all shadow-sm">${esc(st.answer[id])}</button>`;
         }).join('');
         const bank = st.bankOrder.filter(id => !st.order.includes(id))
-            .map(id => `<button type="button" onclick="dictTileAdd(${i},${id})" class="dt-tile inline-flex items-center justify-center w-11 h-11 rounded-xl border border-slate-200 bg-white hover:border-primary hover:bg-primary/5 text-brandNavy font-tc text-xl active:scale-95 transition-all shadow-xs">${esc(st.answer[id])}</button>`).join('');
+            .map(id => `<button type="button" onclick="dictTileAdd(${i},${id})" class="dt-tile inline-flex items-center justify-center w-11 h-11 rounded-xl border border-slate-200 bg-white hover:border-primary hover:bg-primary/5 text-brandNavy font-tc text-xl active:scale-95 transition-all shadow-sm">${esc(st.answer[id])}</button>`).join('');
         const hasOrder = st.order.length > 0;
         return `
             <div class="relative flex flex-wrap gap-2 mb-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 min-h-[58px] items-center">
@@ -932,7 +940,7 @@
                     '<a href="https://www.youtube.com/watch?v=' + encodeURIComponent(cur.youtube_id) + '" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg transition-transform active:scale-95">' +
                         '<i class="fa-solid fa-arrow-up-right-from-square"></i> Mở trên YouTube' +
                     '</a>' +
-                    '<button type="button" onclick="setupPlayer()" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors">' +
+                    '<button type="button" onclick="dictRetryPlayer()" class="px-3 py-2 bg-white/15 hover:bg-white/25 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors">' +
                         '<i class="fa-solid fa-rotate-right"></i> Thử lại' +
                     '</button>' +
                 '</div>' +

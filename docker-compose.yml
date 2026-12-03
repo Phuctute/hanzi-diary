@@ -9,4 +9,6 @@ services:
       - ./templates:/app/templates
       - ./static:/app/static
       - ./app.py:/app/app.py
+      - ./sw.js:/app/sw.js:ro
+      - ./manifest.json:/app/manifest.json:ro
     restart: unless-stopped

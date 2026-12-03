@@ -187,20 +187,24 @@ if not (_py_opencc_s2tw and _py_opencc_tw2s):
         except Exception:
             continue
 
+_OPENCC_LOCK = threading.Lock()
+
 def to_simplified(s):
     if not s: return ""
     if _py_opencc_tw2s:
         try:
-            return _py_opencc_tw2s.convert(s)
+            with _OPENCC_LOCK:
+                return _py_opencc_tw2s.convert(s)
         except Exception:
             pass
     if _libopencc and _od_tw2s:
         try:
             import ctypes
             b = s.encode("utf-8")
-            p = _libopencc.opencc_convert_utf8(_od_tw2s, b, len(b))
-            r = ctypes.cast(p, ctypes.c_char_p).value.decode("utf-8")
-            _libopencc.opencc_convert_utf8_free(p)
+            with _OPENCC_LOCK:
+                p = _libopencc.opencc_convert_utf8(_od_tw2s, b, len(b))
+                r = ctypes.cast(p, ctypes.c_char_p).value.decode("utf-8")
+                _libopencc.opencc_convert_utf8_free(p)
             return r
         except Exception:
             pass
@@ -210,16 +214,18 @@ def to_traditional(s):
     if not s: return ""
     if _py_opencc_s2tw:
         try:
-            return _py_opencc_s2tw.convert(s)
+            with _OPENCC_LOCK:
+                return _py_opencc_s2tw.convert(s)
         except Exception:
             pass
     if _libopencc and _od_s2tw:
         try:
             import ctypes
             b = s.encode("utf-8")
-            p = _libopencc.opencc_convert_utf8(_od_s2tw, b, len(b))
-            r = ctypes.cast(p, ctypes.c_char_p).value.decode("utf-8")
-            _libopencc.opencc_convert_utf8_free(p)
+            with _OPENCC_LOCK:
+                p = _libopencc.opencc_convert_utf8(_od_s2tw, b, len(b))
+                r = ctypes.cast(p, ctypes.c_char_p).value.decode("utf-8")
+                _libopencc.opencc_convert_utf8_free(p)
             return r
         except Exception:
             pass
@@ -484,8 +490,10 @@ def translate_chinese_to_vi(text):
     if not text:
         return None
     cache_key = "vi_trans_v2_" + hashlib.md5(text.encode("utf-8")).hexdigest()
-    if cache_key in TRANSLATE_MEM_CACHE:
-        return TRANSLATE_MEM_CACHE[cache_key]
+    with _TRANSLATE_CACHE_LOCK:
+        cached = TRANSLATE_MEM_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
     cache_file = os.path.join(TRANS_CACHE_DIR, f"{cache_key}.json")
     if os.path.exists(cache_file):
         try:
@@ -573,8 +581,10 @@ def auto_translate_bidirectional(text):
 
     # v2 cache key ensures clean Taiwan Pinyin & avoids pre-fix stale entries
     cache_key = "auto_trans_v2_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
-    if cache_key in TRANSLATE_MEM_CACHE:
-        return TRANSLATE_MEM_CACHE[cache_key]
+    with _TRANSLATE_CACHE_LOCK:
+        cached = TRANSLATE_MEM_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
 
     cache_file = os.path.join(TRANS_CACHE_DIR, f"{cache_key}.json")
     if os.path.exists(cache_file):
@@ -663,6 +673,7 @@ def serve_data_files(filename):
 def health_check():
     return "OK", 200, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache"}
 
+_INDEX_HTML_LOCK = threading.Lock()
 _INDEX_HTML_CACHE = None
 _INDEX_HTML_GZ = None
 _INDEX_HTML_MTIME = 0
@@ -703,32 +714,37 @@ def get_index_response():
         mtime = os.path.getmtime(index_path)
     except OSError:
         mtime = 0
-    if _INDEX_HTML_CACHE is None or mtime != _INDEX_HTML_MTIME:
-        try:
-            with open(index_path, "r", encoding="utf-8") as f:
-                _INDEX_HTML_CACHE = f.read()
-            _INDEX_HTML_MTIME = mtime
-            encoded_html = _INDEX_HTML_CACHE.encode("utf-8")
-            _INDEX_HTML_GZ = gzip.compress(encoded_html, compresslevel=6)
-            _INDEX_HTML_ETAG = f'"{hashlib.md5(encoded_html).hexdigest()[:16]}"'
-        except Exception as e:
-            print(f"Error loading index.html: {e}")
-            return make_response(render_template("index.html"))
+    with _INDEX_HTML_LOCK:
+        if _INDEX_HTML_CACHE is None or mtime != _INDEX_HTML_MTIME:
+            try:
+                with open(index_path, "r", encoding="utf-8") as f:
+                    html_txt = f.read()
+                encoded_html = html_txt.encode("utf-8")
+                _INDEX_HTML_CACHE = html_txt
+                _INDEX_HTML_MTIME = mtime
+                _INDEX_HTML_GZ = gzip.compress(encoded_html, compresslevel=6)
+                _INDEX_HTML_ETAG = f'"{hashlib.md5(encoded_html).hexdigest()[:16]}"'
+            except Exception as e:
+                print(f"Error loading index.html: {e}")
+                return make_response(render_template("index.html"))
+        html_cache = _INDEX_HTML_CACHE
+        html_gz = _INDEX_HTML_GZ
+        etag = _INDEX_HTML_ETAG
 
-    if request.headers.get("If-None-Match") == _INDEX_HTML_ETAG:
+    if request.headers.get("If-None-Match") == etag:
         res = Response(status=304)
-        res.headers["ETag"] = _INDEX_HTML_ETAG
+        res.headers["ETag"] = etag
         res.headers["Cache-Control"] = "no-cache, must-revalidate"
         return res
 
-    if _INDEX_HTML_GZ and "gzip" in request.headers.get("Accept-Encoding", ""):
-        res = make_response(_INDEX_HTML_GZ)
+    if html_gz and "gzip" in request.headers.get("Accept-Encoding", ""):
+        res = make_response(html_gz)
         res.headers["Content-Encoding"] = "gzip"
     else:
-        res = make_response(_INDEX_HTML_CACHE)
+        res = make_response(html_cache)
     res.headers["Content-Type"] = "text/html; charset=utf-8"
     res.headers["Vary"] = "Accept-Encoding"
-    res.headers["ETag"] = _INDEX_HTML_ETAG
+    res.headers["ETag"] = etag
     res.headers["Cache-Control"] = "no-cache, must-revalidate"
     return res
 
@@ -1037,6 +1053,7 @@ def get_rich_dict_detail(did, hanzi=None):
 
     return data
 
+_OFFLINE_CACHE_LOCK = threading.Lock()
 _OFFLINE_FILE_CACHE = {}
 _OFFLINE_BUNDLE_JSON = None
 _OFFLINE_BUNDLE_GZ = None
@@ -1057,36 +1074,38 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     
     if os.path.exists(p_raw) and os.path.exists(p_gz):
         mt = os.path.getmtime(p_gz)
-        cached = _OFFLINE_FILE_CACHE.get(fn)
-        if cached and cached[0] == mt:
-            return cached[1], cached[2]
-        with open(p_raw, "r", encoding="utf-8") as f:
-            j = f.read()
-        with open(p_gz, "rb") as f:
-            gz = f.read()
-        _OFFLINE_FILE_CACHE[fn] = (mt, j, gz)
-        return j, gz
+        with _OFFLINE_CACHE_LOCK:
+            cached = _OFFLINE_FILE_CACHE.get(fn)
+            if cached and cached[0] == mt:
+                return cached[1], cached[2]
+            with open(p_raw, "r", encoding="utf-8") as f:
+                j = f.read()
+            with open(p_gz, "rb") as f:
+                gz = f.read()
+            _OFFLINE_FILE_CACHE[fn] = (mt, j, gz)
+            return j, gz
         
-    if _OFFLINE_BUNDLE_JSON is None:
-        bundle = {
-            "version": "3.0.19",
-            "curriculums": CURRICULUMS,
-            "books": BOOKS,
-            "lessons": LESSONS,
-            "lesson_vocab": LESSON_VOCAB,
-            "lesson_contents": LESSON_CONTENTS,
-            "grammar": GRAMMAR,
-            "radicals": RADICALS,
-            "measure_words": MEASURE_WORDS,
-            "dict_tags": DICT_TAGS,
-            "tag_vocab": TAG_VOCAB,
-            "shadowing_topics": SHADOWING_TOPICS,
-            "char_meta": CHAR_META,
-            "char_decomp": load_json("char_decomp.json", {})
-        }
-        _OFFLINE_BUNDLE_JSON = json.dumps(bundle, ensure_ascii=False)
-        _OFFLINE_BUNDLE_GZ = gzip.compress(_OFFLINE_BUNDLE_JSON.encode("utf-8"), compresslevel=6)
-    return _OFFLINE_BUNDLE_JSON, _OFFLINE_BUNDLE_GZ
+    with _OFFLINE_CACHE_LOCK:
+        if _OFFLINE_BUNDLE_JSON is None:
+            bundle = {
+                "version": "3.0.20",
+                "curriculums": CURRICULUMS,
+                "books": BOOKS,
+                "lessons": LESSONS,
+                "lesson_vocab": LESSON_VOCAB,
+                "lesson_contents": LESSON_CONTENTS,
+                "grammar": GRAMMAR,
+                "radicals": RADICALS,
+                "measure_words": MEASURE_WORDS,
+                "dict_tags": DICT_TAGS,
+                "tag_vocab": TAG_VOCAB,
+                "shadowing_topics": SHADOWING_TOPICS,
+                "char_meta": CHAR_META,
+                "char_decomp": load_json("char_decomp.json", {})
+            }
+            _OFFLINE_BUNDLE_JSON = json.dumps(bundle, ensure_ascii=False)
+            _OFFLINE_BUNDLE_GZ = gzip.compress(_OFFLINE_BUNDLE_JSON.encode("utf-8"), compresslevel=6)
+        return _OFFLINE_BUNDLE_JSON, _OFFLINE_BUNDLE_GZ
 
 @app.route("/api/offline_bundle", methods=["GET"])
 @app.route("/api/offline-bundle", methods=["GET"])
@@ -1142,6 +1161,64 @@ def api_php():
             except ValueError:
                 pass
         return jsonify(LESSONS)
+    elif action == "get_lesson_topics":
+        topics = sorted({l.get("topic") for l in LESSONS if l.get("topic")})
+        return jsonify(topics)
+    elif action == "get_lessons_by_topic":
+        topic = request.args.get("topic") or ""
+        return jsonify([l for l in LESSONS if l.get("topic") == topic])
+    elif action == "get_lesson_review":
+        lid = str(request.args.get("lesson_id") or "").strip()
+        lesson_obj = next((l for l in LESSONS if str(l.get("lesson_id")) == lid), None)
+        grammar_list = []
+        if lesson_obj and GRAMMAR_TAGS:
+            book_short = (lesson_obj.get("book_name") or "").split("|")[0].strip()
+            lesson_colon = (lesson_obj.get("lesson") or "").replace(" - ", ": ", 1).strip()
+            target_tag_name = f"{book_short} - {lesson_colon}" if book_short else lesson_colon
+            matched_tag = next(
+                (t for t in GRAMMAR_TAGS.values() if t.get("tag_type") == "topic" and t.get("tag_name") == target_tag_name),
+                None
+            )
+            if not matched_tag and lesson_colon:
+                matched_tag = next(
+                    (t for t in GRAMMAR_TAGS.values() if t.get("tag_type") == "topic" and lesson_colon in (t.get("tag_name") or "")),
+                    None
+                )
+            if matched_tag:
+                for gid in matched_tag.get("grammar_ids", []):
+                    g = GRAMMAR_BY_ID.get(gid)
+                    if g:
+                        exs = g.get("examples") or []
+                        grammar_list.append({
+                            "grammar_id": g.get("grammar_id"),
+                            "pattern_zh": g.get("pattern_zh") or "",
+                            "pattern_pinyin": g.get("pattern_pinyin") or "",
+                            "title_vi": g.get("title_vi") or "",
+                            "example": exs[0] if exs else None
+                        })
+        raw_vocabs = LESSON_VOCAB.get(lid, []) if lid else []
+        contents_text = "\n".join(c.get("content", "") for c in LESSON_CONTENTS.get(lid, []) if isinstance(c, dict))
+        picked_vocabs = []
+        if contents_text and raw_vocabs:
+            for v in raw_vocabs:
+                hz = (v.get("hanzi") or "").split("/")[0].strip()
+                if hz and hz in contents_text:
+                    picked_vocabs.append(v)
+                    if len(picked_vocabs) >= 12:
+                        break
+        if not picked_vocabs and raw_vocabs:
+            picked_vocabs = raw_vocabs[:12]
+        vocab_list = [
+            {
+                "dict_id": v.get("dict_id") or v.get("vocab_id") or v.get("id") or 0,
+                "vocab_id": v.get("vocab_id") or v.get("dict_id") or v.get("id") or 0,
+                "hanzi": v.get("hanzi") or "",
+                "pinyin": v.get("pinyin") or "",
+                "definition": v.get("definition") or v.get("first_meaning_vi") or ""
+            }
+            for v in picked_vocabs if isinstance(v, dict)
+        ]
+        return jsonify({"success": True, "data": {"grammar": grammar_list, "vocab": vocab_list}})
     elif action == "get_vocabularies":
         lid = request.args.get("lesson_id")
         if lid and str(lid) not in ("0", "", "all"):
@@ -1274,6 +1351,72 @@ def api_php():
         total = len(res)
         start = (page - 1) * page_size
         return jsonify({"success": True, "data": res[start:start+page_size], "total": total})
+    elif action == "search_grammar":
+        q = (request.args.get("q") or request.args.get("search") or "").strip().lower()
+        if not q:
+            return jsonify({"success": True, "data": []})
+        q_trad = to_traditional(q).lower()
+        q_simp = to_simplified(q).lower()
+        q_terms = {q, q_trad, q_simp} - {""}
+        matches = []
+        for g in GRAMMAR:
+            pat = (g.get("pattern_zh") or "").lower()
+            py = (g.get("pattern_pinyin") or "").lower()
+            title = (g.get("title_vi") or "").lower()
+            exp = (g.get("explanation_vi") or "").lower()
+            if any(t in pat or t in py or t in title or t in exp for t in q_terms):
+                matches.append(g)
+                if len(matches) >= 20:
+                    break
+        return jsonify({"success": True, "data": matches, "total": len(matches)})
+    elif action == "get_grammar_contexts":
+        gid_raw = request.args.get("grammar_id") or request.args.get("id")
+        try:
+            g = GRAMMAR_BY_ID.get(int(gid_raw))
+        except (ValueError, TypeError):
+            g = None
+        contexts = []
+        if g and g.get("pattern_zh"):
+            pat = g["pattern_zh"]
+            parts = [p.strip() for p in re.split(r'(?:\.{2,}|…+|～|~|/|（|）|\(|\)|\s)+', pat) if p.strip()]
+            if parts:
+                for lid, clist in LESSON_CONTENTS.items():
+                    if not isinstance(clist, list):
+                        continue
+                    for c in clist:
+                        if not isinstance(c, dict):
+                            continue
+                        content_lines = [line.strip() for line in (c.get("content") or "").split("\n") if line.strip()]
+                        vi_lines = [line.strip() for line in (c.get("vietnamese") or "").split("\n")]
+                        matched = []
+                        for idx, line in enumerate(content_lines):
+                            pos = 0
+                            ok = True
+                            for p in parts:
+                                found = line.find(p, pos)
+                                if found == -1:
+                                    ok = False
+                                    break
+                                pos = found + len(p)
+                            if ok:
+                                vi_txt = vi_lines[idx] if idx < len(vi_lines) else ""
+                                matched.append({"line": line, "vi": vi_txt})
+                                if len(matched) >= 3:
+                                    break
+                        if matched:
+                            contexts.append({
+                                "title": c.get("dropdown_option") or c.get("title") or f"Bài {lid}",
+                                "lesson_title": c.get("dropdown_option") or f"Bài {lid}",
+                                "book_id": c.get("book_id"),
+                                "lesson_id": c.get("lesson_id") or lid,
+                                "content_id": c.get("content_id") or c.get("id"),
+                                "lines": matched
+                            })
+                            if len(contexts) >= 5:
+                                break
+                    if len(contexts) >= 5:
+                        break
+        return jsonify({"success": True, "data": contexts})
     elif action in ("grammar_detail", "get_grammar_detail"):
         gid = request.args.get("grammar_id") or request.args.get("id")
         item = next((g for g in GRAMMAR if str(g.get("grammar_id") or g.get("id")) == str(gid)), None)
@@ -1335,14 +1478,10 @@ def api_php():
         
         results = []
         for did_str in id_list:
-            item = DICT_BY_ID.get(did_str)
+            did_key = str(did_str).strip()
+            item = DICT_BY_ID.get(did_key)
             if not item:
-                try:
-                    item = DICT_BY_ID.get(int(did_str))
-                except ValueError:
-                    item = None
-            if not item:
-                detail = get_rich_dict_detail(did_str)
+                detail = get_rich_dict_detail(did_key)
                 if detail:
                     item = {
                         "dict_id": detail.get("dict_id") or did_str,

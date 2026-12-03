@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.0.19)
+ * Hanzi Diary Offline Data Engine (v3.0.20)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,13 +10,16 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.0.19';
+    const CURRENT_VERSION = '3.0.20';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
     let dbInstance = null;
     let cachedBundle = null;
     let syncState = 'idle'; // 'idle' | 'syncing' | 'ready' | 'error'
+    let readyPromise = null;
+    let coreSyncPromise = null;
     const activeSyncs = new Set();
+    const inFlightCurriculumPromises = new Map();
 
     function openDB() {
         if (dbInstance) return Promise.resolve(dbInstance);
@@ -67,121 +70,39 @@
         });
     }
 
-    async function populateCacheStorage(bundle) {
-        if (!('caches' in window)) return;
-        try {
-            const cache = await caches.open(API_CACHE_NAME);
-            const jsonResp = (obj) => new Response(JSON.stringify(obj), {
-                headers: { 'Content-Type': 'application/json', 'X-Offline-Preload': '1' }
-            });
-
-            // Cache trước font Khải thư (DFKai-SB) để sẵn sàng 100% offline
-            if (typeof navigator !== 'undefined' && navigator.onLine) {
-                caches.open('hanzi-pwa-v' + CURRENT_VERSION).then(async (pwaCache) => {
-                    const fontUrl = '/static/fonts/DFKai-SB.woff2';
-                    const hasFont = await pwaCache.match(fontUrl);
-                    if (!hasFont) {
-                        pwaCache.add(fontUrl).catch(() => {});
-                    }
-                }).catch(() => {});
-            }
-
-            // 1. Caching nhanh các danh mục cốt lõi
-            // Dọn các hanzi-api-v* cũ sau khi mở cache mới để tránh mất dữ liệu khi đang nâng cấp offline
-            caches.keys().then((keys) => {
-                keys.forEach((k) => {
-                    if (k.startsWith('hanzi-api-v') && k !== API_CACHE_NAME) {
-                        caches.delete(k).catch(() => {});
-                    }
-                });
-            }).catch(() => {});
-            if (bundle.curriculums) {
-                cache.put('/api.php?action=get_curriculum_types', jsonResp(bundle.curriculums)).catch(() => {});
-                cache.put('/api/curriculums', jsonResp(bundle.curriculums)).catch(() => {});
-            }
-
-            if (bundle.books) {
-                cache.put('/api.php?action=get_books', jsonResp(bundle.books)).catch(() => {});
-                cache.put('/api/books', jsonResp(bundle.books)).catch(() => {});
-                if (bundle.curriculums) {
-                    for (const c of bundle.curriculums) {
-                        const cb = bundle.books.filter(b => String(b.curriculum_type_id) === String(c.id));
-                        cache.put(`/api.php?action=get_books&curriculum_id=${c.id}`, jsonResp(cb)).catch(() => {});
-                        cache.put(`/api/books?curriculum_id=${c.id}`, jsonResp(cb)).catch(() => {});
+    function whenReady() {
+        if (!readyPromise) {
+            readyPromise = loadBundleFromDB().then((dbBundle) => {
+                if (dbBundle && !cachedBundle) {
+                    cachedBundle = dbBundle;
+                    if ((typeof navigator !== 'undefined' && !navigator.onLine) ||
+                        (localStorage.getItem(OFFLINE_VER_KEY) === CURRENT_VERSION && cachedBundle.version === CURRENT_VERSION)) {
+                        syncState = 'ready';
+                        updateUIBadge();
                     }
                 }
-            }
-
-            if (bundle.lessons) {
-                cache.put('/api.php?action=get_lessons', jsonResp(bundle.lessons)).catch(() => {});
-                cache.put('/api/lessons', jsonResp(bundle.lessons)).catch(() => {});
-                if (bundle.books) {
-                    for (const b of bundle.books) {
-                        const bl = bundle.lessons.filter(l => String(l.book_id) === String(b.book_id));
-                        cache.put(`/api.php?action=get_lessons&book_id=${b.book_id}`, jsonResp(bl)).catch(() => {});
-                        cache.put(`/api/lessons?book_id=${b.book_id}`, jsonResp(bl)).catch(() => {});
-                    }
-                }
-            }
-
-            if (bundle.grammar) {
-                cache.put('/api.php?action=get_grammar', jsonResp({ success: true, data: bundle.grammar })).catch(() => {});
-                cache.put('/api/grammar', jsonResp(bundle.grammar)).catch(() => {});
-            }
-            if (bundle.radicals) {
-                cache.put('/api.php?action=get_radicals', jsonResp({ success: true, data: bundle.radicals })).catch(() => {});
-                cache.put('/api/radicals', jsonResp(bundle.radicals)).catch(() => {});
-            }
-            if (bundle.measure_words) {
-                cache.put('/api.php?action=get_measure_words', jsonResp({ success: true, data: bundle.measure_words })).catch(() => {});
-                cache.put('/api/measure_words', jsonResp(bundle.measure_words)).catch(() => {});
-            }
-
-            // 2. Caching theo đợt ngầm (chunking) cho từ vựng và bài khoá để không bao giờ nghẽn luồng UI
-            const scheduleWork = (task) => {
-                if ('requestIdleCallback' in window) {
-                    requestIdleCallback(task, { timeout: 1500 });
-                } else {
-                    setTimeout(task, 40);
-                }
-            };
-
-            const vocabEntries = bundle.lesson_vocab ? Object.entries(bundle.lesson_vocab) : [];
-            let vIdx = 0;
-            function processVocabChunk() {
-                const chunk = vocabEntries.slice(vIdx, vIdx + 15);
-                vIdx += 15;
-                for (const [lid, vocabs] of chunk) {
-                    cache.put(`/api.php?action=get_vocabularies&lesson_id=${lid}`, jsonResp(vocabs)).catch(() => {});
-                    cache.put(`/api/vocabularies?lesson_id=${lid}`, jsonResp(vocabs)).catch(() => {});
-                }
-                if (vIdx < vocabEntries.length) scheduleWork(processVocabChunk);
-            }
-            if (vocabEntries.length > 0) scheduleWork(processVocabChunk);
-
-            const contentEntries = bundle.lesson_contents ? Object.entries(bundle.lesson_contents) : [];
-            let cIdx = 0;
-            function processContentChunk() {
-                const chunk = contentEntries.slice(cIdx, cIdx + 15);
-                cIdx += 15;
-                for (const [lid, cnt] of chunk) {
-                    cache.put(`/api.php?action=get_lesson_contents&lesson_id=${lid}`, jsonResp({ success: true, data: cnt })).catch(() => {});
-                    cache.put(`/api/lesson_contents?lesson_id=${lid}`, jsonResp(cnt)).catch(() => {});
-                }
-                if (cIdx < contentEntries.length) scheduleWork(processContentChunk);
-            }
-            if (contentEntries.length > 0) scheduleWork(processContentChunk);
-
-        } catch (e) {
-            console.warn('[HanziOffline] populateCacheStorage deferred warning:', e);
+                return cachedBundle;
+            }).catch(() => cachedBundle);
         }
+        return readyPromise;
+    }
+
+    function cleanupOldApiCaches() {
+        if (!('caches' in window)) return;
+        caches.keys().then((keys) => {
+            keys.forEach((k) => {
+                if (k.startsWith('hanzi-api-v') && k !== API_CACHE_NAME) {
+                    caches.delete(k).catch(() => {});
+                }
+            });
+        }).catch(() => {});
     }
 
     async function fetchBundleFile(candidates) {
         for (const url of candidates) {
             try {
                 const sep = url.includes('?') ? '&' : '?';
-                const bustUrl = `${url}${sep}_v=${CURRENT_VERSION}&_t=${Date.now()}`;
+                const bustUrl = `${url}${sep}_v=${CURRENT_VERSION}`;
                 const res = await fetch(bustUrl);
                 if (res && res.ok) return await res.json();
             } catch(e) {}
@@ -189,87 +110,135 @@
         return null;
     }
 
-    // Tải Core Bundle (nhẹ ~194KB)
-    async function syncCore() {
-        console.log('[HanziOffline] Tải Core Bundle siêu nhẹ (~194KB gzipped)...');
-        const core = await fetchBundleFile([
-            'data/offline_core.json',
-            '/api/offline_bundle?type=core',
-            'https://p.vql.vn/api/offline_bundle?type=core'
-        ]);
-        if (!core) throw new Error('Không thể tải offline_core.json');
+    // Tải Core Bundle (nhẹ ~194KB) - deduplicated across concurrent callers
+    function syncCore(opts) {
+        if (coreSyncPromise) return coreSyncPromise;
+        const skipSave = !!(opts && opts.skipSave);
+        coreSyncPromise = (async () => {
+            await whenReady();
+            console.log('[HanziOffline] Tải Core Bundle siêu nhẹ (~194KB gzipped)...');
+            const core = await fetchBundleFile([
+                'data/offline_core.json',
+                '/api/offline_bundle?type=core',
+                'https://p.vql.vn/api/offline_bundle?type=core'
+            ]);
+            if (!core) throw new Error('Không thể tải offline_core.json');
 
-        if (!cachedBundle) {
-            cachedBundle = {
-                version: CURRENT_VERSION,
-                lesson_vocab: {},
-                lesson_contents: {},
-                downloaded_curriculums: []
-            };
-        }
-        Object.assign(cachedBundle, core);
-        cachedBundle.lesson_vocab = cachedBundle.lesson_vocab || {};
-        cachedBundle.lesson_contents = cachedBundle.lesson_contents || {};
-        cachedBundle.downloaded_curriculums = cachedBundle.downloaded_curriculums || [];
+            const prevVer = cachedBundle ? cachedBundle.version : null;
+            if (!cachedBundle) {
+                cachedBundle = {
+                    version: CURRENT_VERSION,
+                    lesson_vocab: {},
+                    lesson_contents: {},
+                    downloaded_curriculums: []
+                };
+            }
+            Object.assign(cachedBundle, core);
+            cachedBundle.lesson_vocab = cachedBundle.lesson_vocab || {};
+            cachedBundle.lesson_contents = cachedBundle.lesson_contents || {};
+            if (prevVer && prevVer !== CURRENT_VERSION) {
+                cachedBundle.downloaded_curriculums = [];
+                cachedBundle._staleCurriculums = true;
+            } else {
+                cachedBundle.downloaded_curriculums = cachedBundle.downloaded_curriculums || [];
+            }
 
-        await saveBundleToDB(cachedBundle);
-        populateCacheStorage(cachedBundle).catch(() => {});
-        localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
-        syncState = 'ready';
-        updateUIBadge();
-        console.log('[HanziOffline] Core bundle tải thành công!');
-        return cachedBundle;
+            if (!skipSave) {
+                await saveBundleToDB(cachedBundle);
+                localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
+            }
+            syncState = 'ready';
+            updateUIBadge();
+            console.log('[HanziOffline] Core bundle tải thành công!');
+            return cachedBundle;
+        })().finally(() => {
+            coreSyncPromise = null;
+        });
+        return coreSyncPromise;
     }
 
     // Tải mô-đun riêng của 1 Giáo trình (Curriculum)
-    async function syncCurriculum(curriculumId) {
+    function syncCurriculum(curriculumId) {
         const cid = parseInt(curriculumId, 10);
-        if (isNaN(cid) || activeSyncs.has(cid)) return false;
-        activeSyncs.add(cid);
+        if (isNaN(cid)) return Promise.resolve(false);
+        if (inFlightCurriculumPromises.has(cid)) return inFlightCurriculumPromises.get(cid);
 
-        try {
-            console.log(`[HanziOffline] Đang tải mô-đun giáo trình #${cid}...`);
-            const cData = await fetchBundleFile([
-                `data/offline_curriculum_${cid}.json`,
-                `/api/offline_bundle?curriculum_id=${cid}`,
-                `https://p.vql.vn/api/offline_bundle?curriculum_id=${cid}`
-            ]);
-            if (!cData) throw new Error(`Không thể tải giáo trình #${cid}`);
-
-            if (!cachedBundle) await syncCore();
-
-            // Hợp nhất từ vựng và nội dung bài học
-            cachedBundle.lesson_vocab = cachedBundle.lesson_vocab || {};
-            cachedBundle.lesson_contents = cachedBundle.lesson_contents || {};
-            cachedBundle.downloaded_curriculums = cachedBundle.downloaded_curriculums || [];
-
-            if (cData.lesson_vocab) Object.assign(cachedBundle.lesson_vocab, cData.lesson_vocab);
-            if (cData.lesson_contents) Object.assign(cachedBundle.lesson_contents, cData.lesson_contents);
-            if (!cachedBundle.downloaded_curriculums.includes(cid)) {
-                cachedBundle.downloaded_curriculums.push(cid);
-            }
-
-            await saveBundleToDB(cachedBundle);
-            populateCacheStorage(cData).catch(() => {});
-
-            console.log(`[HanziOffline] Đã tải xong giáo trình #${cid} (${cData.curriculum_name || ''})`);
+        const p = (async () => {
+            activeSyncs.add(cid);
             try {
-                window.dispatchEvent(new CustomEvent('hanzi-curriculum-synced', { detail: { curriculumId: cid } }));
-            } catch(e) {}
-            return true;
-        } catch (err) {
-            console.warn(`[HanziOffline] Lỗi tải giáo trình #${cid}:`, err);
-            return false;
-        } finally {
-            activeSyncs.delete(cid);
-        }
+                await whenReady();
+                if (localStorage.getItem(OFFLINE_VER_KEY) === CURRENT_VERSION && isCurriculumDownloaded(cid)) {
+                    return true;
+                }
+
+                console.log(`[HanziOffline] Đang tải mô-đun giáo trình #${cid}...`);
+                const needCore = !cachedBundle || (typeof navigator !== 'undefined' && navigator.onLine !== false && cachedBundle.version !== CURRENT_VERSION);
+                const corePromise = needCore
+                    ? syncCore({ skipSave: true }).catch(() => null)
+                    : Promise.resolve(cachedBundle);
+                const cDataPromise = fetchBundleFile([
+                    `data/offline_curriculum_${cid}.json`,
+                    `/api/offline_bundle?curriculum_id=${cid}`,
+                    `https://p.vql.vn/api/offline_bundle?curriculum_id=${cid}`
+                ]);
+                const [cData] = await Promise.all([cDataPromise, corePromise]);
+                if (!cData) {
+                    if (needCore && cachedBundle && cachedBundle.version === CURRENT_VERSION) {
+                        await saveBundleToDB(cachedBundle);
+                        localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
+                    }
+                    throw new Error(`Không thể tải giáo trình #${cid}`);
+                }
+
+                if (!cachedBundle) {
+                    cachedBundle = {
+                        version: CURRENT_VERSION,
+                        lesson_vocab: {},
+                        lesson_contents: {},
+                        downloaded_curriculums: []
+                    };
+                }
+
+                // Hợp nhất từ vựng và nội dung bài học
+                cachedBundle.lesson_vocab = cachedBundle.lesson_vocab || {};
+                cachedBundle.lesson_contents = cachedBundle.lesson_contents || {};
+                cachedBundle.downloaded_curriculums = cachedBundle.downloaded_curriculums || [];
+
+                if (cData.lesson_vocab) Object.assign(cachedBundle.lesson_vocab, cData.lesson_vocab);
+                if (cData.lesson_contents) Object.assign(cachedBundle.lesson_contents, cData.lesson_contents);
+                if (!cachedBundle.downloaded_curriculums.includes(cid)) {
+                    cachedBundle.downloaded_curriculums.push(cid);
+                }
+
+                await saveBundleToDB(cachedBundle);
+                localStorage.setItem(OFFLINE_VER_KEY, CURRENT_VERSION);
+
+                console.log(`[HanziOffline] Đã tải xong giáo trình #${cid} (${cData.curriculum_name || ''})`);
+                try {
+                    window.dispatchEvent(new CustomEvent('hanzi-curriculum-synced', { detail: { curriculumId: cid } }));
+                } catch(e) {}
+                return true;
+            } catch (err) {
+                console.warn(`[HanziOffline] Lỗi tải giáo trình #${cid}:`, err);
+                return false;
+            } finally {
+                activeSyncs.delete(cid);
+                inFlightCurriculumPromises.delete(cid);
+            }
+        })();
+        inFlightCurriculumPromises.set(cid, p);
+        return p;
     }
 
     // Kiểm tra giáo trình đã tải offline chưa
     function isCurriculumDownloaded(curriculumId) {
         const cid = parseInt(curriculumId, 10);
         if (!cachedBundle || !cachedBundle.books || !cachedBundle.lessons) return false;
+        if (typeof navigator !== 'undefined' && navigator.onLine !== false && cachedBundle.version && cachedBundle.version !== CURRENT_VERSION) {
+            return false;
+        }
         if (cachedBundle.downloaded_curriculums && cachedBundle.downloaded_curriculums.includes(cid)) return true;
+        if (cachedBundle._staleCurriculums) return false;
 
         const cBooks = cachedBundle.books.filter(b => parseInt(b.curriculum_type_id, 10) === cid);
         if (cBooks.length === 0) return false;
@@ -298,7 +267,6 @@
                 cachedBundle = full;
                 cachedBundle.downloaded_curriculums = [1, 2, 3];
                 await saveBundleToDB(full);
-                populateCacheStorage(full).catch(() => {});
             } else {
                 await syncCore();
                 if (cachedBundle && cachedBundle.curriculums) {
@@ -366,6 +334,64 @@
             }
             if (action === 'get_grammar' || (u.pathname === '/api/grammar' || u.pathname.endsWith('/api/grammar'))) {
                 return jsonResp((u.pathname === '/api/grammar' || u.pathname.endsWith('/api/grammar')) ? (cachedBundle.grammar || []) : { success: true, data: cachedBundle.grammar || [] });
+            }
+            if (action === 'get_grammar_tags') {
+                const tagType = u.searchParams.get('tag_type') || 'curriculum';
+                const tags = tagType === 'top_n'
+                    ? [
+                        { tag_id: 6, tag_type: 'top_n', tag_name: 'Top 10 hay dùng', sort_order: 1, grammar_count: 10 },
+                        { tag_id: 7, tag_type: 'top_n', tag_name: 'Top 20 hay dùng', sort_order: 2, grammar_count: 20 },
+                        { tag_id: 8, tag_type: 'top_n', tag_name: 'Top 50 hay dùng', sort_order: 3, grammar_count: 50 }
+                    ]
+                    : [
+                        { tag_id: 9, tag_type: 'curriculum', tag_name: 'TBCL Chính thức (Đài Loan)', sort_order: 0, grammar_count: 495 },
+                        { tag_id: 1, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 1', sort_order: 1, grammar_count: 3 },
+                        { tag_id: 2, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 2', sort_order: 2, grammar_count: 2 },
+                        { tag_id: 12, tag_type: 'curriculum', tag_name: 'Giáo trình Thời Đại 2', sort_order: 3, grammar_count: 48 },
+                        { tag_id: 29, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 4', sort_order: 5, grammar_count: 43 },
+                        { tag_id: 42, tag_type: 'curriculum', tag_name: 'Giáo trình Đương Đại 5', sort_order: 6, grammar_count: 34 }
+                    ];
+                return jsonResp({ success: true, data: tags });
+            }
+            if (action === 'get_grammar_list' || action === 'search_grammar') {
+                let res = cachedBundle.grammar || [];
+                const tid = parseInt(u.searchParams.get('tag_id') || '0', 10);
+                if (tid === 6) res = res.slice(0, 10);
+                else if (tid === 7) res = res.slice(0, 20);
+                else if (tid === 8) res = res.slice(0, 50);
+                const band = u.searchParams.get('band');
+                if (band) {
+                    const bVal = parseInt(band, 10);
+                    if (!isNaN(bVal)) res = res.filter(g => g.tocfl_band === bVal);
+                }
+                const search = (u.searchParams.get('search') || u.searchParams.get('q') || '').trim().toLowerCase();
+                if (search) {
+                    res = res.filter(g =>
+                        (g.pattern_zh || '').toLowerCase().includes(search) ||
+                        (g.pattern_pinyin || '').toLowerCase().includes(search) ||
+                        (g.title_vi || '').toLowerCase().includes(search)
+                    );
+                }
+                const page = Math.max(1, parseInt(u.searchParams.get('page') || '1', 10) || 1);
+                const pageSize = Math.max(1, Math.min(100, parseInt(u.searchParams.get('page_size') || '10', 10) || 10));
+                const start = (page - 1) * pageSize;
+                return jsonResp({ success: true, data: res.slice(start, start + pageSize), total: res.length });
+            }
+            if (action === 'grammar_detail' || action === 'get_grammar_detail') {
+                const gid = u.searchParams.get('grammar_id') || u.searchParams.get('id');
+                const item = (cachedBundle.grammar || []).find(g => String(g.grammar_id || g.id) === String(gid)) || null;
+                return jsonResp({ success: !!item, data: item });
+            }
+            if (action === 'get_grammar_contexts') {
+                return jsonResp({ success: true, data: [] });
+            }
+            if (action === 'get_lesson_review') {
+                const lid = u.searchParams.get('lesson_id');
+                const vocabs = (lid && cachedBundle.lesson_vocab) ? (cachedBundle.lesson_vocab[String(lid)] || []) : [];
+                return jsonResp({ success: true, data: { vocab: vocabs, grammar: [] } });
+            }
+            if (action === 'get_shadowing_topics') {
+                return jsonResp({ success: true, data: cachedBundle.shadowing_topics || [] });
             }
             if (action === 'get_radicals' || (u.pathname === '/api/radicals' || u.pathname.endsWith('/api/radicals'))) {
                 return jsonResp((u.pathname === '/api/radicals' || u.pathname.endsWith('/api/radicals')) ? (cachedBundle.radicals || []) : { success: true, data: cachedBundle.radicals || [] });
@@ -445,7 +471,7 @@
             const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
             if (urlStr && (urlStr.includes('/api.php') || urlStr.includes('/api/'))) {
                 if (!cachedBundle) {
-                    try { cachedBundle = await loadBundleFromDB(); } catch (e) {}
+                    try { await whenReady(); } catch (e) {}
                 }
                 const fb = handleOfflineApi(urlStr);
                 if (fb) return fb;
@@ -460,6 +486,7 @@
         syncCore: syncCore,
         syncCurriculum: syncCurriculum,
         syncAll: syncAll,
+        whenReady: whenReady,
         isCurriculumDownloaded: isCurriculumDownloaded,
         getBundle: () => cachedBundle,
         getState: () => syncState,
@@ -467,14 +494,15 @@
     };
 
     function preloadActiveCurriculum() {
-        if (!navigator.onLine) return;
+        if (typeof navigator !== 'undefined' && !navigator.onLine) return;
         try {
             let activeCid = parseInt(localStorage.getItem('hanzi_last_curriculum') || '1', 10);
             if (isNaN(activeCid) || activeCid < 1 || activeCid > 3) activeCid = 1;
             
             const scheduleSync = (cid, delayMs) => {
-                setTimeout(() => {
+                setTimeout(async () => {
                     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+                    await whenReady();
                     if (window.HanziOffline && !window.HanziOffline.isCurriculumDownloaded(cid)) {
                         if ('requestIdleCallback' in window) {
                             requestIdleCallback(() => {
@@ -498,22 +526,30 @@
 
     // Khởi tạo nhẹ, không chặn main thread lúc mở app
     async function init() {
+        await whenReady();
+        cleanupOldApiCaches();
         const storedVer = localStorage.getItem(OFFLINE_VER_KEY);
-        if (!navigator.onLine) {
+        const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+
+        if (!isOnline) {
             // Ngoại tuyến: TUYỆT ĐỐI không xoá IndexedDB dù lệch version — giữ bản cũ để người dùng vẫn học được
-            cachedBundle = await loadBundleFromDB();
             if (cachedBundle) {
                 syncState = 'ready';
                 updateUIBadge();
             }
-        } else if (storedVer === CURRENT_VERSION) {
+        } else if (storedVer === CURRENT_VERSION && cachedBundle && cachedBundle.version === CURRENT_VERSION) {
             syncState = 'ready';
             updateUIBadge();
+            preloadActiveCurriculum();
         }
 
-        // Tự tải Core Bundle ở nền khi có mạng và lệch version (syncCore ghi đè IDB sau khi tải xong)
-        if (navigator.onLine && localStorage.getItem(OFFLINE_VER_KEY) !== CURRENT_VERSION) {
+        // Tự tải Core Bundle ở nền khi có mạng và lệch version hoặc IDB chưa có
+        if (isOnline && (localStorage.getItem(OFFLINE_VER_KEY) !== CURRENT_VERSION || !cachedBundle || cachedBundle.version !== CURRENT_VERSION)) {
             const runSync = () => {
+                if (localStorage.getItem(OFFLINE_VER_KEY) === CURRENT_VERSION && cachedBundle && cachedBundle.version === CURRENT_VERSION) {
+                    preloadActiveCurriculum();
+                    return;
+                }
                 syncCore().then(() => {
                     preloadActiveCurriculum();
                 }).catch(() => {});
@@ -528,20 +564,20 @@
         // Lắng nghe trạng thái mạng
         window.addEventListener('online', () => {
             updateUIBadge();
-            if (localStorage.getItem(OFFLINE_VER_KEY) !== CURRENT_VERSION) {
+            if (localStorage.getItem(OFFLINE_VER_KEY) !== CURRENT_VERSION || !cachedBundle || cachedBundle.version !== CURRENT_VERSION) {
                 syncCore().then(() => preloadActiveCurriculum()).catch(() => {});
             }
         });
         window.addEventListener('offline', async () => {
             if (!cachedBundle) {
-                try { cachedBundle = await loadBundleFromDB(); } catch (e) {}
+                try { await whenReady(); } catch (e) {}
             }
             updateUIBadge();
         });
     }
 
     function scheduleInit() {
-        if (!navigator.onLine) {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
             init();
             return;
         }
@@ -554,6 +590,9 @@
             }
         }, 2500);
     }
+
+    // Hydrate IndexedDB ngay lập tức (async non-blocking) để isCurriculumDownloaded / getBundle sẵn sàng sớm
+    whenReady();
 
     if (document.readyState === 'complete') {
         scheduleInit();

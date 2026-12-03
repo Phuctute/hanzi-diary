@@ -1,9 +1,17 @@
+let typingLoadingLid = null;
 function initWriting() {
         if (!vocabData || vocabData.length === 0) {
             const les = document.getElementById('select-lesson');
             const lid = les ? les.value : null;
-            if (lid) {
+            const alreadyLoadedThis = lid && String(window.__lastLoadedLessonId || '') === String(lid) && window.__vocabLoadDone;
+            if (lid && !alreadyLoadedThis && typingLoadingLid !== String(lid) && typeof loadVocabulariesAndContent === 'function') {
+                typingLoadingLid = String(lid);
                 loadVocabulariesAndContent(lid).then(() => {
+                    if (typingLoadingLid === String(lid)) typingLoadingLid = null;
+                    currentWriteIdx = 0;
+                    updateWritingUI();
+                }).catch(() => {
+                    if (typingLoadingLid === String(lid)) typingLoadingLid = null;
                     currentWriteIdx = 0;
                     updateWritingUI();
                 });
@@ -95,7 +103,7 @@ function initWriting() {
             }
         }
         const displayChar = (typeof getChar === 'function') ? getChar(targetVariant) : targetVariant;
-        feedback.innerHTML = `<span class="text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200 inline-flex items-center gap-1.5 shadow-2xs transition-all"><i class="fa-solid fa-lightbulb text-amber-500"></i> Gợi ý: <strong class="text-base sm:text-lg text-primary font-tc mx-1">${displayChar}</strong> (hãy gõ theo Pinyin)</span>`;
+        feedback.innerHTML = `<span class="text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200 inline-flex items-center gap-1.5 shadow-sm transition-all"><i class="fa-solid fa-lightbulb text-amber-500"></i> Gợi ý: <strong class="text-base sm:text-lg text-primary font-tc mx-1">${displayChar}</strong> (hãy gõ theo Pinyin)</span>`;
         feedback.classList.remove('opacity-0', 'text-td-green', 'text-td-red');
         feedback.classList.add('opacity-100');
         isTypingHintVisible = true;
@@ -143,6 +151,7 @@ function initWriting() {
     let tsmChars = [];
     let tsmCharIdx = 0;
     let tsmCurrentVocab = null;
+    let tsmLoadSeq = 0;
 
     function openDictFromTyping() {
         let v = null;
@@ -254,6 +263,7 @@ function initWriting() {
         const size = Math.max(180, Math.min(boxSize - 10, 240));
 
         try {
+            const mySeq = ++tsmLoadSeq;
             if (tsmWriter) {
                 try { tsmWriter.cancelQuiz(); } catch (e) {}
                 tsmWriter = null;
@@ -282,6 +292,7 @@ function initWriting() {
                 drawingWidth: Math.max(16, Math.round(size / 14)),
                 highlightColor: '#f59e0b',
                 onLoadCharDataSuccess: function (charData) {
+                    if (mySeq !== tsmLoadSeq) return;
                     isDataLoaded = true;
                     const totalStrokes = (charData && charData.strokes) ? charData.strokes.length : 0;
                     if (totEl) totEl.innerText = totalStrokes;
@@ -298,6 +309,7 @@ function initWriting() {
                     }
                 },
                 onLoadCharDataError: function () {
+                    if (mySeq !== tsmLoadSeq) return;
                     target.innerHTML = `<div class="flex flex-col items-center justify-center text-slate-400 p-2 text-center">
                         <span class="text-5xl font-bold text-slate-700 mb-1 font-tc">${char}</span>
                         <span class="text-[11px] text-slate-400">Không có dữ liệu nét chữ này</span>
@@ -307,7 +319,7 @@ function initWriting() {
             tsmWriter = writerInstance;
 
             // Nếu onLoadCharDataSuccess đã kích hoạt đồng bộ trước khi gán xong tsmWriter
-            if (isDataLoaded && tsmWriter) {
+            if (isDataLoaded && tsmWriter && mySeq === tsmLoadSeq) {
                 try {
                     tsmWriter.cancelQuiz();
                     tsmWriter.hideCharacter();
@@ -357,6 +369,7 @@ function initWriting() {
     }
 
     function closeTypingStrokeModal() {
+        tsmLoadSeq++;
         const modal = document.getElementById('typing-stroke-modal');
         if (modal) modal.classList.add('hidden');
         if (tsmWriter) {

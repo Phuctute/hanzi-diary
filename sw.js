@@ -1,8 +1,10 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.19';
-const API_CACHE_NAME = 'hanzi-api-v3.0.19';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.19';
+const CACHE_NAME = 'hanzi-pwa-v3.0.20';
+const API_CACHE_NAME = 'hanzi-api-v3.0.20';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.20';
 
-const BASE_SCOPE = self.registration ? self.registration.scope : '/';
+const BASE_SCOPE = (typeof self !== 'undefined' && self.location && self.location.origin)
+  ? (self.location.origin + '/')
+  : '/';
 const PRECACHE_ASSETS = [
   BASE_SCOPE,
   new URL('manifest.json', BASE_SCOPE).href,
@@ -28,6 +30,9 @@ const PRECACHE_ASSETS = [
   new URL('static/js/modules/measure-words.js', BASE_SCOPE).href,
   new URL('static/js/modules/shadowing.js', BASE_SCOPE).href,
   new URL('static/js/modules/dictation.js', BASE_SCOPE).href,
+  new URL('dict/radicals.json', BASE_SCOPE).href,
+  new URL('dict/char_decomp.json', BASE_SCOPE).href,
+  new URL('dict/measure_words.json', BASE_SCOPE).href,
   new URL('static/img/mainlogo.png', BASE_SCOPE).href,
   new URL('static/img/icon-192.png', BASE_SCOPE).href,
   new URL('static/img/icon-512.png', BASE_SCOPE).href,
@@ -36,11 +41,14 @@ const PRECACHE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      // Nạp độc lập từng tài nguyên; nếu mạng yếu/lỗi thì copy fallback từ cache phiên bản cũ để không mất logo/FA/CSS khi activate xoá cache cũ
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // Batch precache (5 at a time) để tránh 30+ request đồng thời tranh băng thông lúc boot
+    const BATCH_SIZE = 5;
+    for (let i = 0; i < PRECACHE_ASSETS.length; i += BATCH_SIZE) {
+      const batch = PRECACHE_ASSETS.slice(i, i + BATCH_SIZE);
       await Promise.allSettled(
-        PRECACHE_ASSETS.map(async (url) => {
+        batch.map(async (url) => {
           try {
             await cache.add(url);
           } catch (err) {
@@ -55,25 +63,24 @@ self.addEventListener('install', (event) => {
           }
         })
       );
-    })
-  );
-  self.skipWaiting();
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME && key !== API_CACHE_NAME && key !== AUDIO_CACHE_NAME && !key.startsWith('hanzi-api-v')) {
-            console.log('[SW] Deleting old cache:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    })
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.map((key) => {
+        if (key !== CACHE_NAME && key !== API_CACHE_NAME && key !== AUDIO_CACHE_NAME) {
+          console.log('[SW] Deleting old cache:', key);
+          return caches.delete(key);
+        }
+      })
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -126,7 +133,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/dict/') || url.pathname.includes('hanzi-writer-data')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
         try {
           const networkRes = await fetch(req);
@@ -224,16 +231,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Static assets (CSS, JS, Fonts, Images): Cache-First / Stale-While-Revalidate with full offline instant fallback
+  // 4. Static assets (CSS, JS, Fonts, Images): Cache-First for versioned (?v=), SWR for unversioned
   if (url.pathname.startsWith('/static/')) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
-        const cached = (await cache.match(req, { ignoreSearch: true })) ||
+        const hasVerParam = url.searchParams.has('v') || url.searchParams.has('_v');
+        const cached = (await cache.match(req)) ||
                        (await cache.match(url.pathname, { ignoreSearch: true })) ||
                        (await cache.match(url.href, { ignoreSearch: true }));
         if (cached) {
-          if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          if (!hasVerParam && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
             fetch(req).then((networkRes) => {
               if (networkRes && networkRes.status === 200) {
                 cache.put(req, networkRes.clone());
@@ -283,8 +291,11 @@ self.addEventListener('fetch', (event) => {
   if (isReadOnlyApi) {
     const STATIC_API_ACTIONS = new Set([
       'get_curriculum_types', 'get_books', 'get_lessons', 'get_lesson_topics', 'get_lessons_by_topic',
-      'get_vocabularies', 'get_lesson_contents', 'get_grammar', 'get_grammar_hub', 'get_grammar_detail',
+      'get_vocabularies', 'get_lesson_contents', 'get_lesson_review',
+      'get_grammar', 'get_grammar_hub', 'get_grammar_tags', 'get_grammar_list',
+      'grammar_detail', 'get_grammar_detail', 'get_grammar_contexts', 'search_grammar',
       'get_radicals', 'get_measure_words', 'get_exams', 'get_exam_detail', 'get_cat_exam_detail',
+      'get_review', 'get_all_dictation_contents', 'get_shadowing_video', 'get_vocab_contexts',
       'get_dict_tags', 'get_dict_tags_major', 'get_tag_vocab', 'get_vocab_by_tag',
       'get_tocfl_counts', 'get_vocab_by_tocfl_band', 'get_tocfl_vocab',
       'get_char_meta', 'lookup_hanzi', 'dict_lookup_search', 'dict_lookup_detail'
@@ -294,7 +305,7 @@ self.addEventListener('fetch', (event) => {
     ]);
     const action = url.searchParams.get('action') || '';
     const isStaticApi = STATIC_API_ACTIONS.has(action) || (url.pathname.startsWith('/api/') && !url.pathname.includes('/api/tts'));
-    const offline503 = () => new Response(JSON.stringify({ error: 'offline', data: [] }), {
+    const offline503 = () => new Response(JSON.stringify({ success: false, error: 'offline', data: [] }), {
       status: 503,
       statusText: 'Offline',
       headers: { 'Content-Type': 'application/json' }
@@ -352,29 +363,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 6. Book covers & images: Cache-First
+  // 6. Book covers & images: Cache-First, network-first before fallback (avoids /data/image_cache 404 storms)
   if (url.pathname.includes('/image/') || url.pathname.includes('/image_cache/')) {
+    const placeholderSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160"><rect width="120" height="160" fill="#eef2f7"/><rect x="18" y="24" width="84" height="112" rx="10" fill="#dbeafe" stroke="#bfdbfe" stroke-width="2"/><path d="M44 64h32M44 82h24" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/></svg>';
+    const svgFallback = () => new Response(placeholderSvg, {
+      status: 200,
+      headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' }
+    });
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = (await cache.match(req)) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          const placeholderSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160"><rect width="120" height="160" fill="#eef2f7"/><rect x="18" y="24" width="84" height="112" rx="10" fill="#dbeafe" stroke="#bfdbfe" stroke-width="2"/><path d="M44 64h32M44 82h24" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/></svg>';
-          return new Response(placeholderSvg, {
-            status: 200,
-            headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' }
-          });
-        }
-        const baseImg = url.pathname.split('/').pop();
-        if (baseImg) {
-          try {
-            const localImgUrl = new URL(`data/image_cache/${baseImg}`, self.registration ? self.registration.scope : '/').href;
-            const localRes = await fetch(localImgUrl);
-            if (localRes && localRes.status === 200) {
-              cache.put(req, localRes.clone()).catch(() => {});
-              return localRes;
-            }
-          } catch(e) {}
+          return svgFallback();
         }
         try {
           const res = await fetch(req);
@@ -382,15 +383,19 @@ self.addEventListener('fetch', (event) => {
             cache.put(req, res.clone()).catch(() => {});
             return res;
           }
-        } catch (e) {}
-        try {
-          const remoteRes = await fetch(`https://p.vql.vn/image/${baseImg}`);
-          if (remoteRes && remoteRes.status === 200) {
-            cache.put(req, remoteRes.clone()).catch(() => {});
-            return remoteRes;
+          const baseImg = url.pathname.split('/').pop();
+          if (baseImg && url.hostname.includes('github.io')) {
+            const localImgUrl = new URL(`data/image_cache/${baseImg}`, BASE_SCOPE).href;
+            const localRes = await fetch(localImgUrl);
+            if (localRes && localRes.status === 200) {
+              cache.put(req, localRes.clone()).catch(() => {});
+              return localRes;
+            }
           }
-        } catch (e) {}
-        return new Response('', { status: 404 });
+          return res || new Response('', { status: 404 });
+        } catch (e) {
+          return svgFallback();
+        }
       })
     );
     return;

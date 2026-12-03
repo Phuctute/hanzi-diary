@@ -1052,7 +1052,7 @@ let fcSrsScope = 'lesson';
                 const firstLine = (ctx.lines && ctx.lines[0]) ? ctx.lines[0].line : '';
                 const canJump = ctx.book_id && ctx.lesson_id && typeof window.tdJumpToLesson === 'function';
                 html += `<div class="border border-amber-100 bg-amber-50/40 rounded-xl p-3 ${canJump ? 'cursor-pointer hover:bg-amber-50 active:scale-[0.99] transition-all' : ''}"
-                    ${canJump ? `onclick="window.tdJumpToLesson(${ctx.book_id}, ${ctx.lesson_id}, ${ctx.content_id}, ${JSON.stringify(firstLine)})"` : ''}>
+                    ${canJump ? `data-book="${ctxEscHtml(ctx.book_id)}" data-lesson="${ctxEscHtml(ctx.lesson_id)}" data-content="${ctxEscHtml(ctx.content_id || '')}" data-line="${ctxEscHtml(firstLine)}" onclick="window.tdJumpFromEl ? window.tdJumpFromEl(this) : window.tdJumpToLesson(this.dataset.book, this.dataset.lesson, this.dataset.content, this.dataset.line)"` : ''}>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <div class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">${ctxEscHtml(ctx.title || 'Hội thoại')}</div>
                         ${canJump ? '<i class="fa-solid fa-arrow-up-right-from-square text-amber-400 text-[10px]"></i>' : ''}

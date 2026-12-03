@@ -12,6 +12,8 @@
                 let wsNextTimer = null;
                 let wsCurrentStrokesTotal = 0;
                 let wsCurrentChars = [];
+                let wsLoadSeq = 0;
+                let wsLoadingLid = null;
 
                 function wsExtractHanzi(str) {
                     if (!str) return [];
@@ -28,16 +30,22 @@
 
                     wsUpdateToggleUI();
 
-                    // Check vocabData
+                    // Check vocabData (guard against infinite recursion when vocabData is empty or already loading)
                     if (!vocabData || vocabData.length === 0) {
                         const les = document.getElementById('select-lesson');
                         const lid = les ? les.value : null;
-                        if (lid && typeof loadVocabulariesAndContent === 'function') {
+                        const alreadyLoadedThis = lid && String(window.__lastLoadedLessonId || '') === String(lid) && window.__vocabLoadDone;
+                        if (lid && !alreadyLoadedThis && wsLoadingLid !== String(lid) && typeof loadVocabulariesAndContent === 'function') {
+                            wsLoadingLid = String(lid);
                             loadVocabulariesAndContent(lid).then(() => {
+                                if (wsLoadingLid === String(lid)) wsLoadingLid = null;
                                 wsVocabList = Array.isArray(vocabData) ? vocabData : [];
                                 wsRenderStudio();
                             }).catch(err => {
+                                if (wsLoadingLid === String(lid)) wsLoadingLid = null;
                                 console.error('Lỗi nạp từ vựng cho Luyện viết:', err);
+                                wsVocabList = [];
+                                wsRenderStudio();
                             });
                             return;
                         }
@@ -48,6 +56,8 @@
                 }
 
                 function cleanupWritingStudio() {
+                    wsLoadSeq++;
+                    wsLoadingLid = null;
                     if (wsNextTimer) {
                         clearTimeout(wsNextTimer);
                         wsNextTimer = null;
@@ -73,11 +83,11 @@
                     const btnOutline = document.getElementById('ws-btn-outline');
                     if (btnOutline) {
                         if (wsOutline) {
-                            btnOutline.className = 'h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-primary transition-all active:scale-95 shadow-2xs cursor-pointer shrink-0';
+                            btnOutline.className = 'h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-primary transition-all active:scale-95 shadow-sm cursor-pointer shrink-0';
                             btnOutline.innerHTML = '<i id="ws-outline-icon" class="fa-solid fa-eye text-primary text-xs sm:text-sm"></i><span>Nét mờ</span>';
                             btnOutline.title = 'Ẩn nét mờ';
                         } else {
-                            btnOutline.className = 'h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-400 transition-all active:scale-95 shadow-2xs cursor-pointer shrink-0';
+                            btnOutline.className = 'h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-400 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0';
                             btnOutline.innerHTML = '<i id="ws-outline-icon" class="fa-solid fa-eye-slash text-xs sm:text-sm"></i><span>Nét mờ</span>';
                             btnOutline.title = 'Hiện nét mờ';
                         }
@@ -159,7 +169,7 @@
                         let html = '';
                         wsVocabList.forEach((item, idx) => {
                             const isAct = idx === wsWordIndex;
-                            html += `<button type="button" onclick="wsLoadWord(${idx}, 0)" id="ws-chip-${idx}" class="shrink-0 flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${isAct ? 'bg-primary/10 border-primary text-primary font-bold shadow-2xs' : 'bg-slate-50 hover:bg-slate-100 border-slate-200/80 text-slate-700'}">
+                            html += `<button type="button" onclick="wsLoadWord(${idx}, 0)" id="ws-chip-${idx}" class="shrink-0 flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${isAct ? 'bg-primary/10 border-primary text-primary font-bold shadow-sm' : 'bg-slate-50 hover:bg-slate-100 border-slate-200/80 text-slate-700'}">
                                 <span class="text-base sm:text-lg font-bold dict-hanzi-big leading-tight">${item.hanzi || ''}</span>
                                 <span class="text-[10px] sm:text-[11px] font-mono text-slate-400 leading-tight">${item.pinyin || ''}</span>
                             </button>`;
@@ -211,7 +221,7 @@
                     if (chipsContainer) {
                         Array.from(chipsContainer.children).forEach((chip, i) => {
                             if (i === wsWordIndex) {
-                                chip.className = 'shrink-0 flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border transition-all cursor-pointer bg-primary/10 border-primary text-primary font-bold shadow-2xs';
+                                chip.className = 'shrink-0 flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border transition-all cursor-pointer bg-primary/10 border-primary text-primary font-bold shadow-sm';
                                 // Chỉ cuộn ngang thanh danh sách chip, không dùng scrollIntoView gây cuộn trang làm che nội dung
                                 const cLeft = chip.offsetLeft;
                                 const cWidth = chip.offsetWidth;
@@ -328,6 +338,7 @@
                     if (loading) loading.classList.remove('hidden');
 
                     // Clean previous writer
+                    const mySeq = ++wsLoadSeq;
                     if (wsWriter) {
                         try { wsWriter.cancelQuiz(); } catch (e) {}
                         wsWriter = null;
@@ -358,6 +369,7 @@
                             leniency: 1.3,
                             showHintAfterMisses: 2,
                             onLoadCharDataSuccess: function (charData) {
+                                if (mySeq !== wsLoadSeq) return;
                                 if (loading) loading.classList.add('hidden');
                                 wsCurrentStrokesTotal = (charData && charData.strokes) ? charData.strokes.length : 0;
                                 const totEl = document.getElementById('ws-stroke-total');
@@ -370,6 +382,7 @@
                                 }
                             },
                             onLoadCharDataError: function () {
+                                if (mySeq !== wsLoadSeq) return;
                                 if (loading) loading.classList.add('hidden');
                                 target.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-slate-400 p-4 text-center">
                                     <span class="text-6xl font-bold dict-hanzi-big text-slate-700 mb-2">${char}</span>

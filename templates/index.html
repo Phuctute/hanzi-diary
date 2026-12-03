@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.19 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.20 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.19';
+    const CURRENT_APP_VER = '3.0.20';
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
         if (b) b.textContent = 'v' + CURRENT_APP_VER;
@@ -15,17 +15,9 @@
     const storedVer = localStorage.getItem('hanzi_app_cache_ver');
     if (storedVer !== CURRENT_APP_VER) {
         localStorage.setItem('hanzi_app_cache_ver', CURRENT_APP_VER);
-        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
-            localStorage.removeItem('hanzi_offline_version');
-        }
         window._vocabCache = {};
         window._lessonContentsCache = {};
         window.rawKaraokeData = null;
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(function(regs) {
-                regs.forEach(function(r) { r.update(); });
-            });
-        }
     }
     // Áp dụng sớm chế độ chữ & font chữ Hán ngay trong <head> để triệt tiêu FOUT (flash font)
     try {
@@ -358,7 +350,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.19">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.20">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -390,7 +382,9 @@ window.addEventListener('error', function(e) {
         SRS_PROG: 'tocfl_srs_prog',
         HISTORY: 'tocfl_user_history',
         NOTEBOOK: 'tocfl_notebook',
-        GRAMMAR_BM: 'tocfl_grammar_bookmarks'
+        GRAMMAR_BM: 'tocfl_grammar_bookmarks',
+        FC_PROG: 'tocfl_fc_progress',
+        QUIZ_PROG: 'tocfl_quiz_progress'
     };
 
     function safeGet(key, def) {
@@ -692,12 +686,71 @@ window.addEventListener('error', function(e) {
             return mockJsonResponse({ success: true, data: [] });
         }
 
-        if (['save_flashcard_progress', 'save_quiz_progress', 'clear_quiz_progress', 'record_activity', 'daily_check_in'].includes(action)) {
+        if (action === 'save_flashcard_progress') {
+            const lid = String(payload.lesson_id || parsedUrl.searchParams.get('lesson_id') || '');
+            if (lid) {
+                const map = safeGet(STORAGE_KEYS.FC_PROG, {});
+                map[lid] = {
+                    lesson_id: lid,
+                    last_viewed_index: parseInt(payload.last_viewed_index, 10) || 0,
+                    total_cards: parseInt(payload.total_cards, 10) || 0,
+                    updated_at: Date.now()
+                };
+                safeSet(STORAGE_KEYS.FC_PROG, map);
+            }
             return mockJsonResponse({ success: true, message: "OK" });
         }
 
-        // 3. Exam Results & History
-        if (['save_exam_result', 'submit_exam', 'save_cat_response'].includes(action)) {
+        if (action === 'get_flashcard_progress') {
+            const lid = String(parsedUrl.searchParams.get('lesson_id') || payload.lesson_id || '');
+            const map = safeGet(STORAGE_KEYS.FC_PROG, {});
+            return mockJsonResponse({ success: true, data: (lid && map[lid]) ? map[lid] : null });
+        }
+
+        if (action === 'save_quiz_progress') {
+            const lid = String(payload.lesson_id || parsedUrl.searchParams.get('lesson_id') || '');
+            if (lid) {
+                const map = safeGet(STORAGE_KEYS.QUIZ_PROG, {});
+                map[lid] = {
+                    lesson_id: lid,
+                    order: Array.isArray(payload.order) ? payload.order : [],
+                    current_index: parseInt(payload.current_index, 10) || 0,
+                    score: parseInt(payload.score, 10) || 0,
+                    updated_at: Date.now()
+                };
+                safeSet(STORAGE_KEYS.QUIZ_PROG, map);
+            }
+            return mockJsonResponse({ success: true, message: "OK" });
+        }
+
+        if (action === 'get_quiz_progress') {
+            const lid = String(parsedUrl.searchParams.get('lesson_id') || payload.lesson_id || '');
+            const map = safeGet(STORAGE_KEYS.QUIZ_PROG, {});
+            return mockJsonResponse({ success: true, data: (lid && map[lid]) ? map[lid] : null });
+        }
+
+        if (action === 'clear_quiz_progress') {
+            const lid = String(payload.lesson_id || parsedUrl.searchParams.get('lesson_id') || '');
+            if (lid) {
+                const map = safeGet(STORAGE_KEYS.QUIZ_PROG, {});
+                if (map[lid]) {
+                    delete map[lid];
+                    safeSet(STORAGE_KEYS.QUIZ_PROG, map);
+                }
+            }
+            return mockJsonResponse({ success: true, message: "OK" });
+        }
+
+        if (['record_activity', 'daily_check_in'].includes(action)) {
+            return mockJsonResponse({ success: true, message: "OK" });
+        }
+
+        // 3. Exam Results & History (save_cat_response is per-question telemetry, not a finished exam)
+        if (action === 'save_cat_response') {
+            return mockJsonResponse({ success: true, session_id: payload.session_id || Date.now() });
+        }
+
+        if (['save_exam_result', 'submit_exam'].includes(action)) {
             const hist = safeGet(STORAGE_KEYS.HISTORY, []);
             const newId = hist.length + 1;
             const eid = payload.exam_id || 0;
@@ -1000,14 +1053,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.19">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.19">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.19">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.19">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.19">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.19">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.19">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.19">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.20">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.20">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.20">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.20">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.20">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.20">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.20">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.20">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1195,22 +1248,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.19">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.20">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.20" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.20" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.19" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.20" defer></script>
 
-    <script src="static/js/chart.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.20" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.19" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.20" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.19" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.20" defer></script>
 
     
 
@@ -3100,7 +3153,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.19" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.19'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.20" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.20'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3289,7 +3342,7 @@ window.addEventListener('error', function(e) {
                 <button type="button" onclick="tsmReplayAnimation()" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer">
                     <i class="fa-solid fa-play text-primary"></i> Xem lại nét
                 </button>
-                <button type="button" onclick="tsmStartQuiz()" class="flex-1 py-2 px-3 rounded-xl bg-primary hover:bg-primaryDark text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-xs">
+                <button type="button" onclick="tsmStartQuiz()" class="flex-1 py-2 px-3 rounded-xl bg-primary hover:bg-primaryDark text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-sm">
                     <i class="fa-solid fa-pen-nib"></i> Tập viết thử
                 </button>
             </div>
@@ -3470,7 +3523,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.19" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.19';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.20" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.20';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3650,7 +3703,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.19</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.20</span>
             </div>
 
             </nav>
@@ -3709,7 +3762,7 @@ window.addEventListener('error', function(e) {
                     <button aria-label="Tra từ điển" onclick="toggleHeaderDictSearch('header-dict-mobile-panel','header-dict-mobile-search')" class="w-10 h-10 rounded-xl bg-slate-50 text-slate-500 active:bg-slate-200 active:text-primary flex items-center justify-center transition-colors outline-none border border-slate-200 shadow-sm">
                         <i class="fa-solid fa-magnifying-glass text-sm"></i>
                     </button>
-                    <div id="header-dict-mobile-panel" style="top: calc(100% + 10px); left: 12px; right: 12px; max-width: 32rem; margin: 0 auto;" class="header-dict-panel hidden absolute bg-white rounded-2xl border border-slate-200 shadow-2xl p-3 z-[80]">
+                    <div id="header-dict-mobile-panel" style="top: calc(100% + 10px); left: 12px; right: 12px; max-width: 32rem; margin: 0 auto;" class="header-dict-panel hidden absolute bg-white rounded-2xl border border-slate-200 shadow-2xl p-3 z-[90]">
                         <div class="relative flex items-center">
                             <input id="header-dict-mobile-search"
                                 oninput="dashDictSearchDebounced('header-dict-mobile-search','header-dict-mobile-dropdown','header-dict-mobile-clear')"
@@ -3747,7 +3800,7 @@ window.addEventListener('error', function(e) {
                 <button aria-label="Tra từ điển" onclick="toggleHeaderDictSearch('header-dict-desktop-panel','header-dict-desktop-search')" class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition-all outline-none flex items-center justify-center shadow-sm">
                     <i class="fa-solid fa-magnifying-glass text-sm"></i>
                 </button>
-                <div id="header-dict-desktop-panel" style="top: calc(100% + 28px); width: min(480px, 92vw);" class="header-dict-panel hidden absolute right-0 bg-white rounded-2xl border border-slate-200 shadow-2xl p-3 z-[80]">
+                <div id="header-dict-desktop-panel" style="top: calc(100% + 28px); width: min(480px, 92vw);" class="header-dict-panel hidden absolute right-0 bg-white rounded-2xl border border-slate-200 shadow-2xl p-3 z-[90]">
                     <div class="relative flex items-center">
                         <input id="header-dict-desktop-search"
                             oninput="dashDictSearchDebounced('header-dict-desktop-search','header-dict-desktop-dropdown','header-dict-desktop-clear')"
@@ -3882,7 +3935,7 @@ window.addEventListener('error', function(e) {
                                     <span class="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-clock-rotate-left"></i></span>
                                     <h3 class="font-black text-white text-[15px]">Tiếp tục học</h3>
                                 </div>
-                                <div id="dash-resume">
+                                <div id="dash-resume" class="min-h-[84px]">
                                     <div class="text-sm text-white/80 py-2">Chưa có bài học nào gần đây.</div>
                                 </div>
                             </div>
@@ -4015,7 +4068,7 @@ window.addEventListener('error', function(e) {
                                 </div>
                                 <button onclick="switchTab('vocab')" class="text-primary text-xs font-bold hover:underline shrink-0">Tất cả từ vựng</button>
                             </div>
-                            <div id="dash-roadmap" class="flex flex-col gap-5">
+                            <div id="dash-roadmap" class="flex flex-col gap-5 min-h-[240px]">
                                 <div class="text-sm text-slate-400 py-4 text-center">Đang tải giáo trình…</div>
                             </div>
                         </section>
@@ -4033,7 +4086,7 @@ window.addEventListener('error', function(e) {
                                 </div>
                                 <button onclick="switchTab('shadowing')" class="text-violet-500 text-xs font-black hover:underline shrink-0">Xem tất cả <i class="fa-solid fa-arrow-right text-[9px]"></i></button>
                             </div>
-                            <div id="dash-shadowing-list" class="relative z-10 flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 custom-scrollbar snap-x snap-mandatory">
+                            <div id="dash-shadowing-list" class="relative z-10 flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 custom-scrollbar snap-x snap-mandatory min-h-[168px]">
                                 <div class="text-sm text-slate-400 py-6 w-full text-center">Đang tải video…</div>
                             </div>
                         </section>
@@ -4533,7 +4586,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.20" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4693,7 +4746,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.20" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -4864,16 +4917,17 @@ window.addEventListener('error', function(e) {
         
         let html = '';
         if (window.__isCustomVocabActive) {
+            const safeCustomTitle = String(window.__customVocabTitle || 'Chủ đề').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             html += `
             <div class="mb-4 flex items-center justify-between gap-3 bg-gradient-to-r from-primary/10 to-amber-500/10 border border-primary/20 rounded-2xl p-3.5 sm:p-4 shadow-sm">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center text-xs shrink-0 shadow-sm"><i class="fa-solid fa-book-bookmark"></i></span>
                     <div class="min-w-0">
                         <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sổ tay từ vựng</div>
-                        <div class="text-sm sm:text-base font-black text-slate-800 truncate">${window.__customVocabTitle || 'Chủ đề'} (${filteredVocabData.length} từ)</div>
+                        <div class="text-sm sm:text-base font-black text-slate-800 truncate">${safeCustomTitle} (${filteredVocabData.length} từ)</div>
                     </div>
                 </div>
-                <button type="button" onclick="switchTab('vocab-notebook-hub')" class="px-3.5 py-1.5 rounded-xl bg-white text-primary hover:bg-primary hover:text-white border border-primary/20 text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 shadow-xs">
+                <button type="button" onclick="switchTab('vocab-notebook-hub')" class="px-3.5 py-1.5 rounded-xl bg-white text-primary hover:bg-primary hover:text-white border border-primary/20 text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 shadow-sm">
                     <i class="fa-solid fa-arrow-left"></i> <span>Quay lại sổ tay</span>
                 </button>
             </div>`;
@@ -4924,7 +4978,7 @@ window.addEventListener('error', function(e) {
                                 <div class="text-xs sm:text-sm text-primary mb-1 font-bold tracking-wide">${ex.examples_pinyin}</div>
                                 <div class="text-[11px] sm:text-sm text-slate-600 font-medium">${ex.examples_translation}</div>
                             </div>
-                            <button class="bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all w-8 h-8 sm:w-10 sm:h-10 rounded-full shrink-0 mt-0.5 sm:mt-1 flex items-center justify-center outline-none border-0 shadow-xs" data-text="${encodeURIComponent(safeTextEx)}" onpointerenter="if(typeof preloadAudio==='function')preloadAudio(ttsLocalPath(decodeURIComponent(this.getAttribute('data-text'))))" onclick="playTTS(this.getAttribute('data-text'), event)" title="Nghe câu ví dụ">
+                            <button class="bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all w-8 h-8 sm:w-10 sm:h-10 rounded-full shrink-0 mt-0.5 sm:mt-1 flex items-center justify-center outline-none border-0 shadow-sm" data-text="${encodeURIComponent(safeTextEx)}" onpointerenter="if(typeof preloadAudio==='function')preloadAudio(ttsLocalPath(decodeURIComponent(this.getAttribute('data-text'))))" onclick="playTTS(this.getAttribute('data-text'), event)" title="Nghe câu ví dụ">
                                 <i class="fa-solid fa-volume-high text-xs sm:text-sm pointer-events-none transition-transform"></i>
                             </button>
                         </div>`;
@@ -5085,8 +5139,9 @@ window.addEventListener('error', function(e) {
                 });
                 const firstLine = (ctx.lines && ctx.lines[0]) ? ctx.lines[0].line : '';
                 const canJump = ctx.book_id && ctx.lesson_id && typeof window.tdJumpToLesson === 'function';
+                const attrEsc = (s) => esc(s).replace(/"/g, '&quot;');
                 html += `<div class="border border-amber-100 bg-white rounded-xl p-3 sm:p-4 mb-2 last:mb-0 ${canJump ? 'cursor-pointer hover:bg-amber-50/60 active:scale-[0.99] transition-all' : ''}"
-                    ${canJump ? `onclick="window.tdJumpToLesson(${ctx.book_id}, ${ctx.lesson_id}, ${ctx.content_id}, ${JSON.stringify(firstLine)})"` : ''}>
+                    ${canJump ? `data-book="${attrEsc(ctx.book_id)}" data-lesson="${attrEsc(ctx.lesson_id)}" data-content="${attrEsc(ctx.content_id || '')}" data-line="${attrEsc(firstLine)}" onclick="window.tdJumpFromEl ? window.tdJumpFromEl(this) : window.tdJumpToLesson(this.dataset.book, this.dataset.lesson, this.dataset.content, this.dataset.line)"` : ''}>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <div class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">${esc(ctx.title || 'Hội thoại')}</div>
                         ${canJump ? '<i class="fa-solid fa-arrow-up-right-from-square text-amber-400 text-[10px]"></i>' : ''}
@@ -5246,7 +5301,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.20" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5271,24 +5326,24 @@ window.addEventListener('error', function(e) {
         <p id="write-def" class="text-lg sm:text-2xl md:text-3xl font-black text-primary drop-shadow-sm tracking-normal sm:tracking-wider break-words px-1 sm:px-2 leading-snug">
             nghĩa tiếng việt
         </p>
-        <div class="mt-2 sm:mt-4 flex items-center justify-between bg-slate-50/90 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl border border-slate-200 w-full max-w-md mx-auto shadow-2xs">
-            <button type="button" onclick="togglePinyinVisibility(event); event.stopPropagation();" id="write-pinyin-toggle" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 text-slate-500 hover:text-primary active:bg-slate-100 active:scale-95 flex items-center justify-center transition-all border border-slate-200 shadow-2xs cursor-pointer outline-none" title="Ẩn/hiện pinyin (Alt+P)">
+        <div class="mt-2 sm:mt-4 flex items-center justify-between bg-slate-50/90 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl border border-slate-200 w-full max-w-md mx-auto shadow-sm">
+            <button type="button" onclick="togglePinyinVisibility(event); event.stopPropagation();" id="write-pinyin-toggle" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 text-slate-500 hover:text-primary active:bg-slate-100 active:scale-95 flex items-center justify-center transition-all border border-slate-200 shadow-sm cursor-pointer outline-none" title="Ẩn/hiện pinyin (Alt+P)">
                 <i class="fa-solid fa-eye text-sm sm:text-base pointer-events-none transition-transform"></i>
             </button>
             <p id="write-pinyin" onclick="playWritingTTS(event)" class="flex-1 text-center text-xs sm:text-base md:text-lg text-slate-600 font-medium leading-relaxed px-2 select-none cursor-pointer hover:text-primary transition-colors" title="Bấm để nghe phát âm">pinyin</p>
-            <button type="button" id="write-tts-btn" onclick="playWritingTTS(event); event.stopPropagation();" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 shadow-2xs cursor-pointer outline-none" title="Nghe phát âm (Alt+S)">
+            <button type="button" id="write-tts-btn" onclick="playWritingTTS(event); event.stopPropagation();" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 shadow-sm cursor-pointer outline-none" title="Nghe phát âm (Alt+S)">
                 <i class="fa-solid fa-volume-high text-sm sm:text-base pointer-events-none transition-transform"></i>
             </button>
         </div>
     </div>
     
-    <div class="w-full max-w-xl mx-auto mb-2 sm:mb-3 px-3 py-2 bg-slate-50/90 border border-slate-200/80 rounded-xl sm:rounded-2xl flex items-center justify-between text-[11px] sm:text-xs text-slate-500 shadow-2xs">
+    <div class="w-full max-w-xl mx-auto mb-2 sm:mb-3 px-3 py-2 bg-slate-50/90 border border-slate-200/80 rounded-xl sm:rounded-2xl flex items-center justify-between text-[11px] sm:text-xs text-slate-500 shadow-sm">
         <span class="flex items-center gap-1.5 sm:gap-2 font-medium">
             <i class="fa-solid fa-keyboard text-primary text-xs sm:text-sm"></i>
             <span>Cần gõ <strong id="write-target-len" class="text-primary font-bold">--</strong> chữ Hán</span>
         </span>
         <div class="flex items-center gap-1.5 sm:gap-2">
-            <button type="button" onclick="showWritingHint()" class="text-amber-700 hover:text-amber-800 font-semibold text-[11px] sm:text-xs inline-flex items-center gap-1.5 px-3 py-1 sm:px-3 sm:py-1.5 bg-amber-50 hover:bg-amber-100 rounded-lg sm:rounded-xl border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer" title="Xem gợi ý (Alt+H)">
+            <button type="button" onclick="showWritingHint()" class="text-amber-700 hover:text-amber-800 font-semibold text-[11px] sm:text-xs inline-flex items-center gap-1.5 px-3 py-1 sm:px-3 sm:py-1.5 bg-amber-50 hover:bg-amber-100 rounded-lg sm:rounded-xl border border-amber-200 shadow-sm transition-all active:scale-95 cursor-pointer" title="Xem gợi ý (Alt+H)">
                 <i class="fa-solid fa-lightbulb text-amber-500 text-[11px] sm:text-xs"></i> Gợi ý
             </button>
         </div>
@@ -5319,7 +5374,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.20" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5329,7 +5384,7 @@ window.addEventListener('error', function(e) {
                 <!-- Top Action & Setting Bar -->
                 <div class="w-full flex items-center justify-between gap-2 px-1 mb-3.5 flex-nowrap">
                     <!-- Word counter -->
-                    <div class="bg-white rounded-full sm:rounded-[20px] px-3 py-1.5 sm:px-6 sm:py-2.5 shadow-xs sm:shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center shrink-0 tracking-wide">
+                    <div class="bg-white rounded-full sm:rounded-[20px] px-3 py-1.5 sm:px-6 sm:py-2.5 shadow-sm sm:shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center shrink-0 tracking-wide">
                         <span id="ws-counter" class="text-primary text-xs sm:text-base mr-1 font-black">0 / 0</span> TỪ
                     </div>
 
@@ -5385,12 +5440,12 @@ window.addEventListener('error', function(e) {
 
                             <!-- Top Badges inside Canvas -->
                             <div class="absolute top-2.5 left-3 z-20 pointer-events-none">
-                                <span id="ws-char-pos-badge" class="text-[10px] sm:text-[11px] font-bold text-slate-400 bg-white/90 backdrop-blur-xs px-2 py-0.5 rounded-full border border-slate-100 shadow-2xs">
+                                <span id="ws-char-pos-badge" class="text-[10px] sm:text-[11px] font-bold text-slate-400 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-slate-100 shadow-sm">
                                     Chữ 1/1
                                 </span>
                             </div>
                             <div class="absolute top-2.5 right-3 z-20 pointer-events-none">
-                                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-white/90 backdrop-blur-xs px-2 py-0.5 rounded-full border border-slate-100 shadow-2xs">
+                                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-slate-100 shadow-sm">
                                     Nét <span id="ws-stroke-current" class="text-primary font-bold">0</span>/<span id="ws-stroke-total">0</span>
                                 </span>
                             </div>
@@ -5417,19 +5472,19 @@ window.addEventListener('error', function(e) {
                         <!-- Tầng 1: 3 nút thao tác chính (Xem nét, Tập viết, Gợi ý) -->
                         <div class="flex items-center justify-center gap-2 sm:gap-2.5 w-full">
                             <!-- Xem nét (Animate) -->
-                            <button onclick="wsAnimate()" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all active:scale-95 shadow-2xs cursor-pointer" title="Xem thứ tự viết các nét">
+                            <button onclick="wsAnimate()" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all active:scale-95 shadow-sm cursor-pointer" title="Xem thứ tự viết các nét">
                                 <i class="fa-solid fa-play text-primary text-xs sm:text-sm"></i>
                                 <span>Xem nét</span>
                             </button>
 
                             <!-- Tập viết (Quiz / Viết lại) -->
-                            <button onclick="wsStartQuiz()" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold bg-primary text-white hover:bg-primary/90 transition-all active:scale-95 shadow-xs cursor-pointer" title="Bắt đầu viết chữ trên ô">
+                            <button onclick="wsStartQuiz()" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold bg-primary text-white hover:bg-primary/90 transition-all active:scale-95 shadow-sm cursor-pointer" title="Bắt đầu viết chữ trên ô">
                                 <i class="fa-solid fa-pen-nib text-xs sm:text-sm"></i>
                                 <span>Tập viết</span>
                             </button>
 
                             <!-- Gợi ý nét tiếp theo -->
-                            <button onclick="wsShowHint()" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 transition-all active:scale-95 shadow-2xs cursor-pointer" title="Gợi ý hoặc bỏ qua nét này">
+                            <button onclick="wsShowHint()" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 transition-all active:scale-95 shadow-sm cursor-pointer" title="Gợi ý hoặc bỏ qua nét này">
                                 <i class="fa-solid fa-lightbulb text-amber-500 text-xs sm:text-sm"></i>
                                 <span>Gợi ý</span>
                             </button>
@@ -5438,18 +5493,18 @@ window.addEventListener('error', function(e) {
                         <!-- Tầng 2: 3 nút công cụ (Nét mờ kích thước chữ như cũ, Làm lại, Loa phát âm) -->
                         <div class="flex items-center justify-center gap-2 sm:gap-2.5 w-full mt-2.5 sm:mt-3">
                             <!-- Nét mờ (Toggle Outline) - Kích thước chuẩn như cũ -->
-                            <button id="ws-btn-outline" onclick="wsToggleOutline(event)" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-primary transition-all active:scale-95 shadow-2xs cursor-pointer shrink-0" title="Hiện hoặc ẩn nét mờ hướng dẫn">
+                            <button id="ws-btn-outline" onclick="wsToggleOutline(event)" class="h-9 sm:h-10 flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-primary transition-all active:scale-95 shadow-sm cursor-pointer shrink-0" title="Hiện hoặc ẩn nét mờ hướng dẫn">
                                 <i id="ws-outline-icon" class="fa-solid fa-eye text-primary text-xs sm:text-sm"></i>
                                 <span>Nét mờ</span>
                             </button>
 
                             <!-- Xóa viết lại (Làm lại) -->
-                            <button id="ws-btn-reset" onclick="wsResetCurrentChar(event)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all flex items-center justify-center active:scale-95 shadow-2xs cursor-pointer shrink-0" title="Xóa để viết lại chữ này">
+                            <button id="ws-btn-reset" onclick="wsResetCurrentChar(event)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all flex items-center justify-center active:scale-95 shadow-sm cursor-pointer shrink-0" title="Xóa để viết lại chữ này">
                                 <i class="fa-solid fa-rotate-left text-sm sm:text-base"></i>
                             </button>
 
                             <!-- Phát âm từ (Nút Loa - nằm bên phải nút Làm lại) -->
-                            <button id="ws-word-audio-btn" onclick="wsSpeakCurrentWord(event)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all flex items-center justify-center shadow-2xs cursor-pointer shrink-0 outline-none border-0" title="Nghe phát âm từ này">
+                            <button id="ws-word-audio-btn" onclick="wsSpeakCurrentWord(event)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all flex items-center justify-center shadow-sm cursor-pointer shrink-0 outline-none border-0" title="Nghe phát âm từ này">
                                 <i class="fa-solid fa-volume-high text-sm sm:text-base pointer-events-none transition-transform"></i>
                             </button>
                         </div>
@@ -5457,11 +5512,11 @@ window.addEventListener('error', function(e) {
 
                     <!-- Navigation Row: Cân đối khoảng cách trên dưới đồng đều với đường kẻ -->
                     <div class="flex items-center justify-between w-full mt-3 sm:mt-3.5 pt-3 sm:pt-3.5 border-t border-slate-100 gap-2.5 sm:gap-4">
-                        <button onclick="wsPrevWord()" class="group flex-1 flex items-center justify-center gap-2 h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all shadow-2xs active:bg-slate-100 active:scale-[0.98] cursor-pointer outline-none" title="Từ trước (hoặc phím ←)">
+                        <button onclick="wsPrevWord()" class="group flex-1 flex items-center justify-center gap-2 h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all shadow-sm active:bg-slate-100 active:scale-[0.98] cursor-pointer outline-none" title="Từ trước (hoặc phím ←)">
                             <i class="fa-solid fa-arrow-left text-xs sm:text-sm transition-transform group-hover:-translate-x-1"></i>
                             <span>Từ trước</span>
                         </button>
-                        <button onclick="wsNextWord()" class="group flex-1 flex items-center justify-center gap-2 h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-primary hover:bg-primaryDark text-white text-xs sm:text-sm font-bold transition-all shadow-xs hover:shadow-sm active:scale-[0.98] cursor-pointer outline-none" title="Từ tiếp theo (hoặc phím →)">
+                        <button onclick="wsNextWord()" class="group flex-1 flex items-center justify-center gap-2 h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-primary hover:bg-primaryDark text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:shadow-sm active:scale-[0.98] cursor-pointer outline-none" title="Từ tiếp theo (hoặc phím →)">
                             <span>Từ tiếp theo</span>
                             <i class="fa-solid fa-arrow-right text-xs sm:text-sm transition-transform group-hover:translate-x-1"></i>
                         </button>
@@ -5485,15 +5540,15 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.20" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
-        <button type="button" id="quiz-counter-btn" onclick="openRestartQuizModal()" title="Bấm để làm lại bài trắc nghiệm từ đầu" class="bg-white rounded-full sm:rounded-[20px] px-2.5 py-1 sm:px-5 sm:py-2.5 shadow-xs sm:shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center shrink-0 tracking-wide cursor-pointer hover:bg-slate-50 hover:border-slate-200 active:scale-95 transition-all select-none group outline-none">
+        <button type="button" id="quiz-counter-btn" onclick="openRestartQuizModal()" title="Bấm để làm lại bài trắc nghiệm từ đầu" class="bg-white rounded-full sm:rounded-[20px] px-2.5 py-1 sm:px-5 sm:py-2.5 shadow-sm sm:shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center shrink-0 tracking-wide cursor-pointer hover:bg-slate-50 hover:border-slate-200 active:scale-95 transition-all select-none group outline-none">
             <span id="quiz-counter" class="text-primary text-xs sm:text-base mr-1 sm:mr-1.5 font-bold group-hover:underline">0 / 0</span> CÂU
             <i class="fa-solid fa-rotate-right ml-1 sm:ml-1.5 text-[9px] sm:text-xs text-slate-400 group-hover:text-primary group-hover:rotate-180 transition-transform duration-300"></i>
         </button>
-        <span class="text-[11px] sm:text-sm font-black text-td-green bg-td-green/10 px-2 py-1 sm:px-4 sm:py-2.5 rounded-full sm:rounded-[20px] border border-td-green/20 shadow-xs sm:shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <span class="text-[11px] sm:text-sm font-black text-td-green bg-td-green/10 px-2 py-1 sm:px-4 sm:py-2.5 rounded-full sm:rounded-[20px] border border-td-green/20 shadow-sm sm:shadow-sm flex items-center gap-1 sm:gap-1.5 shrink-0">
             <i class="fa-solid fa-star text-td-yellow text-[10px] sm:text-sm"></i> <span id="quiz-score-value">0</span>
         </span>
         <button id="quiz-autoread-toggle" onclick="toggleQuizAutoRead(event)" class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all bg-slate-100 text-slate-500 hover:opacity-80 shrink-0 outline-none">
@@ -5858,7 +5913,7 @@ window.addEventListener('error', function(e) {
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3.5" id="quiz-options">${optionsHtml}</div>
             <div class="mt-4 sm:mt-6 flex items-center justify-between gap-3 min-h-[50px] sm:min-h-[56px]" id="quiz-bottom-bar">
-                <button id="quiz-tts-btn" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all shadow-xs flex items-center justify-center shrink-0 outline-none border-0" data-text="${encodeURIComponent(safeTextQ)}" onclick="playTTS(this.getAttribute('data-text'), event)" title="Phát âm">
+                <button id="quiz-tts-btn" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all shadow-sm flex items-center justify-center shrink-0 outline-none border-0" data-text="${encodeURIComponent(safeTextQ)}" onclick="playTTS(this.getAttribute('data-text'), event)" title="Phát âm">
                     <i class="fa-solid fa-volume-high text-xl sm:text-2xl pointer-events-none transition-transform"></i>
                 </button>
                 <div class="hidden flex-1 animate-fade-in" id="quiz-next-btn">
@@ -6491,7 +6546,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.19') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.20') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -6913,7 +6968,7 @@ window.addEventListener('error', function(e) {
         if (container && (!container.children || container.children.length === 0)) {
             container.innerHTML = `
                 <div class="text-center py-16 px-4 animate-fade-in">
-                    <div class="inline-block w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-3"></div>
+                    <div class="inline-block w-8 h-8 border-[3px] border-primary border-t-transparent rounded-full animate-spin mb-3"></div>
                     <div class="text-sm font-bold text-slate-600">Đang nạp bài khóa...</div>
                 </div>`;
         }
@@ -7113,7 +7168,7 @@ window.addEventListener('error', function(e) {
                 html += `</div>`;
                 if (viStr) {
                     html += `
-                    <div id="trans-${pIdx}" class="trans-text hidden mt-3.5 p-3.5 sm:p-4 rounded-xl bg-slate-50 border-l-4 border-primary text-slate-700 text-[14px] sm:text-[15px] md:text-[16px] font-medium not-italic leading-relaxed shadow-xs">
+                    <div id="trans-${pIdx}" class="trans-text hidden mt-3.5 p-3.5 sm:p-4 rounded-xl bg-slate-50 border-l-4 border-primary text-slate-700 text-[14px] sm:text-[15px] md:text-[16px] font-medium not-italic leading-relaxed shadow-sm">
                         ${viStr}
                     </div>`;
                 }
@@ -7147,7 +7202,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.19') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.20') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -7977,7 +8032,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.20" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8358,7 +8413,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.20" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8468,7 +8523,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.20" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8539,7 +8594,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.20" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -8705,7 +8760,7 @@ window.addEventListener('error', function(e) {
                             </div>
                         </div>
                         <!-- Phím tắt nhanh trên máy tính -->
-                        <div class="hidden xl:flex items-center gap-2 bg-white/80 border border-slate-200 rounded-full px-3 py-1 text-[11px] text-slate-500 shadow-2xs shrink-0 select-none">
+                        <div class="hidden xl:flex items-center gap-2 bg-white/80 border border-slate-200 rounded-full px-3 py-1 text-[11px] text-slate-500 shadow-sm shrink-0 select-none">
                             <span class="text-slate-400 font-bold"><i class="fa-regular fa-keyboard mr-1"></i>Phím tắt:</span>
                             <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.2 text-[9px] font-bold font-mono bg-slate-100 border border-slate-200 rounded text-slate-700">Space</kbd> Phát</span>
                             <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.2 text-[9px] font-bold font-mono bg-slate-100 border border-slate-200 rounded text-slate-700">R</kbd> Thu âm</span>
@@ -8893,7 +8948,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.20" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -8980,7 +9035,7 @@ window.addEventListener('error', function(e) {
                     <span id="dict-lesson-count" class="text-xs font-bold text-white bg-primary rounded-full px-2 py-0.5">0</span>
                 </div>
                 <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-                    <button id="dict-btn-filter-all" onclick="dictFilterType('all')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-primary shadow-xs transition-all">Tất cả</button>
+                    <button id="dict-btn-filter-all" onclick="dictFilterType('all')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-primary shadow-sm transition-all">Tất cả</button>
                     <button id="dict-btn-filter-dialogue" onclick="dictFilterType('dialogue')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-primary transition-all">Hội thoại</button>
                     <button id="dict-btn-filter-paragraph" onclick="dictFilterType('paragraph')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-primary transition-all">Bài khóa</button>
                 </div>
@@ -9014,7 +9069,7 @@ window.addEventListener('error', function(e) {
                             </div>
                         </div>
                         <!-- Phím tắt nhanh trên máy tính -->
-                        <div class="hidden xl:flex items-center gap-2 bg-white/80 border border-slate-200 rounded-full px-3 py-1 text-[11px] text-slate-500 shadow-2xs shrink-0 select-none">
+                        <div class="hidden xl:flex items-center gap-2 bg-white/80 border border-slate-200 rounded-full px-3 py-1 text-[11px] text-slate-500 shadow-sm shrink-0 select-none">
                             <span class="text-slate-400 font-bold"><i class="fa-regular fa-keyboard mr-1"></i>Phím tắt:</span>
                             <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.2 text-[9px] font-bold font-mono bg-slate-100 border border-slate-200 rounded text-slate-700">Space</kbd> Phát</span>
                             <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.2 text-[9px] font-bold font-mono bg-slate-100 border border-slate-200 rounded text-slate-700">←/→</kbd> Câu</span>
@@ -9105,7 +9160,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.19" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.20" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -10680,7 +10735,7 @@ window.addEventListener('error', function(e) {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js';
+            sc.src = 'static/js/opencc-full.js?v=3.0.20';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -10761,7 +10816,7 @@ window.addEventListener('error', function(e) {
                 if (key in optMap) {
                     e.preventDefault();
                     const idx = optMap[key];
-                    const optBtns = document.querySelectorAll('#test-running-modal [onclick^="selectOption"]');
+                    const optBtns = document.querySelectorAll('#exam-mode [onclick^="selectExamOption"]');
                     if (optBtns && optBtns[idx]) optBtns[idx].click();
                     return;
                 }
@@ -11659,15 +11714,11 @@ window.addEventListener('error', function(e) {
 
 
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-
             const navBtn = document.getElementById(`nav-${tabName}`);
-
             if (navBtn) navBtn.classList.add('active');
-            if (typeof updateSidebarNavPill === 'function') updateSidebarNavPill(tabName);
 
-            // Bottom nav mobile: đồng bộ trạng thái active & Apple Dynamic Pill
+            // Bottom nav mobile: đồng bộ trạng thái active
             document.querySelectorAll('.mnav-item').forEach(el => el.classList.toggle('active', el.dataset.mnav === tabName));
-            if (typeof updateMnavPill === 'function') updateMnavPill(tabName);
 
             // Nút cài ứng dụng luôn hiện ở trang chủ (dashboard) trên mobile/desktop, trừ khi đang chạy trong PWA/Desktop App
             const sidebarInstallBtn = document.getElementById('pwa-sidebar-install');
@@ -11699,6 +11750,7 @@ window.addEventListener('error', function(e) {
                 }
             }
 
+            let activeViewEl = null;
             views.forEach(v => {
 
                 const el = document.getElementById(`view-${v}`);
@@ -11707,15 +11759,11 @@ window.addEventListener('error', function(e) {
 
                     if (v === tabName) {
 
-                        el.classList.remove('hidden');
+                        el.classList.remove('hidden', 'animate-fade-in');
 
                         if (v === 'karaoke') el.classList.add('flex');
 
-                        
-
-                        if (!isInitial && !window.__lessonSwitchAnim) {
-                            el.classList.add('animate-fade-in');
-                        }
+                        activeViewEl = el;
 
                     } else {
 
@@ -11724,6 +11772,22 @@ window.addEventListener('error', function(e) {
 
                         if (v === 'writing') {
                             if (typeof cleanupWritingStudio === 'function') cleanupWritingStudio();
+                        }
+
+                        if (v === 'quiz') {
+                            if (typeof quizTimeout !== 'undefined' && quizTimeout) { clearTimeout(quizTimeout); quizTimeout = null; }
+                        }
+
+                        if (v === 'listening') {
+                            if (typeof typingTimeout !== 'undefined' && typingTimeout) { clearTimeout(typingTimeout); typingTimeout = null; }
+                        }
+
+                        if (v === 'bo-thu') {
+                            if (typeof window.radCleanup === 'function') window.radCleanup();
+                        }
+
+                        if (v === 'dict-lookup') {
+                            if (typeof window.dictCleanupView === 'function') window.dictCleanupView();
                         }
 
                         if (v === 'karaoke') {
@@ -11753,13 +11817,14 @@ window.addEventListener('error', function(e) {
                             if (typeof window.dictStopAll === 'function') window.dictStopAll();
                         }
 
-                        el.classList.remove('animate-fade-in');
-
                     }
 
                 }
 
             });
+
+            if (typeof updateSidebarNavPill === 'function') updateSidebarNavPill(tabName);
+            if (typeof updateMnavPill === 'function') updateMnavPill(tabName);
 
 
 
@@ -11836,8 +11901,9 @@ window.addEventListener('error', function(e) {
 
                     if (needReload && lid && typeof loadVocabulariesAndContent === 'function') {
                         loadVocabulariesAndContent(lid).then(() => {
+                            if (_tabSeq !== window.__switchTabSeq || window.currentTab !== 'vocab') return;
                             if (typeof renderVocabList === 'function') renderVocabList();
-                        });
+                        }).catch(() => {});
                     } else if (!lid && les && les.options.length <= 1 && !window.__resumeLoading && !window.__loadingBooksAll) {
                         if (typeof loadBooksAll === 'function') loadBooksAll();
                     } else if (typeof renderVocabList === 'function') {
@@ -11885,8 +11951,9 @@ window.addEventListener('error', function(e) {
                 const lid = les ? les.value : null;
                 if (lid && String(window.__lastLoadedLessonId) !== String(lid) && typeof loadVocabulariesAndContent === 'function') {
                     loadVocabulariesAndContent(lid).then(() => {
+                        if (_tabSeq !== window.__switchTabSeq || window.currentTab !== 'writing') return;
                         if (typeof initWritingStudio === 'function') initWritingStudio();
-                    });
+                    }).catch(() => {});
                 } else if (typeof initWritingStudio === 'function') {
                     initWritingStudio();
                 }
@@ -11897,8 +11964,9 @@ window.addEventListener('error', function(e) {
                 const lid = les ? les.value : null;
                 if (lid && String(window.__lastLoadedLessonId) !== String(lid) && typeof loadVocabulariesAndContent === 'function') {
                     loadVocabulariesAndContent(lid).then(() => {
+                        if (_tabSeq !== window.__switchTabSeq || window.currentTab !== 'listening') return;
                         if (typeof initWriting === 'function') initWriting();
-                    });
+                    }).catch(() => {});
                 } else if (typeof initWriting === 'function') {
                     initWriting();
                 }
@@ -11917,9 +11985,10 @@ window.addEventListener('error', function(e) {
 
                 if (needReload && lid && typeof loadVocabulariesAndContent === 'function') {
                     loadVocabulariesAndContent(lid).then(() => {
+                        if (_tabSeq !== window.__switchTabSeq || window.currentTab !== 'quiz') return;
                         window.__resetQuizSession = false;
                         if (typeof initQuiz === 'function') initQuiz();
-                    });
+                    }).catch(() => {});
                 } else {
                     const hasValidSession = !window.__resetQuizSession && 
                                             Array.isArray(quizQuestions) && 
@@ -11933,12 +12002,17 @@ window.addEventListener('error', function(e) {
                         document.getElementById('quiz-header')?.classList.remove('hidden');
                         document.getElementById('quiz-progress-track')?.classList.remove('hidden');
                         const qCont = document.getElementById('quiz-container');
-                        if (!qCont || !qCont.querySelector('#quiz-options')) {
+                        const curCharMode = (typeof charMode !== 'undefined') ? charMode : 'traditional';
+                        if (!qCont || !qCont.querySelector('#quiz-options') || window.__quizCharDirty || (window.__renderedQuizCharMode && window.__renderedQuizCharMode !== curCharMode)) {
+                            window.__quizCharDirty = false;
+                            window.__renderedQuizCharMode = curCharMode;
                             if (typeof renderQuizQuestion === 'function') renderQuizQuestion();
                         }
                     } else if (typeof initQuiz === 'function') {
                         // Bắt đầu mới hoặc khi vừa vào từ trang chủ / đổi bài
                         window.__resetQuizSession = false;
+                        window.__quizCharDirty = false;
+                        if (typeof charMode !== 'undefined') window.__renderedQuizCharMode = charMode;
                         initQuiz();
                     }
                 }
@@ -12022,13 +12096,9 @@ window.addEventListener('error', function(e) {
             }
             }; // end runTabWork
 
-            if (isInitial) {
-                runTabWork();
-            } else {
-                requestAnimationFrame(() => {
-                    if (_tabSeq !== window.__switchTabSeq) return;
-                    runTabWork();
-                });
+            runTabWork();
+            if (!isInitial && !window.__lessonSwitchAnim && activeViewEl) {
+                activeViewEl.classList.add('animate-fade-in');
             }
 
         }
@@ -12493,52 +12563,43 @@ window.addEventListener('error', function(e) {
             const examActiveNow = document.getElementById('exam-mode') && !document.getElementById('exam-mode').classList.contains('hidden') && ((typeof isExamRunning !== 'undefined' && isExamRunning) || (typeof isReviewMode !== 'undefined' && isReviewMode));
 
             if (examActiveNow) {
-
                 if (typeof renderExamQuestion === 'function') renderExamQuestion(true);
-
                 return;
-
             }
 
+            const curTab = window.currentTab || '';
             if (typeof vocabData !== 'undefined' && vocabData.length > 0) {
-
-                if(typeof renderVocabList === 'function') renderVocabList();
-
-                if(typeof updateFlashcardUI === 'function') updateFlashcardUI();
-
-                if (document.getElementById('view-quiz') && !document.getElementById('view-quiz').classList.contains('hidden') && typeof quizQuestions !== 'undefined' && quizQuestions.length > 0 && typeof renderQuizQuestion === 'function') renderQuizQuestion();
-
-                if (document.getElementById('view-listening') && !document.getElementById('view-listening').classList.contains('hidden')) {
-
+                if (curTab === 'vocab' && typeof renderVocabList === 'function') renderVocabList();
+                if (curTab === 'flashcard' && typeof updateFlashcardUI === 'function') updateFlashcardUI();
+                if (curTab === 'quiz') {
+                    if (typeof quizQuestions !== 'undefined' && quizQuestions.length > 0 && typeof renderQuizQuestion === 'function') {
+                        window.__quizCharDirty = false;
+                        window.__renderedQuizCharMode = charMode;
+                        renderQuizQuestion();
+                    }
+                } else {
+                    window.__quizCharDirty = true;
+                }
+                if (curTab === 'listening') {
                     const ti = document.getElementById('typing-input');
-
-                    if(ti) ti.value = '';
-
+                    if (ti) ti.value = '';
                     const tf = document.getElementById('typing-feedback');
-
-                    if(tf) tf.classList.add('opacity-0');
-
+                    if (tf) tf.classList.add('opacity-0');
                 }
-
             }
 
-            if (document.getElementById('view-karaoke') && !document.getElementById('view-karaoke').classList.contains('hidden') && typeof rawKaraokeData !== 'undefined' && rawKaraokeData.length > 0 && typeof renderKaraokeContent === 'function') {
-
+            if (curTab === 'karaoke' && typeof rawKaraokeData !== 'undefined' && rawKaraokeData.length > 0 && typeof renderKaraokeContent === 'function') {
                 renderKaraokeContent(typeof currentKaraokeIdx !== 'undefined' ? currentKaraokeIdx : 0);
-
             }
 
-            if (document.querySelector('.nav-item.active') && document.querySelector('.nav-item.active').id === 'nav-srs' && typeof loadSrsDashboard === 'function') loadSrsDashboard();
+            if (curTab === 'srs' && typeof loadSrsDashboard === 'function') loadSrsDashboard();
 
-            if (window.dictCurrentEntry && typeof renderDictLookupDetail === 'function') {
-                const dictView = document.getElementById('view-dict-lookup');
-                if (dictView && !dictView.classList.contains('hidden')) {
-                    renderDictLookupDetail(window.dictCurrentEntry);
-                }
+            if (curTab === 'dict-lookup' && window.dictCurrentEntry && typeof renderDictLookupDetail === 'function') {
+                renderDictLookupDetail(window.dictCurrentEntry);
             }
 
-            if (document.getElementById('view-writing') && !document.getElementById('view-writing').classList.contains('hidden')) {
-                if (typeof updateWritingUI === 'function') updateWritingUI();
+            if (curTab === 'writing' && typeof updateWritingUI === 'function') {
+                updateWritingUI();
             }
 
         }
@@ -13313,6 +13374,11 @@ window.addEventListener('error', function(e) {
             if (typeof openDashLesson === 'function') openDashLesson(bookId, lessonId, 'karaoke');
         }
         window.tdJumpToLesson = tdJumpToLesson;
+        window.tdJumpFromEl = function (el) {
+            if (!el) return;
+            const d = el.dataset || {};
+            tdJumpToLesson(d.book, d.lesson, d.content, d.line || '');
+        };
 
         async function openDashLesson(bookId, lessonId, module) {
             closeDashBookModal();
@@ -13582,17 +13648,24 @@ window.addEventListener('error', function(e) {
             if (!bookId) return;
             const mySeq = (window.__loadLessonsSeq = (window.__loadLessonsSeq || 0) + 1);
 
-            // Tự động kích hoạt nạp trước mô-đun giáo trình ngoại tuyến ngầm (0ms cho các bài kế tiếp)
-            try {
-                const bNum = parseInt(bookId, 10);
-                let curId = 1;
-                if (bNum >= 7 && bNum <= 10) curId = 2;
-                else if (bNum >= 11) curId = 3;
-                localStorage.setItem('hanzi_last_curriculum', String(curId));
-                if (window.HanziOffline && typeof window.HanziOffline.isCurriculumDownloaded === 'function' && !window.HanziOffline.isCurriculumDownloaded(curId)) {
-                    window.HanziOffline.syncCurriculum(curId).catch(() => {});
-                }
-            } catch(e) {}
+            // Tự động kích hoạt nạp trước mô-đun giáo trình ngoại tuyến ngầm (chờ IDB hydrate xong để tránh tải lại 8MB)
+            (async () => {
+                try {
+                    const bNum = parseInt(bookId, 10);
+                    let curId = 1;
+                    if (bNum >= 7 && bNum <= 10) curId = 2;
+                    else if (bNum >= 11) curId = 3;
+                    localStorage.setItem('hanzi_last_curriculum', String(curId));
+                    if (window.HanziOffline) {
+                        if (typeof window.HanziOffline.whenReady === 'function') {
+                            await window.HanziOffline.whenReady();
+                        }
+                        if (typeof window.HanziOffline.isCurriculumDownloaded === 'function' && !window.HanziOffline.isCurriculumDownloaded(curId)) {
+                            window.HanziOffline.syncCurriculum(curId).catch(() => {});
+                        }
+                    }
+                } catch(e) {}
+            })();
 
             if (bookId === '__topics__') {
 
@@ -13788,6 +13861,7 @@ window.addEventListener('error', function(e) {
 
             window.currentLessonId = parseInt(lessonId);
             window.__lastLoadedLessonId = String(lessonId);
+            window.__vocabLoadDone = false;
             if (typeof saveLastPosition === 'function' && !window.__resume) saveLastPosition();
             window.__resetFlashcardSession = true;
             window.__resetQuizSession = true;
@@ -13850,8 +13924,8 @@ window.addEventListener('error', function(e) {
             }
 
             let hadInstant = false;
-            if (instantVocab) {
-                vocabData = Array.isArray(instantVocab) ? instantVocab : [];
+            if (Array.isArray(instantVocab) && instantVocab.length > 0) {
+                vocabData = instantVocab;
                 filteredVocabData = [...vocabData];
                 if (typeof preloadLessonAudio === 'function') preloadLessonAudio(vocabData);
                 window._dictLoadedLessonId = String(lessonId);
@@ -13861,7 +13935,7 @@ window.addEventListener('error', function(e) {
                 rawKaraokeData = instantDiag;
                 window.rawKaraokeData = rawKaraokeData;
                 window._karaokeLoadedLessonId = String(lessonId);
-                hadInstant = true;
+                if (window.currentTab === 'karaoke') hadInstant = true;
             } else {
                 rawKaraokeData = [];
                 window.rawKaraokeData = [];
@@ -13870,6 +13944,7 @@ window.addEventListener('error', function(e) {
 
             // Hiển thị ngay lập tức không giật nháy nếu đã có sẵn trong cache/offline
             if (hadInstant) {
+                window.__vocabLoadDone = true;
                 refreshActiveLessonView();
             } else {
                 // Phản hồi tức thì: hiển thị khung chờ nhẹ để người dùng biết app đang tải
@@ -13910,10 +13985,12 @@ window.addEventListener('error', function(e) {
                         dataChanged = true;
                     }
                 }
+                window.__vocabLoadDone = true;
                 if (!hadInstant || dataChanged) {
                     refreshActiveLessonView();
                 }
             } catch (err) {
+                window.__vocabLoadDone = true;
                 if (!instantVocab) { vocabData = []; filteredVocabData = []; }
                 if (!instantDiag) { rawKaraokeData = []; window.rawKaraokeData = []; }
                 if (!hadInstant) {
@@ -13991,9 +14068,10 @@ window.addEventListener('error', function(e) {
 
             } finally {
 
-                btn.innerHTML = originalText;
-
-                btn.disabled = false;
+                if (btn) {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
 
             }
 
@@ -14368,12 +14446,17 @@ window.addEventListener('error', function(e) {
 
             window.addEventListener('load', () => {
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.19' : '/sw.js?v=3.0.19';
+                const swUrl = isGh ? 'sw.js?v=3.0.20' : '/sw.js?v=3.0.20';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {
                         console.log('[PWA] Service Worker registered:', reg.scope);
-                        reg.update();
+                        const scheduleUpdate = () => { try { reg.update(); } catch (e) {} };
+                        if ('requestIdleCallback' in window) {
+                            requestIdleCallback(scheduleUpdate, { timeout: 5000 });
+                        } else {
+                            setTimeout(scheduleUpdate, 3000);
+                        }
                     })
                     .catch((err) => {
                         console.warn('[PWA] Service Worker registration failed:', err);
@@ -14618,31 +14701,40 @@ window.addEventListener('error', function(e) {
         let startScrollTop = 0;
         let isHovering = false;
         let hideTimer = null;
+        let updateRafId = 0;
 
         function update() {
             const scrollH = main.scrollHeight;
             const clientH = main.clientHeight;
+            const topOffset = main.offsetTop + 4;
+            const scrollTop = main.scrollTop;
             if (scrollH <= clientH + 4) {
                 track.style.display = 'none';
                 return;
             }
-            track.style.display = 'flex';
-            const topOffset = main.offsetTop + 4;
             const availH = clientH - 8;
-            track.style.top = topOffset + 'px';
-            track.style.height = availH + 'px';
-
             const thumbH = Math.max(36, Math.min(availH * 0.8, (clientH / scrollH) * availH));
-            thumb.style.height = thumbH + 'px';
-
             const maxScroll = scrollH - clientH;
             const maxThumbTop = availH - thumbH;
-            const currentTop = maxScroll > 0 ? (main.scrollTop / maxScroll) * maxThumbTop : 0;
+            const currentTop = maxScroll > 0 ? (scrollTop / maxScroll) * maxThumbTop : 0;
+
+            track.style.display = 'flex';
+            track.style.top = topOffset + 'px';
+            track.style.height = availH + 'px';
+            thumb.style.height = thumbH + 'px';
             thumb.style.transform = `translateY(${currentTop}px)`;
         }
 
+        function scheduleUpdate() {
+            if (updateRafId) return;
+            updateRafId = requestAnimationFrame(() => {
+                updateRafId = 0;
+                update();
+            });
+        }
+
         function show(persist) {
-            update();
+            scheduleUpdate();
             track.style.opacity = '1';
             clearTimeout(hideTimer);
             if (!persist && !isDragging && !isHovering) {
@@ -14653,11 +14745,11 @@ window.addEventListener('error', function(e) {
         }
 
         main.addEventListener('scroll', () => show(false), { passive: true });
-        window.addEventListener('resize', update, { passive: true });
+        window.addEventListener('resize', scheduleUpdate, { passive: true });
 
         // Tự động nhận biết khi nội dung trong view thay đổi kích thước
         if (window.ResizeObserver) {
-            const ro = new ResizeObserver(() => update());
+            const ro = new ResizeObserver(() => scheduleUpdate());
             ro.observe(main);
         }
 
@@ -14730,14 +14822,13 @@ window.addEventListener('error', function(e) {
         if (typeof origSwitchTab === 'function') {
             window.switchTab = function(...args) {
                 const res = origSwitchTab.apply(this, args);
-                setTimeout(update, 60);
-                setTimeout(update, 350);
+                scheduleUpdate();
                 return res;
             };
         }
 
         // Khởi tạo ban đầu
-        setTimeout(update, 120);
+        setTimeout(scheduleUpdate, 120);
     })();
     </script>
 
@@ -14890,67 +14981,81 @@ window.addEventListener('error', function(e) {
     <script>
     (function initAppleEnhancements() {
         // 1. Dynamic Pill for Bottom Navigation
+        let _mnavRaf = 0;
         window.updateMnavPill = function(tabName) {
-            try {
-                const nav = document.getElementById('mobile-bottom-nav');
-                const pill = document.getElementById('mnav-dynamic-pill');
-                if (!nav || !pill) return;
-                const activeBtn = nav.querySelector(`.mnav-item[data-mnav="${tabName}"]`);
-                if (!activeBtn) {
-                    pill.classList.add('hidden');
-                    return;
-                }
-                const navRect = nav.getBoundingClientRect();
-                const btnRect = activeBtn.getBoundingClientRect();
-                if (btnRect.width === 0) return;
-                const wasHidden = pill.classList.contains('hidden');
-                if (wasHidden) pill.style.transition = 'none';
-                pill.style.transform = `translate3d(${btnRect.left - navRect.left + 4}px, 0, 0)`;
-                pill.style.width = (btnRect.width - 8) + 'px';
-                pill.style.height = (btnRect.height - 8) + 'px';
-                pill.classList.remove('hidden');
-                if (wasHidden) {
-                    requestAnimationFrame(() => { pill.style.transition = ''; });
-                }
-            } catch (e) {}
+            if (_mnavRaf) cancelAnimationFrame(_mnavRaf);
+            _mnavRaf = requestAnimationFrame(() => {
+                _mnavRaf = 0;
+                try {
+                    const nav = document.getElementById('mobile-bottom-nav');
+                    const pill = document.getElementById('mnav-dynamic-pill');
+                    if (!nav || !pill) return;
+                    const activeBtn = nav.querySelector(`.mnav-item[data-mnav="${tabName}"]`);
+                    if (!activeBtn) {
+                        pill.classList.add('hidden');
+                        return;
+                    }
+                    const navRect = nav.getBoundingClientRect();
+                    const btnRect = activeBtn.getBoundingClientRect();
+                    if (btnRect.width === 0) return;
+                    const wasHidden = pill.classList.contains('hidden');
+                    if (wasHidden) pill.style.transition = 'none';
+                    pill.style.transform = `translate3d(${btnRect.left - navRect.left + 4}px, 0, 0)`;
+                    pill.style.width = (btnRect.width - 8) + 'px';
+                    pill.style.height = (btnRect.height - 8) + 'px';
+                    pill.classList.remove('hidden');
+                    if (wasHidden) {
+                        requestAnimationFrame(() => { pill.style.transition = ''; });
+                    }
+                } catch (e) {}
+            });
         };
 
         // 1b. Dynamic Sliding Pill for Sidebar Menu (GPU-accelerated 120fps on desktop)
+        let _sidebarPillRaf = 0;
         window.updateSidebarNavPill = function(tabName, immediate) {
             if (window.innerWidth < 768) {
                 document.documentElement.classList.remove('has-sidebar-pill');
                 return;
             }
-            try {
-                const nav = document.getElementById('sidebar-nav-container') || document.querySelector('aside#sidebar nav');
-                const pill = document.getElementById('sidebar-nav-pill');
-                if (!nav || !pill) return;
-                let activeBtn = tabName ? document.getElementById('nav-' + tabName) : null;
-                if (!activeBtn) {
-                    activeBtn = nav.querySelector('.nav-item.active');
-                }
-                if (!activeBtn || activeBtn.offsetWidth === 0) {
-                    pill.style.opacity = '0';
-                    pill.classList.add('hidden');
-                    document.documentElement.classList.remove('has-sidebar-pill');
-                    return;
-                }
-                if (immediate) {
-                    pill.style.transition = 'none';
-                } else {
-                    pill.style.transition = 'transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.15s ease';
-                }
-                pill.style.transform = `translate3d(0, ${activeBtn.offsetTop}px, 0)`;
-                pill.style.left = activeBtn.offsetLeft + 'px';
-                pill.style.width = activeBtn.offsetWidth + 'px';
-                pill.style.height = activeBtn.offsetHeight + 'px';
-                pill.style.opacity = '1';
-                pill.classList.remove('hidden');
-                if (immediate) {
-                    requestAnimationFrame(() => { pill.style.transition = ''; });
-                }
-                document.documentElement.classList.add('has-sidebar-pill');
-            } catch (e) {}
+            if (_sidebarPillRaf) cancelAnimationFrame(_sidebarPillRaf);
+            _sidebarPillRaf = requestAnimationFrame(() => {
+                _sidebarPillRaf = 0;
+                try {
+                    const nav = document.getElementById('sidebar-nav-container') || document.querySelector('aside#sidebar nav');
+                    const pill = document.getElementById('sidebar-nav-pill');
+                    if (!nav || !pill) return;
+                    let activeBtn = tabName ? document.getElementById('nav-' + tabName) : null;
+                    if (!activeBtn) {
+                        activeBtn = nav.querySelector('.nav-item.active');
+                    }
+                    const top = activeBtn ? activeBtn.offsetTop : 0;
+                    const left = activeBtn ? activeBtn.offsetLeft : 0;
+                    const width = activeBtn ? activeBtn.offsetWidth : 0;
+                    const height = activeBtn ? activeBtn.offsetHeight : 0;
+                    if (!activeBtn || width === 0) {
+                        pill.style.opacity = '0';
+                        pill.classList.add('hidden');
+                        document.documentElement.classList.remove('has-sidebar-pill');
+                        return;
+                    }
+                    if (immediate) {
+                        pill.style.transition = 'none';
+                    } else {
+                        pill.style.transition = 'transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.15s ease';
+                    }
+                    pill.style.transform = `translate3d(0, ${top}px, 0)`;
+                    pill.style.left = left + 'px';
+                    pill.style.width = width + 'px';
+                    pill.style.height = height + 'px';
+                    pill.style.opacity = '1';
+                    pill.classList.remove('hidden');
+                    if (immediate) {
+                        requestAnimationFrame(() => { pill.style.transition = ''; });
+                    }
+                    document.documentElement.classList.add('has-sidebar-pill');
+                } catch (e) {}
+            });
         };
 
         let resizeRaf = 0;

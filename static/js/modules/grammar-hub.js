@@ -375,7 +375,8 @@
         var overlay = document.getElementById('gmh-detail-overlay');
         var body = document.getElementById('gmh-detail-body');
         if (!overlay || !body) return;
-        overlay.classList.remove('hidden');
+        if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(overlay);
+        overlay.classList.remove('hidden', 'is-closing', 'ui-modal-closing');
         document.body.style.overflow = 'hidden';
         body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16"><i class="fa-solid fa-spinner fa-spin"></i></div>';
         if (window.location.hash !== '#grammar-' + grammarId) {
@@ -409,11 +410,18 @@
     function gmhCloseDetail() {
         window.gmhCurrentDetailId = null;
         var overlay = document.getElementById('gmh-detail-overlay');
-        if (overlay) overlay.classList.add('hidden');
-        document.body.style.overflow = '';
-        if (/^#grammar-/.test(window.location.hash)) {
-            var targetPath = window.location.pathname.includes('github.io') ? window.location.pathname : (window.location.pathname || '/grammar-hub');
-            history.replaceState(null, '', targetPath + window.location.search);
+        var finish = function () {
+            document.body.style.overflow = '';
+            if (/^#grammar-/.test(window.location.hash)) {
+                var targetPath = window.location.pathname.includes('github.io') ? window.location.pathname : (window.location.pathname || '/grammar-hub');
+                history.replaceState(null, '', targetPath + window.location.search);
+            }
+        };
+        if (overlay && typeof window.uiCloseModal === 'function') {
+            window.uiCloseModal(overlay, finish);
+        } else {
+            if (overlay) overlay.classList.add('hidden');
+            finish();
         }
     }
     window.gmhCloseDetail = gmhCloseDetail;
@@ -702,7 +710,10 @@
     window.gmhOpenFlashcards = function () {
         var overlay = document.getElementById('gmh-fc-overlay');
         var body = document.getElementById('gmh-fc-body');
-        overlay.classList.remove('hidden');
+        if (overlay) {
+            if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(overlay);
+            overlay.classList.remove('hidden', 'is-closing', 'ui-modal-closing');
+        }
         document.body.style.overflow = 'hidden';
         body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16"><i class="fa-solid fa-spinner fa-spin"></i></div>';
         fetch('/api.php?action=get_grammar_bookmarks').then(function (r) { return r.json(); }).then(function (res) {
@@ -730,8 +741,14 @@
         }).catch(function () { body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16">Lỗi tải dữ liệu.</div>'; });
     };
     window.gmhCloseFlashcards = function () {
-        document.getElementById('gmh-fc-overlay').classList.add('hidden');
-        document.body.style.overflow = '';
+        var overlay = document.getElementById('gmh-fc-overlay');
+        var finish = function () { document.body.style.overflow = ''; };
+        if (overlay && typeof window.uiCloseModal === 'function') {
+            window.uiCloseModal(overlay, finish);
+        } else {
+            if (overlay) overlay.classList.add('hidden');
+            finish();
+        }
     };
 
     function gmhRenderFlashcards() {

@@ -53,7 +53,11 @@
     }
     window.vnhOpenSaveModal = function (dictId, onDone) {
         vnhSaveModalCtx = { dictId: dictId, onDone: onDone };
-        document.getElementById('vnh-save-modal-backdrop').classList.remove('hidden');
+        var modal = document.getElementById('vnh-save-modal-backdrop');
+        if (modal) {
+            if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(modal);
+            modal.classList.remove('hidden', 'is-closing', 'ui-modal-closing');
+        }
         var box = document.getElementById('vnh-save-modal-groups');
         box.innerHTML = '<div class="text-center text-slate-400 text-xs py-3"><i class="fa-solid fa-spinner fa-spin"></i></div>';
         fetch('/api.php?action=notebook_group_list').then(function (r) { return r.json(); }).then(function (res) {
@@ -68,7 +72,12 @@
             }).join('');
         }).catch(function () { box.innerHTML = ''; });
     };
-    window.vnhCloseSaveModal = function () { document.getElementById('vnh-save-modal-backdrop').classList.add('hidden'); };
+    window.vnhCloseSaveModal = function () {
+        var modal = document.getElementById('vnh-save-modal-backdrop');
+        if (!modal) return;
+        if (typeof window.uiCloseModal === 'function') window.uiCloseModal(modal);
+        else modal.classList.add('hidden');
+    };
     window.vnhSaveModalPick = function (groupId) {
         var dictId = vnhSaveModalCtx.dictId;
         var url = groupId ? '/api.php?action=notebook_group_add_word' : '/api.php?action=notebook_add';
@@ -362,7 +371,7 @@
                 var dual = (simp && simp !== v.hanzi) ? (v.hanzi + '（' + simp + '）') : v.hanzi;
                 var meaning = v.first_meaning_vi || v.definition || v.meaning_vi || '';
                 var did = v.dict_id || v.vocab_id;
-                return '<div class="vnh-word-row hover:border-primary/40 transition-all" data-dict-id="' + did + '" data-hanzi="' + encodeURIComponent(v.hanzi || '') + '">' +
+                return '<div class="vnh-word-row hover:border-primary/40 transition-colors" data-dict-id="' + did + '" data-hanzi="' + encodeURIComponent(v.hanzi || '') + '">' +
                     '<div class="min-w-0 flex-1 cursor-pointer" onclick="vnhWordClick(this)">' +
                         '<div class="vnh-word-hanzi truncate font-tc text-slate-800">' + dual + '</div>' +
                         '<div class="text-[11px] text-slate-400 truncate mt-0.5">' + (v.pinyin || '') + (meaning ? ' · ' + meaning : '') + '</div>' +

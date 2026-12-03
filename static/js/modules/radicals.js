@@ -382,7 +382,11 @@ let radData = null;          // full array
 
             </div>`;
 
-        document.getElementById('rad-detail-modal').classList.remove('hidden');
+        const radModal = document.getElementById('rad-detail-modal');
+        if (radModal) {
+            if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(radModal);
+            radModal.classList.remove('hidden', 'is-closing', 'ui-modal-closing');
+        }
         document.body.style.overflow = 'hidden';
         
 
@@ -407,10 +411,18 @@ let radData = null;          // full array
     }
 
     function closeRadDetail() {
-        document.getElementById('rad-detail-modal').classList.add('hidden');
-        document.body.style.overflow = '';
-        if (radWriter) { try { radWriter.cancelQuiz && radWriter.cancelQuiz(); } catch (e) {} radWriter = null; }
-        renderRadicals(); // cập nhật dot trạng thái trên card
+        const radModal = document.getElementById('rad-detail-modal');
+        const finish = () => {
+            document.body.style.overflow = '';
+            if (radWriter) { try { radWriter.cancelQuiz && radWriter.cancelQuiz(); } catch (e) {} radWriter = null; }
+            renderRadicals(); // cập nhật dot trạng thái trên card
+        };
+        if (radModal && typeof window.uiCloseModal === 'function') {
+            window.uiCloseModal(radModal, finish);
+        } else {
+            if (radModal) radModal.classList.add('hidden');
+            finish();
+        }
     }
 
     // Vẽ HanziWriter vào target; fallback im lặng nếu không có data

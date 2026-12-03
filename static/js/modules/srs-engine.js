@@ -600,7 +600,7 @@ let fcSrsScope = 'lesson';
             // Hoạt ảnh trượt mượt: theo tay có độ nghiêng nhẹ tự nhiên
             const rotate = dx * 0.035;
             const opacity = Math.max(0.2, 1 - Math.abs(dx) / 360);
-            wrapper.style.transform = `translateX(${dx}px) rotate(${rotate}deg)`;
+            wrapper.style.transform = `translate3d(${dx}px, 0, 0) rotate(${rotate}deg)`;
             wrapper.style.opacity = opacity;
         }, { passive: true });
 
@@ -611,7 +611,7 @@ let fcSrsScope = 'lesson';
             if (dx < -THRESHOLD) {
                 // Trượt lướt ra bên trái -> thẻ mới trượt mờ vào
                 wrapper.style.transition = 'transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease-out';
-                wrapper.style.transform = 'translateX(-110px) rotate(-4deg)';
+                wrapper.style.transform = 'translate3d(-110px, 0, 0) rotate(-4deg)';
                 wrapper.style.opacity = '0';
                 setTimeout(() => {
                     wrapper.style.transition = 'none';
@@ -624,7 +624,7 @@ let fcSrsScope = 'lesson';
             } else if (dx > THRESHOLD) {
                 // Trượt lướt ra bên phải -> thẻ mới trượt mờ vào
                 wrapper.style.transition = 'transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease-out';
-                wrapper.style.transform = 'translateX(110px) rotate(4deg)';
+                wrapper.style.transform = 'translate3d(110px, 0, 0) rotate(4deg)';
                 wrapper.style.opacity = '0';
                 setTimeout(() => {
                     wrapper.style.transition = 'none';
@@ -971,8 +971,12 @@ let fcSrsScope = 'lesson';
                         <span>Xem thêm ${extraList.length} ví dụ khác</span>
                         <i id="fc-more-ex-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
                     </button>
-                    <div id="fc-more-examples" class="hidden mt-2 space-y-2">
-                        ${extraList.map(buildExampleCard).join('')}
+                    <div id="fc-more-examples" class="ui-accordion">
+                        <div class="ui-accordion-inner">
+                            <div class="pt-2 space-y-2">
+                                ${extraList.map(buildExampleCard).join('')}
+                            </div>
+                        </div>
                     </div>
                 </div>`;
             }
@@ -993,11 +997,11 @@ let fcSrsScope = 'lesson';
         const icon = document.getElementById('fc-more-ex-icon');
         const btnText = document.querySelector('#fc-more-ex-btn span');
         if (!box) return;
-        const isHidden = box.classList.contains('hidden');
-        box.classList.toggle('hidden', !isHidden);
-        if (icon) icon.classList.toggle('rotate-180', isHidden);
+        const isOpening = !box.classList.contains('is-open');
+        box.classList.toggle('is-open', isOpening);
+        if (icon) icon.classList.toggle('rotate-180', isOpening);
         if (btnText) {
-            if (isHidden) {
+            if (isOpening) {
                 if (!btnText.dataset.origText) btnText.dataset.origText = btnText.textContent;
                 btnText.textContent = 'Thu gọn ví dụ';
             } else {
@@ -1008,26 +1012,35 @@ let fcSrsScope = 'lesson';
 
     // Đóng/mở ngữ cảnh hội thoại trên mặt sau Flashcard
     function toggleFcContexts() {
+        const wrap = document.getElementById('fc-contexts-wrap');
         const box = document.getElementById('fc-contexts');
         const actionText = document.getElementById('fc-contexts-action-text');
         const chevron = document.getElementById('fc-contexts-chevron');
-        if (!box) return;
-        const isHidden = box.classList.contains('hidden');
-        box.classList.toggle('hidden', !isHidden);
-        if (actionText) actionText.innerText = isHidden ? 'Thu gọn' : 'Mở xem';
-        if (chevron) chevron.classList.toggle('rotate-180', isHidden);
+        if (!wrap && !box) return;
+        let isOpening;
+        if (wrap) {
+            isOpening = !wrap.classList.contains('is-open');
+            wrap.classList.toggle('is-open', isOpening);
+        } else {
+            isOpening = box.classList.contains('hidden');
+            box.classList.toggle('hidden', !isOpening);
+        }
+        if (actionText) actionText.innerText = isOpening ? 'Thu gọn' : 'Mở xem';
+        if (chevron) chevron.classList.toggle('rotate-180', isOpening);
     }
 
     // Nạp & hiển thị "Từ này trong hội thoại" dạng Accordion (không làm tràn mặt thẻ)
     async function loadVocabContexts(vocabId, overrideHanzi) {
         const section = document.getElementById('fc-contexts-section');
+        const wrap = document.getElementById('fc-contexts-wrap');
         const box = document.getElementById('fc-contexts');
         const badgeText = document.getElementById('fc-contexts-badge-text');
         const actionText = document.getElementById('fc-contexts-action-text');
         const chevron = document.getElementById('fc-contexts-chevron');
         if (!section || !box) return;
         section.classList.add('hidden');
-        box.classList.add('hidden');
+        if (wrap) wrap.classList.remove('is-open');
+        else box.classList.add('hidden');
         if (actionText) actionText.innerText = 'Mở xem';
         if (chevron) chevron.classList.remove('rotate-180');
         box.innerHTML = '';

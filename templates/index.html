@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.36 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.37 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.36';
+    const CURRENT_APP_VER = '3.0.37';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -351,7 +351,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.36">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.37">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -1054,14 +1054,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.36">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.36">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.36">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.36">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.36">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.36">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.36">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.36">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.37">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.37">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.37">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.37">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.37">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.37">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.37">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.37">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1249,22 +1249,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.36">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.37">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.36" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.37" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.0.36" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.37" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.36" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.37" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.0.36" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.37" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.36" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.37" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.36" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.37" defer></script>
 
     
 
@@ -1641,7 +1641,6 @@ window.addEventListener('error', function(e) {
         }
         .quiz-opt-btn {
             transition: transform 0.18s cubic-bezier(0.34, 1.35, 0.64, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease !important;
-            will-change: transform;
             -webkit-tap-highlight-color: transparent;
         }
         .quiz-opt-btn:active:not([disabled]) {
@@ -1652,7 +1651,6 @@ window.addEventListener('error', function(e) {
         }
         .quiz-opt-badge {
             transition: transform 0.18s cubic-bezier(0.34, 1.35, 0.64, 1), background-color 0.18s ease, color 0.18s ease;
-            will-change: transform;
         }
 
         /* Apple iOS Bottom Sheet: Spring Physics & Curved Handles */
@@ -1667,8 +1665,12 @@ window.addEventListener('error', function(e) {
         .app-sheet-panel {
             animation: appleSheetSlideUp 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
             will-change: transform, opacity;
+            overscroll-behavior: contain;
             border-top-left-radius: 32px !important;
             border-top-right-radius: 32px !important;
+        }
+        .app-sheet-panel .overflow-y-auto {
+            overscroll-behavior: contain;
         }
         @media (min-width: 640px) {
             .app-sheet-panel {
@@ -2143,7 +2145,7 @@ window.addEventListener('error', function(e) {
 
         .nav-item {
 
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
             border-radius: 12px;
 
@@ -2492,7 +2494,7 @@ window.addEventListener('error', function(e) {
 
             opacity: 0.5;
 
-            transition: all 0.3s ease;
+            transition: opacity 0.3s ease, transform 0.3s ease;
 
             cursor: pointer;
 
@@ -2522,7 +2524,7 @@ window.addEventListener('error', function(e) {
 
             border: 2px solid transparent;
 
-            transition: all 0.3s ease;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 
         }
 
@@ -2534,7 +2536,7 @@ window.addEventListener('error', function(e) {
 
             background-color: #f8fafc;
 
-            transition: all 0.3s ease;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 
         }
 
@@ -3201,6 +3203,84 @@ window.addEventListener('error', function(e) {
             .app-sheet-panel { corner-shape: squircle; }
         }
 
+        /* ===== Smooth Accordion & Smooth Modal Close ===== */
+        .ui-accordion {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        }
+        .ui-accordion.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .ui-accordion > .ui-accordion-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+        .ui-modal-closing,
+        .is-closing {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: opacity 0.15s ease-out !important;
+        }
+        .ui-modal-closing .app-sheet-panel,
+        .is-closing .app-sheet-panel {
+            transform: translateY(28px) !important;
+            opacity: 0 !important;
+            transition: transform 0.15s ease-out, opacity 0.15s ease-out !important;
+        }
+        @media (min-width: 640px) {
+            .ui-modal-closing .app-sheet-panel,
+            .is-closing .app-sheet-panel {
+                transform: scale(0.96) !important;
+            }
+        }
+
+        /* ===== CSS List Virtualization ===== */
+        #rad-all-grid > *,
+        #rad-common-grid > * {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 136px;
+            contain: layout style;
+        }
+        #lt-sections section > .grid > * {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 180px;
+            contain: layout style;
+        }
+        .vnh-word-row {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 72px;
+            contain: layout style;
+        }
+        .gmh-item {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 128px;
+            contain: layout style;
+        }
+
+        /* ===== Reduced Motion Accessibility ===== */
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-in,
+            .app-sheet-panel,
+            .fc-slide-next,
+            .fc-slide-prev,
+            .fc-card-enter,
+            .quiz-shake,
+            .quiz-pop {
+                animation: none !important;
+            }
+            .vocab-details,
+            .vocab-ctx-wrap,
+            .ui-accordion,
+            .transform-style-3d,
+            #sidebar-nav-pill,
+            #mnav-dynamic-pill {
+                transition: none !important;
+            }
+        }
+
     </style>
 
 </head>
@@ -3234,7 +3314,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.36" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.36'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.37" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.37'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3604,7 +3684,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.36" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.36';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.37" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.37';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3784,7 +3864,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.36</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.37</span>
             </div>
 
             </nav>
@@ -4667,7 +4747,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.37" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4763,20 +4843,20 @@ window.addEventListener('error', function(e) {
 .gmh-h3-dot { width:32px; height:32px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
 
 /* ===== Tab bar Top hay dùng — dùng màu chủ đạo Hanzi Diary #027AB3 ===== */
-.gmh-tab { padding:10px 18px; border-radius:14px; font-size:13px; font-weight:800; border:2px solid #eef2f7; background:#fff; color:#64748b; cursor:pointer; transition:all .15s ease; }
+.gmh-tab { padding:10px 18px; border-radius:14px; font-size:13px; font-weight:800; border:2px solid #eef2f7; background:#fff; color:#64748b; cursor:pointer; transition:background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease; }
 .gmh-tab:hover { border-color:#B7DCEE; color:#027AB3; }
 .gmh-tab.is-active { background:linear-gradient(135deg,#027AB3,#015E8C); border-color:transparent; color:#fff; box-shadow:0 8px 20px -6px rgba(2,122,179,.45); }
 
 /* ===== Thẻ "hub" pastel + icon chìm minh họa (đồng bộ vnh-hub-card) ===== */
-.gmh-hub-card { border-radius:16px; padding:14px 16px; cursor:pointer; transition:all .18s ease; text-align:left; display:flex; flex-direction:column; width:100%; border:1.5px solid transparent; min-height:108px; }
+.gmh-hub-card { border-radius:16px; padding:14px 16px; cursor:pointer; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, opacity .18s ease; text-align:left; display:flex; flex-direction:column; width:100%; border:1.5px solid transparent; min-height:108px; }
 .gmh-hub-card:hover:not(.is-empty) { transform:translateY(-2px); box-shadow:0 18px 40px -8px var(--hub-shadow, rgba(2,122,179,.35)); }
 .gmh-hub-card.is-empty { opacity:.55; cursor:default; }
 .gmh-hub-card.is-active { outline:2.5px solid #027AB3; outline-offset:2px; }
-.gmh-hub-card .hub-arrow { opacity:0; transform:translateX(-4px); transition:all .2s ease; }
+.gmh-hub-card .hub-arrow { opacity:0; transform:translateX(-4px); transition:opacity .2s ease, transform .2s ease; }
 .gmh-hub-card:hover .hub-arrow { opacity:1; transform:translateX(0); }
 
 /* ===== Card ngữ pháp trong danh sách kết quả (bấm -> mở modal chi tiết) ===== */
-.gmh-item { background:#F4F5F9; border:1.5px solid transparent; border-radius:16px; padding:16px 18px; cursor:pointer; transition:all .16s ease; }
+.gmh-item { background:#F4F5F9; border:1.5px solid transparent; border-radius:16px; padding:16px 18px; cursor:pointer; transition:transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
 .gmh-item:hover { background:#EAF3FA; border-color:#B7DCEE; transform:translateY(-1px); }
 .gmh-item .g-pattern { font-family:var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.55rem; color:#000000; line-height:1.3; }
 .gmh-item .g-pinyin { font-size:13px; color:#94a3b8; font-weight:600; }
@@ -4786,7 +4866,7 @@ window.addEventListener('error', function(e) {
 
 /* ===== Phân trang ===== */
 .gmh-pager { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px; flex-wrap:wrap; }
-.gmh-pager-btn { width:34px; height:34px; border-radius:10px; border:1.5px solid #e2e8f0; background:#fff; color:#42578B; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; transition:all .15s ease; }
+.gmh-pager-btn { width:34px; height:34px; border-radius:10px; border:1.5px solid #e2e8f0; background:#fff; color:#42578B; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:13px; transition:border-color .15s ease, color .15s ease, background-color .15s ease, opacity .15s ease; }
 .gmh-pager-btn:hover:not(:disabled) { border-color:#027AB3; color:#027AB3; }
 .gmh-pager-btn:disabled { opacity:.4; cursor:default; }
 .gmh-pager-info { font-size:12.5px; color:#64748b; font-weight:700; display:flex; align-items:center; gap:6px; }
@@ -4802,13 +4882,13 @@ window.addEventListener('error', function(e) {
 .gmh-example .e-zh { font-family:var(--font-chinese-tc), sans-serif; font-weight:500; color:#000000; font-size:17px; }
 .gmh-example .e-pinyin { color:#94a3b8; font-size:12px; font-weight:600; margin-top:1px; }
 .gmh-example .e-vi { color:#64748b; font-size:13.5px; margin-top:4px; }
-.gmh-speak-btn { flex-shrink:0; width:34px; height:34px; border-radius:50%; background:#f1f5f9; border:none; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s ease; outline:none; }
+.gmh-speak-btn { flex-shrink:0; width:34px; height:34px; border-radius:50%; background:#f1f5f9; border:none; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background-color .15s ease, color .15s ease; outline:none; }
 .gmh-speak-btn:hover { background:#e2e8f0; color:#334155; }
 .gmh-speak-btn:active { background:var(--primary, #027AB3); color:#ffffff; transform:none; }
-.gmh-confusable-chip { display:inline-flex; flex-direction:column; background:#FFF9EC; border:1.5px solid #FBE8B8; border-radius:12px; padding:8px 12px; cursor:pointer; transition:all .15s ease; }
+.gmh-confusable-chip { display:inline-flex; flex-direction:column; background:#FFF9EC; border:1.5px solid #FBE8B8; border-radius:12px; padding:8px 12px; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease, background-color .15s ease; }
 .gmh-confusable-chip:hover { transform:translateY(-1px); box-shadow:0 6px 16px -4px rgba(217,119,6,.25); }
 .gmh-confusable-chip .c-pattern { font-family:var(--font-chinese-tc), sans-serif; font-weight:500; color:#000000; font-size:15px; }
-.gmh-bookmark-btn { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:14px; font-weight:800; font-size:13.5px; border:2px solid #E3ECF6; color:#027AB3; background:#fff; cursor:pointer; transition:all .15s ease; }
+.gmh-bookmark-btn { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:14px; font-weight:800; font-size:13.5px; border:2px solid #E3ECF6; color:#027AB3; background:#fff; cursor:pointer; transition:background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease; }
 .gmh-bookmark-btn.is-saved { background:linear-gradient(135deg,#FBBF24,#F59E0B); border-color:transparent; color:#fff; }
 .gmh-fb-item { border-bottom:1px solid #f1f5f9; padding:12px 0; }
 .gmh-fb-vote-btn { font-size:12px; font-weight:800; color:#94a3b8; display:inline-flex; align-items:center; gap:4px; cursor:pointer; padding:3px 8px; border-radius:8px; }
@@ -4827,7 +4907,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.37" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -5119,7 +5199,7 @@ window.addEventListener('error', function(e) {
                                 <div class="text-xs sm:text-sm text-primary mt-1 sm:mt-1.5 mb-1 font-bold tracking-wide">${ex.examples_pinyin}</div>
                                 <div class="text-[11px] sm:text-sm text-slate-600 font-medium">${ex.examples_translation}</div>
                             </div>
-                            <button class="bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all w-8 h-8 sm:w-10 sm:h-10 rounded-full shrink-0 mt-0.5 sm:mt-1 flex items-center justify-center outline-none border-0 shadow-sm" data-text="${encodeURIComponent(safeTextEx)}" onpointerenter="if(typeof preloadAudio==='function')preloadAudio(ttsLocalPath(decodeURIComponent(this.getAttribute('data-text'))))" onclick="playTTS(this.getAttribute('data-text'), event)" title="Nghe câu ví dụ">
+                            <button class="bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-colors w-8 h-8 sm:w-10 sm:h-10 rounded-full shrink-0 mt-0.5 sm:mt-1 flex items-center justify-center outline-none border-0 shadow-sm" data-text="${encodeURIComponent(safeTextEx)}" onpointerenter="if(typeof preloadAudio==='function')preloadAudio(ttsLocalPath(decodeURIComponent(this.getAttribute('data-text'))))" onclick="playTTS(this.getAttribute('data-text'), event)" title="Nghe câu ví dụ">
                                 <i class="fa-solid fa-volume-high text-xs sm:text-sm pointer-events-none transition-transform"></i>
                             </button>
                         </div>`;
@@ -5130,8 +5210,8 @@ window.addEventListener('error', function(e) {
                 if (hidden.length > 0) {
                     const hiddenId = `ex-more-${v.vocab_id}`;
                     examplesHtml += `
-                        <div id="${hiddenId}" class="hidden">${hidden.map(buildExCard).join('')}</div>
-                        <button onclick="(function(btn){var el=document.getElementById('${hiddenId}');var show=el.classList.toggle('hidden')==false;btn.textContent=show?'Thu gọn':'Xem thêm ${hidden.length} ví dụ';})(this)"
+                        <div id="${hiddenId}" class="ui-accordion"><div class="ui-accordion-inner"><div class="pt-2 sm:pt-3">${hidden.map(buildExCard).join('')}</div></div></div>
+                        <button onclick="(function(btn){var el=document.getElementById('${hiddenId}');var show=el.classList.toggle('is-open');btn.textContent=show?'Thu gọn':'Xem thêm ${hidden.length} ví dụ';})(this)"
                                 class="w-full mt-1 py-2 text-xs text-primary font-semibold hover:bg-primary/5 rounded-xl transition-colors">
                             Xem thêm ${hidden.length} ví dụ
                         </button>`;
@@ -5172,10 +5252,10 @@ window.addEventListener('error', function(e) {
                             <span class="hidden sm:inline">Chi tiết</span>
                             <i class="fa-solid fa-chevron-down toggle-icon transition-transform duration-300"></i>
                         </div>
-                        <button class="bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full shadow-sm outline-none border-0" data-text="${encodeURIComponent(safeTextV)}" onclick="playTTS(this.getAttribute('data-text'), event)" title="Phát âm">
+                        <button class="bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-colors w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full shadow-sm outline-none border-0" data-text="${encodeURIComponent(safeTextV)}" onclick="playTTS(this.getAttribute('data-text'), event)" title="Phát âm">
                             <i class="fa-solid fa-volume-high text-sm sm:text-base pointer-events-none transition-transform"></i>
                         </button>
-                        <button class="vocab-save-btn ${savedWordIds.has(String(v.dict_id || v.vocab_id)) ? 'text-[#EAB942] is-saved' : 'text-slate-400'} hover:text-white active:bg-[#EAB942] active:text-white transition-all w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-slate-50 md:hover:bg-[#EAB942] shadow-sm outline-none" data-dict-id="${v.dict_id}" onclick="event.stopPropagation(); vocabSaveToggle(this)" title="Lưu vào sổ tay">
+                        <button class="vocab-save-btn ${savedWordIds.has(String(v.dict_id || v.vocab_id)) ? 'text-[#EAB942] is-saved' : 'text-slate-400'} hover:text-white active:bg-[#EAB942] active:text-white transition-colors w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-slate-50 md:hover:bg-[#EAB942] shadow-sm outline-none" data-dict-id="${v.dict_id}" onclick="event.stopPropagation(); vocabSaveToggle(this)" title="Lưu vào sổ tay">
                             <i class="${savedWordIds.has(String(v.dict_id || v.vocab_id)) ? 'fa-solid text-[#EAB942]' : 'fa-regular'} fa-bookmark text-sm sm:text-base pointer-events-none"></i>
                         </button>
                     </div>
@@ -5326,7 +5406,7 @@ window.addEventListener('error', function(e) {
     <div class="flex flex-col items-center max-w-[500px] min-w-[min(500px,100%)]">
 
         <div id="fc-card-wrapper" class="relative w-full max-w-[500px] h-[380px] sm:h-[460px] perspective-1000 mb-4 sm:mb-6 mx-auto group z-10 select-none" style="touch-action: pan-y;" onclick="flipFlashcard(event)">
-            <span id="fc-counter" class="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-[10px] font-bold text-slate-400 bg-white/80 px-2.5 py-1 rounded-full pointer-events-none backdrop-blur-sm">0 / 0</span>
+            <span id="fc-counter" class="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-[10px] font-bold text-slate-400 bg-white/80 px-2.5 py-1 rounded-full pointer-events-none">0 / 0</span>
             <div id="flashcard-inner" class="relative w-full h-full text-left flip-transition transform-style-3d shadow-td hover:shadow-td-hover rounded-[32px] cursor-pointer">
                 <div id="fc-face-front" class="absolute w-full h-full backface-hidden bg-white border border-slate-100 rounded-[32px] flex flex-col items-center justify-center">
                     <div class="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-slate-50 to-transparent rounded-t-[32px]"></div>
@@ -5386,7 +5466,7 @@ window.addEventListener('error', function(e) {
                                     <i id="fc-contexts-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
                                 </span>
                             </button>
-                            <div id="fc-contexts" class="hidden space-y-2 pt-2.5 pb-2"></div>
+                            <div id="fc-contexts-wrap" class="ui-accordion"><div class="ui-accordion-inner"><div id="fc-contexts" class="space-y-2 pt-2.5 pb-2"></div></div></div>
                         </div>
                     </div>
                 </div>
@@ -5463,7 +5543,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.37" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5536,7 +5616,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.37" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5602,12 +5682,12 @@ window.addEventListener('error', function(e) {
 
                             <!-- Top Badges inside Canvas -->
                             <div class="absolute top-2.5 left-3 z-20 pointer-events-none">
-                                <span id="ws-char-pos-badge" class="text-[10px] sm:text-[11px] font-bold text-slate-400 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-slate-100 shadow-sm">
+                                <span id="ws-char-pos-badge" class="text-[10px] sm:text-[11px] font-bold text-slate-400 bg-white/90 px-2 py-0.5 rounded-full border border-slate-100 shadow-sm">
                                     Chữ 1/1
                                 </span>
                             </div>
                             <div class="absolute top-2.5 right-3 z-20 pointer-events-none">
-                                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-slate-100 shadow-sm">
+                                <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 bg-white/90 px-2 py-0.5 rounded-full border border-slate-100 shadow-sm">
                                     Nét <span id="ws-stroke-current" class="text-primary font-bold">0</span>/<span id="ws-stroke-total">0</span>
                                 </span>
                             </div>
@@ -5703,7 +5783,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.37" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -5753,6 +5833,7 @@ window.addEventListener('error', function(e) {
         if (!quizQuestions || quizQuestions.length === 0) return;
         const modal = document.getElementById('quiz-restart-modal');
         if (modal) {
+            if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(modal);
             modal.classList.remove('hidden');
         }
     }
@@ -5760,7 +5841,8 @@ window.addEventListener('error', function(e) {
     function closeRestartQuizModal() {
         const modal = document.getElementById('quiz-restart-modal');
         if (modal) {
-            modal.classList.add('hidden');
+            if (typeof window.uiCloseModal === 'function') window.uiCloseModal(modal);
+            else modal.classList.add('hidden');
         }
     }
 
@@ -6709,7 +6791,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.36') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.37') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -7365,7 +7447,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.36') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.37') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -8195,7 +8277,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.37" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8576,7 +8658,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.37" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8686,7 +8768,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.37" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8757,7 +8839,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.37" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -9111,7 +9193,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.37" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -9323,7 +9405,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.36" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.37" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -10698,7 +10780,11 @@ window.addEventListener('error', function(e) {
 
             completionMode = mode;
 
-            document.getElementById('lesson-completion-modal').classList.remove('hidden');
+            const compModal = document.getElementById('lesson-completion-modal');
+            if (compModal) {
+                if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(compModal);
+                compModal.classList.remove('hidden');
+            }
 
             let msg = `Bạn đã hoàn thành xuất sắc <strong>${total}</strong> từ vựng của bài học này!`;
 
@@ -10716,7 +10802,9 @@ window.addEventListener('error', function(e) {
 
         function closeCompletionModal() {
 
-            document.getElementById('lesson-completion-modal').classList.add('hidden');
+            const modal = document.getElementById('lesson-completion-modal');
+            if (typeof window.uiCloseModal === 'function') window.uiCloseModal(modal);
+            else if (modal) modal.classList.add('hidden');
 
         }
 
@@ -10816,7 +10904,7 @@ window.addEventListener('error', function(e) {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.0.36';
+            sc.src = 'static/js/opencc-full.js?v=3.0.37';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -11694,11 +11782,17 @@ window.addEventListener('error', function(e) {
                 titleEl.textContent = 'Có lỗi xảy ra';
             }
             msgEl.textContent = message;
-            document.getElementById('srs-notify-modal').classList.remove('hidden');
+            const srsModal = document.getElementById('srs-notify-modal');
+            if (srsModal) {
+                if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(srsModal);
+                srsModal.classList.remove('hidden');
+            }
         }
 
         function closeSrsNotifyModal() {
-            document.getElementById('srs-notify-modal').classList.add('hidden');
+            const modal = document.getElementById('srs-notify-modal');
+            if (typeof window.uiCloseModal === 'function') window.uiCloseModal(modal);
+            else if (modal) modal.classList.add('hidden');
         }
 
 
@@ -13422,12 +13516,18 @@ window.addEventListener('error', function(e) {
         }
         function closeDashBookModal() {
             const m = document.getElementById('dash-book-modal');
-            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            if (!m) return;
+            if (typeof window.uiCloseModal === 'function') {
+                window.uiCloseModal(m, () => { m.classList.remove('flex'); });
+            } else {
+                m.classList.add('hidden'); m.classList.remove('flex');
+            }
         }
         async function openDashBook(bookId) {
             const m = ensureDashBookModal();
             const list = document.getElementById('dash-book-modal-list');
             list.innerHTML = '<div class="text-sm text-slate-400 py-6 text-center">Đang tải bài học…</div>';
+            if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(m);
             m.classList.remove('hidden'); m.classList.add('flex');
             try {
                 const r = await fetch(`/api.php?action=get_lessons&book_id=${bookId}`);
@@ -14413,9 +14513,9 @@ window.addEventListener('error', function(e) {
     </div>
 
     <!-- PWA Install Guide Modal -->
-    <div id="pwa-guide-modal" class="hidden fixed inset-0 z-[900] bg-black/50 flex items-center justify-center p-4" onclick="if(event.target === this) this.classList.add('hidden')">
+    <div id="pwa-guide-modal" class="hidden fixed inset-0 z-[900] bg-black/50 flex items-center justify-center p-4" onclick="if(event.target === this) (window.uiCloseModal ? window.uiCloseModal(this) : this.classList.add('hidden'))">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 relative">
-            <button type="button" onclick="document.getElementById('pwa-guide-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition-colors cursor-pointer" aria-label="Đóng">
+            <button type="button" onclick="(function(){var m=document.getElementById('pwa-guide-modal');if(window.uiCloseModal)window.uiCloseModal(m);else if(m)m.classList.add('hidden');})()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition-colors cursor-pointer" aria-label="Đóng">
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
             <div class="flex items-center gap-3 mb-3 pr-6">
@@ -14496,7 +14596,7 @@ window.addEventListener('error', function(e) {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.36' : '/sw.js?v=3.0.36';
+                const swUrl = isGh ? 'sw.js?v=3.0.37' : '/sw.js?v=3.0.37';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {
@@ -14661,6 +14761,7 @@ window.addEventListener('error', function(e) {
             if (!modal) return;
 
             window.renderPwaGuide(isIOS ? 'ios' : 'android');
+            if (typeof window.uiCancelCloseModal === 'function') window.uiCancelCloseModal(modal);
             modal.classList.remove('hidden');
         };
 
@@ -15122,33 +15223,92 @@ window.addEventListener('error', function(e) {
             });
         }, { passive: true });
 
-        // 2. iOS Sheet Swipe-Down-To-Dismiss with rubber band
+        // 2. Smooth Modal Close Helper & iOS Sheet Swipe-Down-To-Dismiss
+        window.uiCancelCloseModal = function(overlayEl) {
+            if (!overlayEl) return;
+            if (overlayEl._uiCloseTimer) {
+                clearTimeout(overlayEl._uiCloseTimer);
+                overlayEl._uiCloseTimer = 0;
+            }
+            overlayEl.classList.remove('ui-modal-closing', 'is-closing');
+        };
+        window.uiCloseModal = function(overlayEl, onDone) {
+            if (!overlayEl) { if (typeof onDone === 'function') onDone(); return; }
+            if (overlayEl.classList.contains('hidden')) {
+                window.uiCancelCloseModal(overlayEl);
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
+            if (overlayEl._uiCloseTimer) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                overlayEl.classList.remove('ui-modal-closing', 'is-closing');
+                overlayEl.classList.add('hidden');
+                if (typeof onDone === 'function') onDone();
+                return;
+            }
+            overlayEl.classList.add('ui-modal-closing');
+            overlayEl._uiCloseTimer = setTimeout(() => {
+                overlayEl._uiCloseTimer = 0;
+                if (!overlayEl.classList.contains('ui-modal-closing')) return;
+                overlayEl.classList.remove('ui-modal-closing', 'is-closing');
+                overlayEl.classList.add('hidden');
+                if (typeof onDone === 'function') onDone();
+            }, 150);
+        };
+
         function bindSheetGestures() {
             document.querySelectorAll('.app-sheet-panel').forEach(sheet => {
                 if (sheet._iosSheetInited) return;
                 sheet._iosSheetInited = true;
-                let startY = 0, curY = 0, isDragging = false;
+                let startX = 0, startY = 0, curY = 0, isDragging = false, lockedAxis = null, scrollEl = null;
 
                 sheet.addEventListener('touchstart', (e) => {
-                    if (sheet.scrollTop > 5) return;
+                    if (window.innerWidth >= 640) return;
+                    if (!e.touches || e.touches.length !== 1) return;
+                    if (sheet.scrollTop > 1) return;
+                    let el = e.target && e.target.nodeType === 1 ? e.target : null;
+                    let foundScroll = null;
+                    while (el && el !== sheet) {
+                        const ovY = getComputedStyle(el).overflowY;
+                        if ((ovY === 'auto' || ovY === 'scroll') && el.scrollHeight > el.clientHeight) {
+                            if (el.scrollTop > 1) return;
+                            if (!foundScroll) foundScroll = el;
+                        }
+                        el = el.parentElement;
+                    }
+                    scrollEl = foundScroll || sheet;
+                    startX = e.touches[0].clientX;
                     startY = e.touches[0].clientY;
                     curY = startY;
-                    isDragging = true;
-                    sheet.style.transition = 'none';
+                    isDragging = false;
+                    lockedAxis = null;
                 }, { passive: true });
 
                 sheet.addEventListener('touchmove', (e) => {
-                    if (!isDragging) return;
-                    curY = e.touches[0].clientY;
-                    const dy = curY - startY;
-                    if (dy > 0) {
-                        sheet.style.transform = `translateY(${dy * 0.82}px)`;
-                    } else if (dy < 0) {
-                        sheet.style.transform = `translateY(${dy * 0.12}px)`;
+                    if (window.innerWidth >= 640 || !scrollEl) return;
+                    if (lockedAxis === 'other') return;
+                    const t = e.touches[0];
+                    if (!t) return;
+                    const dx = t.clientX - startX;
+                    const dy = t.clientY - startY;
+                    if (!isDragging) {
+                        if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+                        if (dy <= 0 || Math.abs(dy) <= Math.abs(dx) || sheet.scrollTop > 1 || scrollEl.scrollTop > 1) {
+                            lockedAxis = 'other';
+                            return;
+                        }
+                        lockedAxis = 'down';
+                        isDragging = true;
+                        sheet.style.transition = 'none';
                     }
+                    curY = t.clientY;
+                    const dragY = Math.max(0, curY - startY);
+                    sheet.style.transform = dragY > 0 ? `translateY(${dragY * 0.82}px)` : '';
                 }, { passive: true });
 
-                sheet.addEventListener('touchend', () => {
+                const finishDrag = () => {
+                    scrollEl = null;
+                    lockedAxis = null;
                     if (!isDragging) return;
                     isDragging = false;
                     const dy = curY - startY;
@@ -15171,7 +15331,9 @@ window.addEventListener('error', function(e) {
                         sheet.style.transform = '';
                         setTimeout(() => { sheet.style.transition = ''; }, 260);
                     }
-                });
+                };
+                sheet.addEventListener('touchend', finishDrag);
+                sheet.addEventListener('touchcancel', finishDrag);
             });
         }
 

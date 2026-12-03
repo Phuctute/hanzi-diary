@@ -970,7 +970,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
         
     if _OFFLINE_BUNDLE_JSON is None:
         bundle = {
-            "version": "3.0.5",
+            "version": "3.0.6",
             "curriculums": CURRICULUMS,
             "books": BOOKS,
             "lessons": LESSONS,

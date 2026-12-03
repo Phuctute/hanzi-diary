@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.0.5)
+ * Hanzi Diary Offline Data Engine (v3.0.6)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.0.5';
+    const CURRENT_VERSION = '3.0.6';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
     let dbInstance = null;
@@ -87,6 +87,14 @@
             }
 
             // 1. Caching nhanh các danh mục cốt lõi
+            // Dọn các hanzi-api-v* cũ sau khi mở cache mới để tránh mất dữ liệu khi đang nâng cấp offline
+            caches.keys().then((keys) => {
+                keys.forEach((k) => {
+                    if (k.startsWith('hanzi-api-v') && k !== API_CACHE_NAME) {
+                        caches.delete(k).catch(() => {});
+                    }
+                });
+            }).catch(() => {});
             if (bundle.curriculums) {
                 cache.put('/api.php?action=get_curriculum_types', jsonResp(bundle.curriculums)).catch(() => {});
                 cache.put('/api/curriculums', jsonResp(bundle.curriculums)).catch(() => {});

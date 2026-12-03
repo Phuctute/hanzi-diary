@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.5';
-const API_CACHE_NAME = 'hanzi-api-v3.0.5';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.5';
+const CACHE_NAME = 'hanzi-pwa-v3.0.6';
+const API_CACHE_NAME = 'hanzi-api-v3.0.6';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.6';
 
 const BASE_SCOPE = self.registration ? self.registration.scope : '/';
 const PRECACHE_ASSETS = [
@@ -9,6 +9,9 @@ const PRECACHE_ASSETS = [
   new URL('static/fonts/DFKai-SB.woff2', BASE_SCOPE).href,
   new URL('static/css/tw.css', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/css/all.min.css', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/webfonts/fa-solid-900.woff2', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/webfonts/fa-regular-400.woff2', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/webfonts/fa-brands-400.woff2', BASE_SCOPE).href,
   new URL('static/js/hanzi-writer.min.js', BASE_SCOPE).href,
   new URL('static/js/pinyin-pro.js', BASE_SCOPE).href,
   new URL('static/js/pinyin-overrides.js', BASE_SCOPE).href,
@@ -25,6 +28,7 @@ const PRECACHE_ASSETS = [
   new URL('static/js/modules/measure-words.js', BASE_SCOPE).href,
   new URL('static/js/modules/shadowing.js', BASE_SCOPE).href,
   new URL('static/js/modules/dictation.js', BASE_SCOPE).href,
+  new URL('static/img/mainlogo.png', BASE_SCOPE).href,
   new URL('static/img/icon-192.png', BASE_SCOPE).href,
   new URL('static/img/icon-512.png', BASE_SCOPE).href,
   new URL('static/img/icon-splash.webp', BASE_SCOPE).href,
@@ -52,7 +56,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME && key !== API_CACHE_NAME && key !== AUDIO_CACHE_NAME) {
+          if (key !== CACHE_NAME && key !== API_CACHE_NAME && key !== AUDIO_CACHE_NAME && !key.startsWith('hanzi-api-v')) {
             console.log('[SW] Deleting old cache:', key);
             return caches.delete(key);
           }
@@ -267,20 +271,27 @@ self.addEventListener('fetch', (event) => {
 
   if (isReadOnlyApi) {
     event.respondWith(
-      fetch(req).then((networkRes) => {
-        if (networkRes && networkRes.status === 200) {
-          caches.open(API_CACHE_NAME).then((cache) => cache.put(req, networkRes.clone())).catch(() => {});
+      (async () => {
+        const apiCache = await caches.open(API_CACHE_NAME);
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          const offlineCached = (await apiCache.match(req)) || (await caches.match(req));
+          if (offlineCached) return offlineCached;
         }
-        return networkRes;
-      }).catch(async () => {
-        const cache = await caches.open(API_CACHE_NAME);
-        const cached = await cache.match(req);
-        if (cached) return cached;
-        return new Response(JSON.stringify({ error: 'offline', data: [] }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' }
-        });
-      })
+        try {
+          const networkRes = await fetch(req);
+          if (networkRes && networkRes.status === 200) {
+            apiCache.put(req, networkRes.clone()).catch(() => {});
+          }
+          return networkRes;
+        } catch (err) {
+          const cached = (await apiCache.match(req)) || (await caches.match(req));
+          if (cached) return cached;
+          return new Response(JSON.stringify({ error: 'offline', data: [] }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+      })()
     );
     return;
   }

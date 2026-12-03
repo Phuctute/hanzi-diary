@@ -707,6 +707,19 @@ function renderDictLookupDetail(entry) {
     dictCurrentEntry = entry;
     dictInitStrokeWriter(strokeChars[0]);
 
+    if (typeof preloadAudioNow === 'function' && typeof ttsLocalPath === 'function' && !dictIsOffline()) {
+        const urls = [];
+        if (entry.hanzi) urls.push(ttsLocalPath(entry.hanzi));
+        const firstSense = allSensesFlat && allSensesFlat[0];
+        if (firstSense) {
+            const firstEx = (firstSense.examples && firstSense.examples[0])
+                ? (firstSense.examples[0].example_zh || firstSense.examples[0].examples_hanzi)
+                : firstSense.example_zh;
+            if (firstEx) urls.push(ttsLocalPath(firstEx));
+        }
+        if (urls.length) preloadAudioNow(urls);
+    }
+
     const ctxBox = box.querySelector('.dict-context-box');
     if (ctxBox) dictLoadContextsInline(ctxBox);
 }

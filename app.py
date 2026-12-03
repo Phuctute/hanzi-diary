@@ -766,6 +766,9 @@ def serve_pwa_sounds(filename):
     resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return resp
 
+_TTS_INFLIGHT_GUARD = threading.Lock()
+_TTS_INFLIGHT_LOCKS = {}
+
 def generate_tts_mp3(text):
     clean_text = text.strip()[:200]
     if not clean_text:
@@ -778,42 +781,57 @@ def generate_tts_mp3(text):
 
     import subprocess
     import time
-    tmp_path = os.path.join(TTS_CACHE_DIR, f"{h}.tmp.{os.getpid()}_{int(time.time()*1000)}.mp3")
     voices = ["zh-TW-HsiaoChenNeural", "zh-TW-YunJheNeural", "zh-CN-XiaoxiaoNeural"]
-    
-    for voice in voices:
-        # Ưu tiên dùng trực tiếp thư viện Python edge_tts (nhanh gấp đôi subprocess)
-        if edge_tts is not None:
-            try:
-                async def _gen():
-                    comm = edge_tts.Communicate(clean_text, voice)
-                    await comm.save(tmp_path)
-                asyncio.run(_gen())
-                if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
-                    os.replace(tmp_path, cache_path)
-                    return cache_path
-            except Exception:
-                pass
 
-        # Fallback qua CLI subprocess nếu môi trường cần
-        try:
-            cmd = ["edge-tts", "--voice", voice, "--text", clean_text, "--write-media", tmp_path]
-            res = subprocess.run(cmd, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if res.returncode == 0 and os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
-                os.replace(tmp_path, cache_path)
+    with _TTS_INFLIGHT_GUARD:
+        lock = _TTS_INFLIGHT_LOCKS.get(h)
+        if lock is None:
+            lock = threading.Lock()
+            _TTS_INFLIGHT_LOCKS[h] = lock
+
+    try:
+        with lock:
+            if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
                 return cache_path
-        except Exception:
-            pass
-        finally:
-            if os.path.exists(tmp_path):
-                try:
-                    os.remove(tmp_path)
-                except OSError:
-                    pass
 
-    if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
-        return cache_path
-    return None
+            tmp_path = os.path.join(TTS_CACHE_DIR, f"{h}.tmp.{os.getpid()}_{int(time.time()*1000)}.mp3")
+            for voice in voices:
+                # Ưu tiên dùng trực tiếp thư viện Python edge_tts (nhanh gấp đôi subprocess)
+                if edge_tts is not None:
+                    try:
+                        async def _gen():
+                            comm = edge_tts.Communicate(clean_text, voice)
+                            await comm.save(tmp_path)
+                        asyncio.run(_gen())
+                        if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
+                            os.replace(tmp_path, cache_path)
+                            return cache_path
+                    except Exception:
+                        pass
+
+                # Fallback qua CLI subprocess nếu môi trường cần
+                try:
+                    cmd = ["edge-tts", "--voice", voice, "--text", clean_text, "--write-media", tmp_path]
+                    res = subprocess.run(cmd, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if res.returncode == 0 and os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
+                        os.replace(tmp_path, cache_path)
+                        return cache_path
+                except Exception:
+                    pass
+                finally:
+                    if os.path.exists(tmp_path):
+                        try:
+                            os.remove(tmp_path)
+                        except OSError:
+                            pass
+
+            if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
+                return cache_path
+            return None
+    finally:
+        with _TTS_INFLIGHT_GUARD:
+            if _TTS_INFLIGHT_LOCKS.get(h) is lock and not lock.locked():
+                _TTS_INFLIGHT_LOCKS.pop(h, None)
 
 @app.route("/audio/tts/<path:filename>")
 def serve_audio_tts(filename):
@@ -1051,7 +1069,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
         
     if _OFFLINE_BUNDLE_JSON is None:
         bundle = {
-            "version": "3.0.17",
+            "version": "3.0.18",
             "curriculums": CURRICULUMS,
             "books": BOOKS,
             "lessons": LESSONS,

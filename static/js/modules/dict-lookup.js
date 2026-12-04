@@ -622,7 +622,7 @@ function renderDictLookupDetail(entry) {
     const feedbackComposer = entry.is_logged_in
         ? `<div class="flex items-start gap-2 mt-3">
              <textarea id="dict-feedback-input" rows="2" placeholder="Thêm nghĩa, ví dụ hoặc góp ý cho từ này..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"></textarea>
-             <button type="button" onclick="dictSubmitFeedback(${entry.dict_id})" class="shrink-0 w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center hover:opacity-90"><i class="fa-solid fa-paper-plane"></i></button>
+             <button type="button" aria-label="Gửi góp ý" onclick="dictSubmitFeedback(${entry.dict_id})" class="shrink-0 w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center hover:opacity-90"><i class="fa-solid fa-paper-plane"></i></button>
            </div>`
         : `<div class="mt-3 text-center text-xs font-bold text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl py-3">Đăng nhập để góp ý và vote cho từ này.</div>`;
 

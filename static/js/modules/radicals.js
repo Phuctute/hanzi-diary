@@ -356,7 +356,7 @@ let radData = null;          // full array
                     <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">Kangxi ${r.id}</span>
                     <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-600 ring-1 ring-sky-100">${groupLabel}</span>
                 </div>
-                <button onclick="closeRadDetail()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition-all shrink-0"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" aria-label="Đóng chi tiết bộ thủ" onclick="closeRadDetail()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition-colors shrink-0"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-5 sm:p-7">
                 <div class="flex flex-col sm:flex-row gap-5 sm:gap-7">

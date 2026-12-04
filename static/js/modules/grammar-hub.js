@@ -274,9 +274,9 @@
         var totalPages = Math.max(1, Math.ceil(total / GMH_PAGE_SIZE));
         if (totalPages <= 1) return '';
         return '<div class="gmh-pager">' +
-            '<button type="button" class="gmh-pager-btn" ' + (page <= 1 ? 'disabled' : '') + ' onclick="gmhGotoPage(\'' + blockKey + '\',' + (page - 1) + ')"><i class="fa-solid fa-chevron-left"></i></button>' +
-            '<span class="gmh-pager-info">Trang <input type="number" min="1" max="' + totalPages + '" value="' + page + '" class="gmh-pager-input" id="gmh-pageinput-' + blockKey + '" onkeydown="if(event.key===\'Enter\') gmhJumpPage(\'' + blockKey + '\',' + totalPages + ')"> / ' + totalPages + '</span>' +
-            '<button type="button" class="gmh-pager-btn" ' + (page >= totalPages ? 'disabled' : '') + ' onclick="gmhGotoPage(\'' + blockKey + '\',' + (page + 1) + ')"><i class="fa-solid fa-chevron-right"></i></button>' +
+            '<button type="button" aria-label="Trang trước" class="gmh-pager-btn" ' + (page <= 1 ? 'disabled' : '') + ' onclick="gmhGotoPage(\'' + blockKey + '\',' + (page - 1) + ')"><i class="fa-solid fa-chevron-left"></i></button>' +
+            '<span class="gmh-pager-info">Trang <input type="number" aria-label="Số trang" min="1" max="' + totalPages + '" value="' + page + '" class="gmh-pager-input" id="gmh-pageinput-' + blockKey + '" onkeydown="if(event.key===\'Enter\') gmhJumpPage(\'' + blockKey + '\',' + totalPages + ')"> / ' + totalPages + '</span>' +
+            '<button type="button" aria-label="Trang sau" class="gmh-pager-btn" ' + (page >= totalPages ? 'disabled' : '') + ' onclick="gmhGotoPage(\'' + blockKey + '\',' + (page + 1) + ')"><i class="fa-solid fa-chevron-right"></i></button>' +
             '<button type="button" class="gmh-pager-btn" style="width:auto;padding:0 10px;font-size:11px;font-weight:800;" onclick="gmhJumpPage(\'' + blockKey + '\',' + totalPages + ')">Đi</button>' +
         '</div>';
     }

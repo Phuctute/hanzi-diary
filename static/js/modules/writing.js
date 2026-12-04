@@ -288,7 +288,7 @@ function initWriting() {
                 delayBetweenStrokes: 180,
                 themeColors: {
                     light: { strokeColor: '#b91c1c', radicalColor: '#1d4ed8', outlineColor: '#94a3b8', drawingColor: '#0f172a' },
-                    dark: { strokeColor: '#60a5fa', radicalColor: '#fb923c', outlineColor: 'rgba(148,163,184,0.32)', drawingColor: '#f8fafc' }
+                    dark: { strokeColor: '#f87171', radicalColor: '#60a5fa', outlineColor: 'rgba(148,163,184,0.32)', drawingColor: '#f8fafc' }
                 },
                 drawingWidth: Math.max(16, Math.round(size / 14)),
                 highlightColor: '#f59e0b',

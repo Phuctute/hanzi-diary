@@ -857,7 +857,7 @@ function dictRealizeStrokeWriter(el, char, seq) {
             padding: 10,
             themeColors: {
                 light: { strokeColor: '#c2410c', radicalColor: '#527bbe', outlineColor: '#ddd' },
-                dark: { strokeColor: '#7dd3fc', radicalColor: '#fb923c', outlineColor: 'rgba(148,163,184,0.28)' }
+                dark: { strokeColor: '#f87171', radicalColor: '#60a5fa', outlineColor: 'rgba(148,163,184,0.28)' }
             },
             showOutline: true,
             showCharacter: true,

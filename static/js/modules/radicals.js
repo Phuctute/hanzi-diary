@@ -473,7 +473,7 @@ let radData = null;          // full array
             if (!hasExplicitColors) {
                 baseOpts.themeColors = {
                     light: { strokeColor: '#0072bc', radicalColor: '#e8794b', outlineColor: '#e2e8f0' },
-                    dark: { strokeColor: '#7dd3fc', radicalColor: '#fb923c', outlineColor: 'rgba(148,163,184,0.28)' }
+                    dark: { strokeColor: '#60a5fa', radicalColor: '#f87171', outlineColor: 'rgba(148,163,184,0.28)' }
                 };
             }
             return HanziWriter.create(targetId, char, Object.assign(baseOpts, opts || {}));

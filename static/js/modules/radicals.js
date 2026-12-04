@@ -459,20 +459,24 @@ let radData = null;          // full array
         if (!el) return null;
         el.innerHTML = '';
         try {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            return HanziWriter.create(targetId, char, Object.assign({
+            const hasExplicitColors = !!(opts && (opts.strokeColor || opts.radicalColor));
+            const baseOpts = {
                 width: el.clientWidth || 180,
                 height: el.clientHeight || 180,
                 padding: Math.round((el.clientWidth || 180) * 0.18),
-                strokeColor: isDark ? '#f1f5f9' : '#0072bc',
-                radicalColor: isDark ? '#fbbf24' : '#e8794b',
                 showOutline: true,
-                outlineColor: isDark ? 'rgba(148,163,184,0.28)' : '#e2e8f0',
                 delayBetweenStrokes: 180,
                 onLoadCharDataError: function () {
                     el.innerHTML = `<span class="text-6xl font-black text-primary font-tc flex items-center justify-center h-full">${char}</span>`;
                 }
-            }, opts || {}));
+            };
+            if (!hasExplicitColors) {
+                baseOpts.themeColors = {
+                    light: { strokeColor: '#0072bc', radicalColor: '#e8794b', outlineColor: '#e2e8f0' },
+                    dark: { strokeColor: '#7dd3fc', radicalColor: '#fb923c', outlineColor: 'rgba(148,163,184,0.28)' }
+                };
+            }
+            return HanziWriter.create(targetId, char, Object.assign(baseOpts, opts || {}));
         } catch (e) { return null; }
     }
 

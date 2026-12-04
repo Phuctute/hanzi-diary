@@ -851,14 +851,14 @@ function dictRealizeStrokeWriter(el, char, seq) {
     el.dataset.writerReady = '1';
     el.innerHTML = '';
     try {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         dictCurrentWriter = HanziWriter.create(el, char, {
             width: el.clientWidth || 160,
             height: el.clientHeight || 160,
             padding: 10,
-            strokeColor: isDark ? '#f1f5f9' : '#c2410c',
-            radicalColor: isDark ? '#fbbf24' : '#527bbe',
-            outlineColor: isDark ? 'rgba(148,163,184,0.28)' : '#ddd',
+            themeColors: {
+                light: { strokeColor: '#c2410c', radicalColor: '#527bbe', outlineColor: '#ddd' },
+                dark: { strokeColor: '#7dd3fc', radicalColor: '#fb923c', outlineColor: 'rgba(148,163,184,0.28)' }
+            },
             showOutline: true,
             showCharacter: true,
             delayBetweenStrokes: 200,

@@ -373,10 +373,10 @@
                             strokeAnimationSpeed: 1.2,
                             strokeHighlightSpeed: 1.5,
                             delayBetweenStrokes: 180,
-                            strokeColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#cbd5e1' : '#b91c1c',
-                            radicalColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#fbbf24' : '#1d4ed8',
-                            outlineColor: document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(148,163,184,0.3)' : '#e2e8f0',
-                            drawingColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#f8fafc' : '#0f172a',
+                            themeColors: {
+                                light: { strokeColor: '#b91c1c', radicalColor: '#1d4ed8', outlineColor: '#e2e8f0', drawingColor: '#0f172a' },
+                                dark: { strokeColor: '#60a5fa', radicalColor: '#fb923c', outlineColor: 'rgba(148,163,184,0.3)', drawingColor: '#f8fafc' }
+                            },
                             drawingWidth: Math.max(18, Math.round(size / 14)),
                             highlightColor: '#f59e0b',
                             highlightCompleteColor: '#10b981',

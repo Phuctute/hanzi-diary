@@ -429,7 +429,7 @@ let fcSrsScope = 'lesson';
                     labels: ['Chưa có dữ liệu'],
                     datasets: [{
                         data: [1],
-                        backgroundColor: ['#e2e8f0'],
+                        backgroundColor: [document.documentElement.getAttribute('data-theme') === 'dark' ? '#2d3753' : '#e2e8f0'],
                         borderWidth: 0
                     }]
                 },

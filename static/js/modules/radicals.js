@@ -464,10 +464,10 @@ let radData = null;          // full array
                 width: el.clientWidth || 180,
                 height: el.clientHeight || 180,
                 padding: Math.round((el.clientWidth || 180) * 0.18),
-                strokeColor: isDark ? '#a5b4fc' : '#0072bc',
-                radicalColor: isDark ? '#fb7185' : '#e8794b',
+                strokeColor: isDark ? '#f1f5f9' : '#0072bc',
+                radicalColor: isDark ? '#fbbf24' : '#e8794b',
                 showOutline: true,
-                outlineColor: isDark ? 'rgba(148,163,184,0.3)' : '#e2e8f0',
+                outlineColor: isDark ? 'rgba(148,163,184,0.28)' : '#e2e8f0',
                 delayBetweenStrokes: 180,
                 onLoadCharDataError: function () {
                     el.innerHTML = `<span class="text-6xl font-black text-primary font-tc flex items-center justify-center h-full">${char}</span>`;

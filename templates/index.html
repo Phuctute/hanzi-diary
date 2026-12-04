@@ -86,10 +86,10 @@
         el.style.border = isDark ? '1px solid rgba(165, 180, 252, 0.35)' : '1px solid rgba(255, 255, 255, 0.14)';
         el.style.boxShadow = isDark ? '0 12px 32px -6px rgba(0, 0, 0, 0.65)' : '0 12px 28px -6px rgba(15, 23, 42, 0.38)';
         el.textContent = '';
-        if (opts.badge) {
+        if (opts.badge || opts.iconHtml) {
             var b = document.createElement('span');
-            b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:9999px;font-size:12px;font-weight:800;line-height:1;background:rgba(129,140,248,0.28);color:#e0e7ff;';
-            b.textContent = opts.badge;
+            b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:9999px;font-size:12px;font-weight:800;line-height:1;background:' + (opts.badgeBg || 'rgba(129,140,248,0.28)') + ';color:' + (opts.badgeColor || '#e0e7ff') + ';';
+            if (opts.iconHtml) { b.innerHTML = opts.iconHtml; } else { b.textContent = opts.badge; }
             el.appendChild(b);
         }
         var txt = document.createElement('span');
@@ -110,9 +110,16 @@
     window.toggleGlobalTheme = function() {
         var nextMode = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         window.applyGlobalTheme(nextMode);
+        var isNextDark = nextMode === 'dark';
         window.showToast(
-            nextMode === 'dark' ? 'Đã bật chế độ Tối' : 'Đã bật chế độ Sáng',
-            { badge: nextMode === 'dark' ? '🌙' : '☀️' }
+            isNextDark ? 'Đã bật chế độ Tối' : 'Đã bật chế độ Sáng',
+            {
+                iconHtml: isNextDark
+                    ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+                    : '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+                badgeBg: isNextDark ? 'rgba(129,140,248,0.28)' : 'rgba(251,191,36,0.22)',
+                badgeColor: isNextDark ? '#c7d2fe' : '#fde68a'
+            }
         );
     };
     document.addEventListener('DOMContentLoaded', function() {

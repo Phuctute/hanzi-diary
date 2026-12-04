@@ -459,14 +459,15 @@ let radData = null;          // full array
         if (!el) return null;
         el.innerHTML = '';
         try {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             return HanziWriter.create(targetId, char, Object.assign({
                 width: el.clientWidth || 180,
                 height: el.clientHeight || 180,
                 padding: Math.round((el.clientWidth || 180) * 0.18),
-                strokeColor: '#0072bc',
-                radicalColor: '#e8794b',
+                strokeColor: isDark ? '#a5b4fc' : '#0072bc',
+                radicalColor: isDark ? '#fb7185' : '#e8794b',
                 showOutline: true,
-                outlineColor: '#e2e8f0',
+                outlineColor: isDark ? 'rgba(148,163,184,0.3)' : '#e2e8f0',
                 delayBetweenStrokes: 180,
                 onLoadCharDataError: function () {
                     el.innerHTML = `<span class="text-6xl font-black text-primary font-tc flex items-center justify-center h-full">${char}</span>`;

@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.46 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.47 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.46';
+    const CURRENT_APP_VER = '3.0.47';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -45,11 +45,6 @@
         }
     } catch (e) {}
     function syncThemeUI(isDark) {
-        var sunSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
-        var moonSvg = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-        document.querySelectorAll('.global-theme-icon').forEach(function(ic) {
-            ic.innerHTML = isDark ? sunSvg : moonSvg;
-        });
         document.querySelectorAll('.global-theme-btn').forEach(function(btn) {
             btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
             btn.setAttribute('title', isDark ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối');
@@ -392,7 +387,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.46">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.47">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -1109,14 +1104,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.46">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.46">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.46">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.46">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.46">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.46">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.46">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.46">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.47">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.47">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.47">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.47">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.47">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.47">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.47">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.47">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1304,22 +1299,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.46">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.47">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.46" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.47" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.0.46" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.47" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.46" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.47" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.0.46" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.47" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.46" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.47" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.46" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.47" defer></script>
 
     
 
@@ -3381,6 +3376,48 @@ window.addEventListener('error', function(e) {
             }
         }
 
+        /* ===== Theme Toggle Sun/Moon Morph Animation (GPU-only) ===== */
+        .global-theme-icon {
+            position: relative;
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .global-theme-icon .theme-ic-sun,
+        .global-theme-icon .theme-ic-moon {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.24s ease;
+            transform-origin: center;
+        }
+        html:not([data-theme="dark"]) .global-theme-icon .theme-ic-moon {
+            opacity: 1;
+            transform: rotate(0deg) scale(1);
+        }
+        html:not([data-theme="dark"]) .global-theme-icon .theme-ic-sun {
+            opacity: 0;
+            transform: rotate(-90deg) scale(0.35);
+            pointer-events: none;
+        }
+        html[data-theme="dark"] .global-theme-icon .theme-ic-sun {
+            opacity: 1;
+            transform: rotate(0deg) scale(1);
+        }
+        html[data-theme="dark"] .global-theme-icon .theme-ic-moon {
+            opacity: 0;
+            transform: rotate(90deg) scale(0.35);
+            pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .global-theme-icon .theme-ic-sun,
+            .global-theme-icon .theme-ic-moon {
+                transition: none !important;
+            }
+        }
+
         /* ===== Dark Mode — Tông Tím-Chàm (Midnight Indigo) dịu mắt, không chói ===== */
         html[data-theme="dark"] {
             --bg-page: #0c0f1a;
@@ -3564,8 +3601,30 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] [class*="ring-blue-"],
         html[data-theme="dark"] [class*="ring-slate-"],
         html[data-theme="dark"] [class*="ring-gray-"],
-        html[data-theme="dark"] [class*="ring-white"] {
+        html[data-theme="dark"] [class*="ring-white"],
+        html[data-theme="dark"] [class*="ring-amber-"],
+        html[data-theme="dark"] [class*="ring-orange-"],
+        html[data-theme="dark"] [class*="ring-emerald-"],
+        html[data-theme="dark"] [class*="ring-teal-"],
+        html[data-theme="dark"] [class*="ring-cyan-"],
+        html[data-theme="dark"] [class*="ring-lime-"],
+        html[data-theme="dark"] [class*="ring-purple-"],
+        html[data-theme="dark"] [class*="ring-violet-"],
+        html[data-theme="dark"] [class*="ring-indigo-"],
+        html[data-theme="dark"] [class*="ring-rose-"],
+        html[data-theme="dark"] [class*="ring-fuchsia-"] {
             --tw-ring-color: rgba(148, 163, 184, 0.22) !important;
+        }
+        /* Hạ chói icon vuông TOCFL 3 (tím sáng) và TOCFL 5 (đỏ hồng sáng) */
+        html[data-theme="dark"] [class*="from-purple-400"],
+        html[data-theme="dark"] [class*="from-violet-400"] {
+            background-image: linear-gradient(135deg, #5b21b6, #6d28d9) !important;
+            color: #f5f3ff !important;
+        }
+        html[data-theme="dark"] [class*="from-rose-400"],
+        html[data-theme="dark"] [class*="from-pink-400"] {
+            background-image: linear-gradient(135deg, #9f1239, #be123c) !important;
+            color: #fff1f2 !important;
         }
         html[data-theme="dark"] .text-primary:not(.bg-primary),
         html[data-theme="dark"] .text-primaryDark:not(.bg-accent),
@@ -3977,14 +4036,73 @@ window.addEventListener('error', function(e) {
             background: var(--bg-page) !important;
         }
         html[data-theme="dark"] .vnh-lesson .l-name,
+        html[data-theme="dark"] .vnh-book .b-label,
         html[data-theme="dark"] .gmh-item .g-title,
+        html[data-theme="dark"] .gmh-item .g-explain,
         html[data-theme="dark"] .gmh-detail-title,
         html[data-theme="dark"] .gmh-detail-explain,
+        html[data-theme="dark"] .gmh-example .e-vi,
         html[data-theme="dark"] .gmh-fc-title,
         html[data-theme="dark"] .gmh-pager-input,
         html[data-theme="dark"] .tw-post-title a {
             color: var(--text-secondary) !important;
         }
+        /* Tối ưu chuyên sâu 4 tab Từ vựng & Hán tự (Sổ tay, Ngữ pháp, Bộ thủ, Lượng từ) */
+        html[data-theme="dark"] .vnh-sub-label {
+            color: var(--text-primary) !important;
+        }
+        html[data-theme="dark"] .vnh-sub-label em,
+        html[data-theme="dark"] .vnh-lesson .l-count,
+        html[data-theme="dark"] .gmh-item .g-pinyin,
+        html[data-theme="dark"] .gmh-detail-pinyin,
+        html[data-theme="dark"] .gmh-example .e-pinyin,
+        html[data-theme="dark"] .gmh-fc-pinyin,
+        html[data-theme="dark"] .gmh-fc-hint,
+        html[data-theme="dark"] .gmh-pager-info {
+            color: var(--text-muted) !important;
+        }
+        html[data-theme="dark"] .vnh-book .b-cover img {
+            filter: brightness(0.92);
+        }
+        html[data-theme="dark"] .vnh-book.active .b-cover {
+            border-color: #818cf8 !important;
+        }
+        html[data-theme="dark"] .vnh-btn-create {
+            background: linear-gradient(135deg, #4338ca, #4f46e5) !important;
+            color: #f8fafc !important;
+        }
+        html[data-theme="dark"] .vnh-btn-flash {
+            background: linear-gradient(135deg, #b45309, #d97706) !important;
+            color: #fef3c7 !important;
+        }
+        html[data-theme="dark"] .gmh-band-badge {
+            background: rgba(129, 140, 248, 0.16) !important;
+            color: #c7d2fe !important;
+            border-color: rgba(129, 140, 248, 0.34) !important;
+        }
+        /* Bộ thủ: nút Học ngay trên banner Bộ thủ hôm nay dạng kính mờ tinh tế */
+        html[data-theme="dark"] #rad-daily-card button.bg-white,
+        html[data-theme="dark"] #view-bo-thu [class*="from-[#0A93D4]"] button.bg-white {
+            background-color: rgba(255, 255, 255, 0.16) !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        }
+        /* Lượng từ: hộp ví dụ dùng nền surface phụ sạch (không bệt màu nâu/hồng) */
+        html[data-theme="dark"] #lt-sections [class*="bg-"][class*="-50/"] {
+            background-color: var(--bg-subtle) !important;
+            border: 1px solid var(--border-subtle) !important;
+        }
+        html[data-theme="dark"] #lt-group-chips .bg-amber-500,
+        html[data-theme="dark"] #lt-group-chips .bg-orange-500 { background-color: #b45309 !important; }
+        html[data-theme="dark"] #lt-group-chips .bg-sky-500,
+        html[data-theme="dark"] #lt-group-chips .bg-cyan-500,
+        html[data-theme="dark"] #lt-group-chips .bg-indigo-500 { background-color: #4f46e5 !important; }
+        html[data-theme="dark"] #lt-group-chips .bg-emerald-500,
+        html[data-theme="dark"] #lt-group-chips .bg-teal-500,
+        html[data-theme="dark"] #lt-group-chips .bg-lime-500 { background-color: #0f766e !important; }
+        html[data-theme="dark"] #lt-group-chips .bg-rose-500,
+        html[data-theme="dark"] #lt-group-chips .bg-fuchsia-500 { background-color: #be123c !important; }
+        html[data-theme="dark"] #lt-group-chips .bg-violet-500 { background-color: #6d28d9 !important; }
         html[data-theme="dark"] .vnh-book .b-play i {
             background: rgba(20, 25, 40, 0.92) !important;
             color: #c7d2fe !important;
@@ -4034,7 +4152,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.46" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.46'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.47" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.47'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -4404,7 +4522,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.46" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.46';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.47" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.47';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -4584,7 +4702,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.46</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.47</span>
             </div>
 
             </nav>
@@ -4669,7 +4787,10 @@ window.addEventListener('error', function(e) {
 
                 <button type="button" onclick="toggleGlobalTheme()" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối"
                     class="global-theme-btn shrink-0 w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 active:scale-95 active:bg-slate-200 transition-colors outline-none flex items-center justify-center shadow-sm">
-                    <span class="global-theme-icon flex items-center justify-center"></span>
+                    <span class="global-theme-icon" aria-hidden="true">
+                        <svg class="theme-ic-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        <svg class="theme-ic-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </span>
                 </button>
 
                 </div>
@@ -4712,7 +4833,10 @@ window.addEventListener('error', function(e) {
 
             <button type="button" onclick="toggleGlobalTheme()" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối"
                 class="global-theme-btn shrink-0 w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition-colors outline-none flex items-center justify-center shadow-sm">
-                <span class="global-theme-icon flex items-center justify-center"></span>
+                <span class="global-theme-icon" aria-hidden="true">
+                    <svg class="theme-ic-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                    <svg class="theme-ic-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </span>
             </button>
 
             </div><!-- /#header-right-cluster-desktop -->
@@ -5477,7 +5601,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.47" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -5637,7 +5761,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.47" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -6286,7 +6410,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.47" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -6359,7 +6483,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.47" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -6526,7 +6650,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.47" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -7528,7 +7652,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.46') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.47') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -8180,7 +8304,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.46') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.47') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -9012,7 +9136,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.47" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -9393,7 +9517,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.47" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -9503,7 +9627,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.47" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -9574,7 +9698,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.47" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -9928,7 +10052,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.47" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -10140,7 +10264,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.46" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.47" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -11640,7 +11764,7 @@ window.addEventListener('error', function(e) {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.0.46';
+            sc.src = 'static/js/opencc-full.js?v=3.0.47';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -14957,7 +15081,7 @@ window.addEventListener('error', function(e) {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.46' : '/sw.js?v=3.0.46';
+                const swUrl = isGh ? 'sw.js?v=3.0.47' : '/sw.js?v=3.0.47';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

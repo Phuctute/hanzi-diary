@@ -275,8 +275,8 @@
                             let tabsHtml = '';
                             wsCurrentChars.forEach((c, ci) => {
                                 const isActChar = ci === wsCharIndex;
-                                tabsHtml += `<button type="button" onclick="wsSelectChar(${ci})" class="ws-char-btn inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-base sm:text-lg font-bold transition-all cursor-pointer active:scale-95 ${isActChar ? 'active bg-primary text-white border border-primary shadow-sm ring-2 ring-primary/20' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60'}" style="${isActChar ? 'background-color:var(--primary,#027AB3)!important;color:#ffffff!important;' : 'color:#1e293b!important;'}">
-                                    <span style="${isActChar ? 'color:#ffffff!important;' : 'color:#1e293b!important;'}">${c}</span>
+                                tabsHtml += `<button type="button" onclick="wsSelectChar(${ci})" class="ws-char-btn inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-base sm:text-lg font-bold transition-all cursor-pointer active:scale-95 ${isActChar ? 'active bg-primary text-white border border-primary shadow-sm ring-2 ring-primary/20' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60'}">
+                                    <span>${c}</span>
                                 </button>`;
                             });
                             charTabs.innerHTML = tabsHtml;
@@ -308,14 +308,14 @@
                             const isAct = idx === wsCharIndex;
                             if (isAct) {
                                 btn.className = 'ws-char-btn active inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-base sm:text-lg font-bold transition-all cursor-pointer bg-primary text-white border border-primary shadow-sm ring-2 ring-primary/20';
-                                btn.setAttribute('style', 'background-color:var(--primary,#027AB3)!important;color:#ffffff!important;');
+                                btn.removeAttribute('style');
                                 const s = btn.querySelector('span');
-                                if (s) s.setAttribute('style', 'color:#ffffff!important;');
+                                if (s) s.removeAttribute('style');
                             } else {
                                 btn.className = 'ws-char-btn inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-base sm:text-lg font-bold transition-all cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/60';
-                                btn.setAttribute('style', 'color:#1e293b!important;');
+                                btn.removeAttribute('style');
                                 const s = btn.querySelector('span');
-                                if (s) s.setAttribute('style', 'color:#1e293b!important;');
+                                if (s) s.removeAttribute('style');
                             }
                         });
                     }

@@ -802,15 +802,78 @@
         media.seek(start);
         media.play();
     };
+    const DT_SPEEDS = [0.5, 0.75, 1, 1.25];
+    let dtPlaybackRate = 1;
+    function renderDtSpeedBtn() {
+        const btn = document.getElementById('dt-speed-btn');
+        if (!btn) return;
+        btn.textContent = `${dtPlaybackRate}x`;
+        btn.title = `Tốc độ: ${dtPlaybackRate}x (Bấm để đổi: 0.5x, 0.75x, 1x, 1.25x)`;
+        btn.className = dtPlaybackRate === 1
+            ? 'h-9 sm:h-10 px-2 sm:px-2.5 min-w-[38px] sm:min-w-[42px] rounded-full font-bold text-xs sm:text-[13px] flex items-center justify-center active:scale-95 transition-all shadow-sm bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 select-none shrink-0'
+            : 'h-9 sm:h-10 px-2 sm:px-2.5 min-w-[38px] sm:min-w-[42px] rounded-full font-black text-xs sm:text-[13px] flex items-center justify-center active:scale-95 transition-all shadow-sm bg-primary text-white border border-primary hover:bg-primary/90 select-none shrink-0';
+    }
+    window.dictSetSpeed = function (rate) {
+        dtPlaybackRate = rate;
+        if (audioEl) { try { audioEl.playbackRate = rate; } catch (e) {} }
+        if (player && player.setPlaybackRate) { try { player.setPlaybackRate(rate); } catch (e) {} }
+        renderDtSpeedBtn();
+    };
+    window.dictCycleSpeed = function () {
+        const idx = DT_SPEEDS.indexOf(dtPlaybackRate);
+        window.dictSetSpeed(DT_SPEEDS[idx >= 0 ? (idx + 1) % DT_SPEEDS.length : 0]);
+    };
+    function syncDtSettingsBtn() {
+        const panel = document.getElementById('dt-settings');
+        const btn = document.getElementById('dt-settings-btn');
+        if (!btn || !panel) return;
+        const isOpen = !panel.classList.contains('hidden');
+        btn.className = isOpen
+            ? 'w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary text-white border border-primary flex items-center justify-center active:scale-95 transition-all shadow-md'
+            : 'w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-slate-500 border border-slate-200 hover:bg-slate-100 flex items-center justify-center active:scale-95 transition-all';
+    }
+    window.dictToggleSettings = function (e) {
+        if (e) e.stopPropagation();
+        const panel = document.getElementById('dt-settings');
+        if (!panel) return;
+        panel.classList.toggle('hidden');
+        syncDtSettingsBtn();
+    };
+    document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('dt-settings-wrap');
+        const panel = document.getElementById('dt-settings');
+        if (panel && !panel.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
+            panel.classList.add('hidden');
+            syncDtSettingsBtn();
+        }
+    });
+    function syncDtVideoCollapseUI() {
+        const sticky = document.getElementById('dt-media-sticky');
+        const btn = document.getElementById('dt-collapse-video-btn');
+        if (!btn || !sticky) return;
+        const collapsed = sticky.classList.contains('media-video-collapsed');
+        btn.classList.toggle('hidden', isAudioMode);
+        btn.title = collapsed ? 'Mở lại video' : 'Thu gọn video';
+        btn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+        btn.innerHTML = collapsed ? '<i class="fa-solid fa-chevron-down text-xs"></i>' : '<i class="fa-solid fa-chevron-up text-xs"></i>';
+    }
+    window.dictToggleVideoCollapse = function () {
+        const sticky = document.getElementById('dt-media-sticky');
+        if (!sticky || isAudioMode) return;
+        sticky.classList.toggle('media-video-collapsed');
+        syncDtVideoCollapseUI();
+    };
+
     window.dictToggleLoop = function () {
         loopSentence = !loopSentence;
         const b = document.getElementById('dt-loop-btn');
-        if (b) b.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center active:scale-95 transition-all ' + (loopSentence ? 'bg-primary text-white' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100');
+        if (b) b.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center active:scale-95 transition-all shrink-0 ' + (loopSentence ? 'bg-primary text-white' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100');
     };
 
     // Player YouTube khởi tạo bất đồng bộ; nếu user bấm nghe 1 câu ngay lúc vừa mở bài
     // (player chưa kịp sẵn sàng), lưu lại yêu cầu để tự áp dụng khi onReady bắn ra.
     function onDtPlayerReady() {
+        if (player && player.setPlaybackRate) { try { player.setPlaybackRate(dtPlaybackRate); } catch (e) {} }
         if (pendingPlayCueIdx !== null && cues[pendingPlayCueIdx]) {
             const idx = pendingPlayCueIdx;
             pendingPlayCueIdx = null;
@@ -848,8 +911,12 @@
     }
     function setupPlayer() {
         isAudioMode = !cur.youtube_id;
+        const sticky = document.getElementById('dt-media-sticky');
+        if (sticky) sticky.classList.remove('media-video-collapsed');
         document.getElementById('dt-video-wrap').classList.toggle('hidden', isAudioMode);
         document.getElementById('dt-audio-wrap').classList.toggle('hidden', !isAudioMode);
+        syncDtVideoCollapseUI();
+        renderDtSpeedBtn();
         if (isAudioMode) {
             if (player && player.pauseVideo) { try { player.pauseVideo(); } catch (e) {} }
             setupAudio();
@@ -955,14 +1022,33 @@
             audioEl.onpause = () => { setPlayBtn(false); stopPoll(); };
             audioEl.onended = () => { setPlayBtn(false); stopPoll(); };
             audioEl.onloadedmetadata = () => { document.getElementById('dt-audio-dur').textContent = fmtTime(audioEl.duration); };
-            document.getElementById('dt-audio-progress').onclick = function (ev) {
-                if (!audioEl.duration) return;
-                media.seek((ev.offsetX / this.clientWidth) * audioEl.duration);
-            };
+            const progEl = document.getElementById('dt-audio-progress');
+            if (progEl) {
+                let scrubbing = false;
+                const seekByClientX = (clientX) => {
+                    if (!audioEl.duration) return;
+                    const rect = progEl.getBoundingClientRect();
+                    if (!rect.width) return;
+                    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+                    media.seek(ratio * audioEl.duration);
+                    const bar = document.getElementById('dt-audio-bar');
+                    if (bar) bar.style.width = `${(ratio * 100).toFixed(2)}%`;
+                };
+                progEl.addEventListener('pointerdown', (ev) => {
+                    scrubbing = true;
+                    try { progEl.setPointerCapture(ev.pointerId); } catch (e) {}
+                    seekByClientX(ev.clientX);
+                });
+                progEl.addEventListener('pointermove', (ev) => { if (scrubbing) seekByClientX(ev.clientX); });
+                const stopScrub = () => { scrubbing = false; };
+                progEl.addEventListener('pointerup', stopScrub);
+                progEl.addEventListener('pointercancel', stopScrub);
+            }
         }
         try { if (typeof globalAudioPlayer !== 'undefined' && globalAudioPlayer) globalAudioPlayer.pause(); } catch (e) {}
         try { if (typeof karaokeAudio !== 'undefined' && karaokeAudio) karaokeAudio.pause(); } catch (e) {}
         audioEl.src = (typeof AUDIO_BASE_URL !== 'undefined' ? AUDIO_BASE_URL : '') + (cur.audio_url || '');
+        audioEl.playbackRate = dtPlaybackRate;
         audioEl.load();
         document.getElementById('dt-audio-title').textContent = gc(cur.title);
         document.getElementById('dt-audio-bar').style.width = '0%';

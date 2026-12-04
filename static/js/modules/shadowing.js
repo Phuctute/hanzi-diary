@@ -729,10 +729,30 @@
         if (btn) btn.innerHTML = playing ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play ml-0.5"></i>';
     }
 
+    function syncSdVideoCollapseUI() {
+        const sticky = document.getElementById('sd-media-sticky');
+        const btn = document.getElementById('sd-collapse-video-btn');
+        if (!btn || !sticky) return;
+        const collapsed = sticky.classList.contains('media-video-collapsed');
+        btn.classList.toggle('hidden', isAudioMode);
+        btn.title = collapsed ? 'Mở lại video' : 'Thu gọn video';
+        btn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+        btn.innerHTML = collapsed ? '<i class="fa-solid fa-chevron-down text-xs"></i>' : '<i class="fa-solid fa-chevron-up text-xs"></i>';
+    }
+    window.shadowToggleVideoCollapse = function () {
+        const sticky = document.getElementById('sd-media-sticky');
+        if (!sticky || isAudioMode) return;
+        sticky.classList.toggle('media-video-collapsed');
+        syncSdVideoCollapseUI();
+    };
+
     function setupPlayer() {
         isAudioMode = !cur.youtube_id;
+        const sticky = document.getElementById('sd-media-sticky');
+        if (sticky) sticky.classList.remove('media-video-collapsed');
         document.getElementById('sd-video-wrap').classList.toggle('hidden', isAudioMode);
         document.getElementById('sd-audio-wrap').classList.toggle('hidden', !isAudioMode);
+        syncSdVideoCollapseUI();
 
         if (isAudioMode) {
             if (player && player.stopVideo) { try { player.stopVideo(); } catch (e) {} }
@@ -860,10 +880,28 @@
                 requestAnimationFrame(updateStickyHeightVar);
                 syncVolumeUI();
             };
-            document.getElementById('sd-audio-progress').onclick = function (ev) {
-                if (!audioEl.duration) return;
-                media.seek((ev.offsetX / this.clientWidth) * audioEl.duration);
-            };
+            const progEl = document.getElementById('sd-audio-progress');
+            if (progEl) {
+                let scrubbing = false;
+                const seekByClientX = (clientX) => {
+                    if (!audioEl.duration) return;
+                    const rect = progEl.getBoundingClientRect();
+                    if (!rect.width) return;
+                    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+                    media.seek(ratio * audioEl.duration);
+                    const bar = document.getElementById('sd-audio-bar');
+                    if (bar) bar.style.width = `${(ratio * 100).toFixed(2)}%`;
+                };
+                progEl.addEventListener('pointerdown', (ev) => {
+                    scrubbing = true;
+                    try { progEl.setPointerCapture(ev.pointerId); } catch (e) {}
+                    seekByClientX(ev.clientX);
+                });
+                progEl.addEventListener('pointermove', (ev) => { if (scrubbing) seekByClientX(ev.clientX); });
+                const stopScrub = () => { scrubbing = false; };
+                progEl.addEventListener('pointerup', stopScrub);
+                progEl.addEventListener('pointercancel', stopScrub);
+            }
         }
         try { if (typeof globalAudioPlayer !== 'undefined' && globalAudioPlayer) globalAudioPlayer.pause(); } catch (e) {}
         audioEl.src = audioSrcOf(cur);
@@ -1048,8 +1086,15 @@
 
     function setRecBtn(recording) {
         const btn = document.getElementById('sd-rec-btn');
+        const qBtn = document.getElementById('sd-quick-rec-btn');
         const hint = document.getElementById('sd-rec-hint');
         if (btn) btn.innerHTML = recording ? '<i class="fa-solid fa-stop text-xl"></i>' : '<i class="fa-solid fa-microphone text-2xl"></i>';
+        if (qBtn) {
+            qBtn.innerHTML = recording ? '<i class="fa-solid fa-stop text-xs"></i>' : '<i class="fa-solid fa-microphone text-sm"></i>';
+            qBtn.className = recording
+                ? 'md:hidden w-9 h-9 rounded-full bg-rose-500 text-white border border-rose-500 flex items-center justify-center active:scale-95 transition-all shadow-md animate-pulse shrink-0'
+                : 'md:hidden w-9 h-9 rounded-full bg-rose-50 text-rose-500 border border-rose-200 flex items-center justify-center active:scale-95 transition-all shadow-sm shrink-0';
+        }
         if (hint) hint.textContent = recording ? 'Đang nghe… nhấn để dừng' : 'Nhấn để ghi âm';
         const ring1 = document.getElementById('sd-rec-ring1');
         const ring2 = document.getElementById('sd-rec-ring2');

@@ -77,16 +77,27 @@
         gmhCheckDeepLink();
     }
 
+    function gmhEscHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function gmhEscJsAttr(s) {
+        return String(s == null ? '' : s)
+            .replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+            .replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     function gmhHubCardHtml(t, i, onclickFn, blockKey) {
         var th = GMH_HUB_THEMES[i % GMH_HUB_THEMES.length];
         var cnt = parseInt(t.grammar_count, 10) || 0;
         var empty = cnt === 0;
-        var safeName = String(t.tag_name).replace(/'/g, "\\'");
+        var safeName = gmhEscJsAttr(t.tag_name);
         return '<button type="button" class="gmh-hub-card' + (empty ? ' is-empty' : '') + ' group relative overflow-hidden bg-gradient-to-br ' + th.grad + ' ring-1 ' + th.ring + ' shadow-[0_8px_30px_rgb(0,0,0,0.04)]" id="gmh-card-' + blockKey + '-' + t.tag_id + '" style="--hub-shadow:' + th.hover + '"' +
             (empty ? ' disabled' : ' onclick="' + onclickFn + '(' + t.tag_id + ',\'' + safeName + '\')"') + '>' +
                 '<i class="fa-solid fa-book absolute -right-2 -bottom-2 text-5xl ' + th.wm + ' group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-500 pointer-events-none"></i>' +
                 '<span class="relative z-10 w-9 h-9 rounded-xl bg-gradient-to-br ' + th.iconBg + ' text-white flex items-center justify-center text-xs shadow-lg ' + th.iconShadow + ' mb-2.5 group-hover:scale-110 group-hover:-rotate-3 transition-transform"><i class="fa-solid fa-book"></i></span>' +
-                '<h4 class="relative z-10 font-black text-slate-800 text-[12.5px] sm:text-[13px] leading-tight">' + t.tag_name + '</h4>' +
+                '<h4 class="relative z-10 font-black text-slate-800 text-[12.5px] sm:text-[13px] leading-tight">' + gmhEscHtml(t.tag_name) + '</h4>' +
                 '<p class="relative z-10 text-slate-500 text-[11px] mt-1 font-medium">' + (cnt > 0 ? cnt + ' điểm ngữ pháp' : 'Đang cập nhật') + '</p>' +
                 (empty ? '' : '<span class="hub-arrow relative z-10 mt-auto pt-1.5 inline-flex items-center gap-1 ' + th.text + ' text-[10.5px] font-black">Xem <i class="fa-solid fa-arrow-right text-[8px]"></i></span>') +
             '</button>';
@@ -125,9 +136,9 @@
         }
         function renderTopnTags(tags) {
             wrap.innerHTML = tags.length ? tags.map(function (t) {
-                var safeName = String(t.tag_name).replace(/'/g, "\\'");
+                var safeName = gmhEscJsAttr(t.tag_name);
                 var cnt = parseInt(t.grammar_count, 10) || 0;
-                return '<button type="button" class="gmh-tab" id="gmh-tab-' + t.tag_id + '" onclick="gmhSelectTopTab(' + t.tag_id + ',\'' + safeName + '\')">' + t.tag_name + ' <span class="opacity-70">(' + cnt + ')</span></button>';
+                return '<button type="button" class="gmh-tab" id="gmh-tab-' + t.tag_id + '" onclick="gmhSelectTopTab(' + t.tag_id + ',\'' + safeName + '\')">' + gmhEscHtml(t.tag_name) + ' <span class="opacity-70">(' + cnt + ')</span></button>';
             }).join('') : '<div class="text-slate-400 text-xs py-2">Chưa có dữ liệu Top ngữ pháp.</div>';
         }
         fetch('/api.php?action=get_grammar_tags&tag_type=top_n').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (res) {
@@ -428,12 +439,12 @@
 
     function gmhDetailHtml(g) {
         var examplesHtml = (g.examples || []).map(function (ex) {
-            var safeZh = String(ex.example_zh).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            var safeZh = gmhEscJsAttr(ex.example_zh);
             return '<div class="gmh-example">' +
                 '<button type="button" class="gmh-speak-btn" onpointerenter="if(typeof preloadAudio===\'function\'&&typeof ttsLocalPath===\'function\')preloadAudio(ttsLocalPath(\'' + safeZh + '\'))" onclick="gmhSpeak(\'' + safeZh + '\', event)" title="Nghe phát âm"><i class="fa-solid fa-volume-high pointer-events-none transition-transform"></i></button>' +
-                '<div class="min-w-0"><div class="e-zh">' + ex.example_zh + '</div>' +
-                (ex.example_pinyin ? '<div class="e-pinyin">' + ex.example_pinyin + '</div>' : '') +
-                '<div class="e-vi">' + ex.example_vi + '</div></div>' +
+                '<div class="min-w-0"><div class="e-zh">' + gmhEscHtml(ex.example_zh) + '</div>' +
+                (ex.example_pinyin ? '<div class="e-pinyin">' + gmhEscHtml(ex.example_pinyin) + '</div>' : '') +
+                '<div class="e-vi">' + gmhEscHtml(ex.example_vi) + '</div></div>' +
             '</div>';
         }).join('');
 
@@ -442,21 +453,21 @@
                 '<div class="text-[11.5px] font-black text-amber-600 uppercase tracking-wide mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Ngữ pháp dễ nhầm (cùng cấp độ)</div>' +
                 '<div class="flex flex-wrap gap-2">' +
                 (g.confusable || []).map(function (c) {
-                    return '<div class="gmh-confusable-chip" onclick="gmhOpenDetail(' + c.grammar_id + ')"><span class="c-pattern">' + c.pattern_zh + '</span><span class="text-[10.5px] text-amber-700 font-semibold">' + c.title_vi + '</span></div>';
+                    return '<div class="gmh-confusable-chip" onclick="gmhOpenDetail(' + c.grammar_id + ')"><span class="c-pattern">' + gmhEscHtml(c.pattern_zh) + '</span><span class="text-[10.5px] text-amber-700 font-semibold">' + gmhEscHtml(c.title_vi) + '</span></div>';
                 }).join('') +
                 '</div>' +
             '</div>'
         ) : '';
 
-        var safePattern = String(g.pattern_zh).replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        var safeTitle = String(g.title_vi || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        var safePattern = gmhEscJsAttr(g.pattern_zh);
+        var safeTitle = gmhEscJsAttr(g.title_vi || '');
 
         return (
             '<div class="flex items-start justify-between gap-3 flex-wrap pr-10">' +
                 '<div>' +
-                    '<div class="gmh-detail-hanzi">' + g.pattern_zh + '</div>' +
-                    (g.pattern_pinyin ? '<div class="gmh-detail-pinyin">' + g.pattern_pinyin + '</div>' : '') +
-                    '<div class="gmh-detail-title">' + g.title_vi + '</div>' +
+                    '<div class="gmh-detail-hanzi">' + gmhEscHtml(g.pattern_zh) + '</div>' +
+                    (g.pattern_pinyin ? '<div class="gmh-detail-pinyin">' + gmhEscHtml(g.pattern_pinyin) + '</div>' : '') +
+                    '<div class="gmh-detail-title">' + gmhEscHtml(g.title_vi) + '</div>' +
                 '</div>' +
                 gmhBandBadge(g.tocfl_band) +
             '</div>' +
@@ -613,11 +624,15 @@
         if (!btn) return;
         if (isSaved) {
             btn.classList.add('is-saved');
-            btn.innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Đã lưu Flashcard';
+            var savedHtml = '<i class="fa-solid fa-check mr-1.5"></i> Đã lưu Flashcard';
+            btn.innerHTML = savedHtml;
+            btn.dataset.originalHtml = savedHtml;
             gmhToast(btn, 'Đã lưu vào Flashcard');
         } else {
             btn.classList.remove('is-saved');
-            btn.innerHTML = '<i class="fa-solid fa-bookmark mr-1.5"></i> Lưu vào Flashcard';
+            var unsavedHtml = '<i class="fa-solid fa-bookmark mr-1.5"></i> Lưu vào Flashcard';
+            btn.innerHTML = unsavedHtml;
+            btn.dataset.originalHtml = unsavedHtml;
             gmhToast(btn, 'Đã xóa khỏi Flashcard');
         }
     }
@@ -774,16 +789,16 @@
             var listHtml = '<div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">' +
                 gmhFcCards.map(function (g) {
                     return '<div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition-all gap-3">' +
-                        '<div class="min-w-0 cursor-pointer flex-1" onclick="gmhOpenDetail(' + g.grammar_id + ')">' +
+                        '<div class="min-w-0 cursor-pointer flex-1" onclick="gmhCloseFlashcards(); gmhOpenDetail(' + g.grammar_id + ')">' +
                             '<div class="flex items-center gap-2">' +
-                                '<span class="font-black text-slate-800 text-[14.5px] font-tc">' + g.pattern_zh + '</span>' +
+                                '<span class="font-black text-slate-800 text-[14.5px] font-tc">' + gmhEscHtml(g.pattern_zh) + '</span>' +
                                 gmhBandBadge(g.tocfl_band) +
                             '</div>' +
-                            (g.pattern_pinyin ? '<div class="text-[11px] text-slate-400 font-semibold mt-0.5">' + g.pattern_pinyin + '</div>' : '') +
-                            '<div class="text-xs font-bold text-slate-600 truncate mt-1">' + g.title_vi + '</div>' +
+                            (g.pattern_pinyin ? '<div class="text-[11px] text-slate-400 font-semibold mt-0.5">' + gmhEscHtml(g.pattern_pinyin) + '</div>' : '') +
+                            '<div class="text-xs font-bold text-slate-600 truncate mt-1">' + gmhEscHtml(g.title_vi) + '</div>' +
                         '</div>' +
                         '<div class="flex items-center gap-1.5 shrink-0">' +
-                            '<button type="button" onclick="gmhOpenDetail(' + g.grammar_id + ')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-primary text-xs font-bold hover:bg-primary hover:text-white transition-all shadow-sm">Xem</button>' +
+                            '<button type="button" onclick="gmhCloseFlashcards(); gmhOpenDetail(' + g.grammar_id + ')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-primary text-xs font-bold hover:bg-primary hover:text-white transition-all shadow-sm">Xem</button>' +
                             '<button type="button" onclick="gmhRemoveFlashcard(' + g.grammar_id + ')" class="w-8 h-8 rounded-xl bg-white border border-rose-200 text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center text-xs shadow-sm" title="Xóa khỏi lưu"><i class="fa-solid fa-trash-can"></i></button>' +
                         '</div>' +
                     '</div>';

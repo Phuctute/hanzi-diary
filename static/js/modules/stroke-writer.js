@@ -10,6 +10,7 @@
                 let wsAutoSpeak = false;
                 let wsOutline = true;
                 let wsNextTimer = null;
+                let wsAnimTimer = null;
                 let wsCurrentStrokesTotal = 0;
                 let wsCurrentChars = [];
                 let wsLoadSeq = 0;
@@ -61,6 +62,10 @@
                     if (wsNextTimer) {
                         clearTimeout(wsNextTimer);
                         wsNextTimer = null;
+                    }
+                    if (wsAnimTimer) {
+                        clearTimeout(wsAnimTimer);
+                        wsAnimTimer = null;
                     }
                     if (wsWriter) {
                         try { wsWriter.cancelQuiz(); } catch (e) {}
@@ -185,6 +190,10 @@
                         clearTimeout(wsNextTimer);
                         wsNextTimer = null;
                     }
+                    if (wsAnimTimer) {
+                        clearTimeout(wsAnimTimer);
+                        wsAnimTimer = null;
+                    }
 
                     if (!wsVocabList || wsVocabList.length === 0) return;
                     if (wordIdx < 0) wordIdx = 0;
@@ -289,6 +298,7 @@
 
                 function wsSelectChar(ci) {
                     if (ci < 0 || ci >= wsCurrentChars.length) return;
+                    if (wsAnimTimer) { clearTimeout(wsAnimTimer); wsAnimTimer = null; }
                     wsCharIndex = ci;
 
                     // Update pills
@@ -317,6 +327,10 @@
                     if (wsNextTimer) {
                         clearTimeout(wsNextTimer);
                         wsNextTimer = null;
+                    }
+                    if (wsAnimTimer) {
+                        clearTimeout(wsAnimTimer);
+                        wsAnimTimer = null;
                     }
 
                     // Update position badge
@@ -469,12 +483,14 @@
 
                 function wsAnimate() {
                     if (!wsWriter) return;
+                    if (wsAnimTimer) { clearTimeout(wsAnimTimer); wsAnimTimer = null; }
                     try {
                         wsWriter.cancelQuiz();
                         wsWriter.animateCharacter({
                             onComplete: function () {
                                 if (wsAutoCheck) {
-                                    setTimeout(wsStartQuiz, 400);
+                                    if (wsAnimTimer) clearTimeout(wsAnimTimer);
+                                    wsAnimTimer = setTimeout(() => { wsAnimTimer = null; wsStartQuiz(); }, 400);
                                 }
                             }
                         });
@@ -544,7 +560,7 @@
                     if (wsVocabList && wsVocabList[wsWordIndex]) {
                         const hanzi = wsVocabList[wsWordIndex].hanzi;
                         if (typeof playTTS === 'function' && hanzi) {
-                            playTTS(hanzi, event);
+                            playTTS(encodeURIComponent(hanzi), event);
                         }
                     }
                 }

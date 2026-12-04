@@ -10,15 +10,15 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Hanzi Diary")]
 [assembly: AssemblyProduct("Hanzi Diary")]
 [assembly: AssemblyDescription("Hanzi Diary - Desktop App (WebView2)")]
-[assembly: AssemblyVersion("3.0.37.0")]
-[assembly: AssemblyFileVersion("3.0.37.0")]
+[assembly: AssemblyVersion("3.0.38.0")]
+[assembly: AssemblyFileVersion("3.0.38.0")]
 
 namespace HanziDiaryApp
 {
     internal static class Program
     {
         private const string AppUrl = "https://p.vql.vn/";
-        private const string RuntimeVersion = "3.0.37";
+        private const string RuntimeVersion = "3.0.38";
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool SetDllDirectory(string lpPathName);
@@ -65,12 +65,30 @@ namespace HanziDiaryApp
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
             {
                 if (s == null) return;
-                if (File.Exists(targetPath) && new FileInfo(targetPath).Length == s.Length)
+                long expectedLength = s.Length;
+                if (File.Exists(targetPath) && new FileInfo(targetPath).Length == expectedLength)
                     return;
 
-                using (FileStream fs = new FileStream(targetPath, FileMode.Create, FileAccess.Write))
+                string tmpPath = targetPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
                 {
-                    s.CopyTo(fs);
+                    using (FileStream fs = new FileStream(tmpPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    {
+                        s.CopyTo(fs);
+                    }
+                    File.Move(tmpPath, targetPath);
+                }
+                catch (IOException)
+                {
+                    if (!File.Exists(targetPath) || new FileInfo(targetPath).Length != expectedLength)
+                        throw;
+                }
+                finally
+                {
+                    if (File.Exists(tmpPath))
+                    {
+                        try { File.Delete(tmpPath); } catch { }
+                    }
                 }
             }
         }
@@ -120,7 +138,7 @@ namespace HanziDiaryApp
                     await _webView.EnsureCoreWebView2Async(env);
 
                     var core = _webView.CoreWebView2;
-                    core.Settings.UserAgent = core.Settings.UserAgent + " HanziDiaryDesktop/3.0.37";
+                    core.Settings.UserAgent = core.Settings.UserAgent + " HanziDiaryDesktop/3.0.38";
                     core.Settings.IsStatusBarEnabled = false;
                     core.Settings.AreDefaultContextMenusEnabled = true;
                     core.Settings.IsZoomControlEnabled = true;
@@ -133,7 +151,11 @@ namespace HanziDiaryApp
 
                     core.NewWindowRequested += (s, ev) =>
                     {
-                        if (!string.IsNullOrEmpty(ev.Uri) && ev.Uri.StartsWith("https://p.vql.vn", StringComparison.OrdinalIgnoreCase))
+                        Uri targetUri;
+                        if (!string.IsNullOrEmpty(ev.Uri) &&
+                            Uri.TryCreate(ev.Uri, UriKind.Absolute, out targetUri) &&
+                            targetUri.Scheme == Uri.UriSchemeHttps &&
+                            targetUri.Host.Equals("p.vql.vn", StringComparison.OrdinalIgnoreCase))
                         {
                             ev.Handled = true;
                             core.Navigate(ev.Uri);

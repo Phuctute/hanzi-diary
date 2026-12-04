@@ -1,42 +1,45 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.37';
-const API_CACHE_NAME = 'hanzi-api-v3.0.37';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.37';
+const CACHE_NAME = 'hanzi-pwa-v3.0.38';
+const API_CACHE_NAME = 'hanzi-api-v3.0.38';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.38';
 
-const BASE_SCOPE = (typeof self !== 'undefined' && self.location && self.location.origin)
-  ? (self.location.origin + '/')
-  : '/';
+const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
+  ? self.registration.scope
+  : ((typeof self !== 'undefined' && self.location && self.location.origin)
+    ? (self.location.origin + '/')
+    : '/');
 const PRECACHE_ASSETS = [
   BASE_SCOPE,
   new URL('manifest.json', BASE_SCOPE).href,
   new URL('static/fonts/DFKai-SB.woff2', BASE_SCOPE).href,
-  new URL('static/css/tw.css', BASE_SCOPE).href,
-  new URL('static/vendor/fontawesome/css/all.min.css', BASE_SCOPE).href,
+  new URL('static/css/tw.css?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/css/all.min.css?v=3.0.38', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-solid-900.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-regular-400.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-brands-400.woff2', BASE_SCOPE).href,
-  new URL('static/js/hanzi-writer.min.js', BASE_SCOPE).href,
-  new URL('static/js/pinyin-pro.js', BASE_SCOPE).href,
-  new URL('static/js/pinyin-overrides.js', BASE_SCOPE).href,
-  new URL('static/js/chart.min.js', BASE_SCOPE).href,
-  new URL('static/js/offline-store.js', BASE_SCOPE).href,
-  new URL('static/js/modules/vocab-notebook.js', BASE_SCOPE).href,
-  new URL('static/js/modules/grammar-hub.js', BASE_SCOPE).href,
-  new URL('static/js/modules/srs-engine.js', BASE_SCOPE).href,
-  new URL('static/js/modules/writing.js', BASE_SCOPE).href,
-  new URL('static/js/modules/stroke-writer.js', BASE_SCOPE).href,
-  new URL('static/js/modules/tocfl-exam.js', BASE_SCOPE).href,
-  new URL('static/js/modules/radicals.js', BASE_SCOPE).href,
-  new URL('static/js/modules/dict-lookup.js', BASE_SCOPE).href,
-  new URL('static/js/modules/measure-words.js', BASE_SCOPE).href,
-  new URL('static/js/modules/shadowing.js', BASE_SCOPE).href,
-  new URL('static/js/modules/dictation.js', BASE_SCOPE).href,
+  new URL('static/js/hanzi-writer.min.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/pinyin-pro.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/pinyin-overrides.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/chart.min.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/offline-store.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/opencc-full.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/vocab-notebook.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/grammar-hub.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/srs-engine.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/writing.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/stroke-writer.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/tocfl-exam.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/radicals.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/dict-lookup.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/measure-words.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/shadowing.js?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/js/modules/dictation.js?v=3.0.38', BASE_SCOPE).href,
   new URL('dict/radicals.json', BASE_SCOPE).href,
   new URL('dict/char_decomp.json', BASE_SCOPE).href,
   new URL('dict/measure_words.json', BASE_SCOPE).href,
-  new URL('static/img/mainlogo.png', BASE_SCOPE).href,
+  new URL('static/img/mainlogo.png?v=3.0.38', BASE_SCOPE).href,
   new URL('static/img/icon-192.png', BASE_SCOPE).href,
-  new URL('static/img/icon-512.png', BASE_SCOPE).href,
-  new URL('static/img/icon-splash.webp', BASE_SCOPE).href,
+  new URL('static/img/icon-512.png?v=3.0.38', BASE_SCOPE).href,
+  new URL('static/img/icon-splash.webp?v=3.0.38', BASE_SCOPE).href,
   new URL('static/img/splash-artwork-full.webp', BASE_SCOPE).href
 ];
 
@@ -98,9 +101,36 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(AUDIO_CACHE_NAME);
         const cleanUrl = url.origin + url.pathname + (url.search || '');
         
-        // 1. Tra cứu nhanh từ cache (bỏ qua Range header)
+        // 1. Tra cứu nhanh từ cache (hỗ trợ Range 206 cho seek/Safari/iOS)
         const cached = (await cache.match(cleanUrl)) || (await cache.match(req));
         if (cached) {
+          if (req.headers.has('range')) {
+            const rangeHeader = req.headers.get('range') || '';
+            const m = /bytes=(\d+)-(\d*)/.exec(rangeHeader);
+            if (m) {
+              const buf = await cached.arrayBuffer();
+              const total = buf.byteLength;
+              const start = parseInt(m[1], 10);
+              const end = m[2] ? Math.min(parseInt(m[2], 10), total - 1) : total - 1;
+              if (start >= total || start > end) {
+                return new Response(null, {
+                  status: 416,
+                  statusText: 'Range Not Satisfiable',
+                  headers: { 'Content-Range': `bytes */${total}` }
+                });
+              }
+              return new Response(buf.slice(start, end + 1), {
+                status: 206,
+                statusText: 'Partial Content',
+                headers: {
+                  'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
+                  'Content-Range': `bytes ${start}-${end}/${total}`,
+                  'Content-Length': String(end - start + 1),
+                  'Accept-Ranges': 'bytes'
+                }
+              });
+            }
+          }
           return cached;
         }
 
@@ -157,10 +187,10 @@ self.addEventListener('fetch', (event) => {
 
         // A. Nếu thiết bị đang offline hoàn toàn, lấy trực tiếp từ cache ngay lập tức (không chờ mạng)
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-          const cached = (await cache.match(req)) || 
-                         (await cache.match('/')) || 
-                         (await caches.match(req)) || 
-                         (await caches.match('/'));
+          const cached = (await cache.match(req)) ||
+                         (await cache.match(BASE_SCOPE)) ||
+                         (await caches.match(req)) ||
+                         (await caches.match(BASE_SCOPE));
           if (cached) return cached;
         }
 
@@ -175,7 +205,7 @@ self.addEventListener('fetch', (event) => {
 
           if (netRes && (netRes.status === 200 || netRes.status === 304)) {
             cache.put(req, netRes.clone()).catch(() => {});
-            cache.put('/', netRes.clone()).catch(() => {});
+            cache.put(BASE_SCOPE, netRes.clone()).catch(() => {});
             return netRes;
           }
         } catch (err) {
@@ -183,10 +213,10 @@ self.addEventListener('fetch', (event) => {
         }
 
         // C. Mạng hỏng hoặc timeout -> Lấy bản sao từ Cache
-        const fallbackCached = (await cache.match(req)) || 
-                               (await cache.match('/')) || 
-                               (await caches.match(req)) || 
-                               (await caches.match('/'));
+        const fallbackCached = (await cache.match(req)) ||
+                               (await cache.match(BASE_SCOPE)) ||
+                               (await caches.match(req)) ||
+                               (await caches.match(BASE_SCOPE));
         if (fallbackCached) {
           return fallbackCached;
         }

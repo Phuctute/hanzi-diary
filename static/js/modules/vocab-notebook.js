@@ -194,9 +194,10 @@
             if (!books.length) { row.innerHTML = '<div class="col-span-full text-slate-400 text-xs py-3 text-center">Chưa có dữ liệu.</div>'; return; }
             row.innerHTML = books.map(function (b, i) {
                 var name = (b.book || ('Sách ' + b.book_id)).split('|')[0].trim();
-                return '<button type="button" class="vnh-book" data-book-id="' + b.book_id + '" onclick="vnhSelectBook(' + b.book_id + ', \'' + name.replace(/'/g, "\\'") + '\', this)">' +
+                var escName = vnhEscHtml(name);
+                return '<button type="button" class="vnh-book" data-book-id="' + b.book_id + '" data-bname="' + escName + '" onclick="vnhSelectBook(' + b.book_id + ', this.dataset.bname, this)">' +
                     '<div class="b-cover">' + vnhBookCover(b, label, i) + '<div class="b-play"><i class="fa-solid fa-play"></i></div></div>' +
-                    '<div class="b-label">' + name + '</div>' +
+                    '<div class="b-label">' + escName + '</div>' +
                 '</button>';
             }).join('');
         }).catch(function () {});
@@ -257,14 +258,14 @@
     function vnhHubCard(t, i) {
         var th = HUB_THEMES[i % HUB_THEMES.length];
         var cnt = parseInt(t.word_count, 10) || 0;
-        var icon = t.icon_class || 'fa-solid fa-tag';
-        var safeName = String(t.tag_name).replace(/'/g, "\\'");
+        var icon = vnhEscHtml(t.icon_class || 'fa-solid fa-tag');
+        var escName = vnhEscHtml(t.tag_name);
         var empty = cnt === 0;
-        return '<button type="button" class="vnh-hub-card' + (empty ? ' is-empty' : '') + ' group relative overflow-hidden text-left flex flex-col rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br ' + th.grad + ' ring-1 ' + th.ring + ' shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1.5 transition-all duration-300" style="--hub-shadow:' + th.hover + '"' +
-            (empty ? ' disabled' : ' onclick="vnhSelectDictTag(' + t.tag_id + ',\'' + safeName + '\')"') + '>' +
+        return '<button type="button" class="vnh-hub-card' + (empty ? ' is-empty' : '') + ' group relative overflow-hidden text-left flex flex-col rounded-2xl p-3.5 sm:p-4 bg-gradient-to-br ' + th.grad + ' ring-1 ' + th.ring + ' shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1.5 transition-all duration-300" style="--hub-shadow:' + th.hover + '" data-tname="' + escName + '"' +
+            (empty ? ' disabled' : ' onclick="vnhSelectDictTag(' + t.tag_id + ', this.dataset.tname)"') + '>' +
                 '<i class="' + icon + ' absolute -right-2 -bottom-2 text-5xl ' + th.wm + ' group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-500 pointer-events-none"></i>' +
                 '<span class="relative z-10 w-9 h-9 rounded-xl bg-gradient-to-br ' + th.iconBg + ' text-white flex items-center justify-center text-xs shadow-lg ' + th.iconShadow + ' mb-2.5 group-hover:scale-110 group-hover:-rotate-3 transition-transform"><i class="' + icon + '"></i></span>' +
-                '<h4 class="relative z-10 font-black text-slate-800 text-[12.5px] sm:text-[13px] leading-tight">' + t.tag_name + '</h4>' +
+                '<h4 class="relative z-10 font-black text-slate-800 text-[12.5px] sm:text-[13px] leading-tight">' + escName + '</h4>' +
                 '<p class="relative z-10 text-slate-500 text-[11px] mt-1 font-medium">' + (cnt > 0 ? cnt + ' từ' : 'Đang cập nhật') + '</p>' +
                 (empty ? '' : '<span class="hub-arrow relative z-10 mt-auto pt-1.5 inline-flex items-center gap-1 ' + th.text + ' text-[10.5px] font-black">Xem <i class="fa-solid fa-arrow-right text-[8px]"></i></span>') +
             '</button>';
@@ -371,10 +372,10 @@
                 var dual = (simp && simp !== v.hanzi) ? (v.hanzi + '（' + simp + '）') : v.hanzi;
                 var meaning = v.first_meaning_vi || v.definition || v.meaning_vi || '';
                 var did = v.dict_id || v.vocab_id;
-                return '<div class="vnh-word-row hover:border-primary/40 transition-colors" data-dict-id="' + did + '" data-hanzi="' + encodeURIComponent(v.hanzi || '') + '">' +
+                return '<div class="vnh-word-row hover:border-primary/40 transition-colors" data-dict-id="' + vnhEscHtml(did) + '" data-hanzi="' + encodeURIComponent(v.hanzi || '') + '">' +
                     '<div class="min-w-0 flex-1 cursor-pointer" onclick="vnhWordClick(this)">' +
-                        '<div class="vnh-word-hanzi truncate font-tc text-slate-800">' + dual + '</div>' +
-                        '<div class="text-[11px] text-slate-400 truncate mt-0.5">' + (v.pinyin || '') + (meaning ? ' · ' + meaning : '') + '</div>' +
+                        '<div class="vnh-word-hanzi truncate font-tc text-slate-800">' + vnhEscHtml(dual) + '</div>' +
+                        '<div class="text-[11px] text-slate-400 truncate mt-0.5">' + vnhEscHtml(v.pinyin || '') + (meaning ? ' · ' + vnhEscHtml(meaning) : '') + '</div>' +
                     '</div>' +
                     '<button type="button" class="w-8 h-8 rounded-full text-slate-400 hover:text-primary hover:bg-slate-100 flex items-center justify-center shrink-0 transition-colors" onclick="vnhWordAudio(this, event)" title="Phát âm"><i class="fa-solid fa-volume-high text-xs pointer-events-none"></i></button>' +
                     '<button type="button" class="w-7 h-7 rounded-full text-slate-300 hover:text-td-red hover:bg-red-50 flex items-center justify-center shrink-0 transition-colors" onclick="vnhRemoveGroupWord(' + did + ')" title="Xóa khỏi sổ tay"><i class="fa-solid fa-trash-can text-xs pointer-events-none"></i></button>' +
@@ -428,10 +429,10 @@
                 vnhLastSearchResults = entries;
                 if (!entries.length) { dd.innerHTML = '<div class="p-3 text-xs text-slate-400 font-medium">Không tìm thấy từ phù hợp.</div>'; dd.classList.remove('hidden'); return; }
                 dd.innerHTML = entries.slice(0, 10).map(function (e) {
-                    return '<button type="button" class="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-slate-50 border-b border-slate-50 last:border-none text-xs" onclick="vnhAddWordToGroup(' + e.dict_id + ')">' +
-                        '<span class="font-black text-slate-700 font-tc">' + e.hanzi + '</span>' +
-                        '<span class="text-slate-400">' + (e.pinyin || '') + '</span>' +
-                        '<span class="text-slate-500 truncate flex-1">' + (e.first_meaning_vi || e.definition || '') + '</span>' +
+                    return '<button type="button" class="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-slate-50 border-b border-slate-50 last:border-none text-xs" onclick="vnhAddWordToGroup(' + Number(e.dict_id) + ')">' +
+                        '<span class="font-black text-slate-700 font-tc">' + vnhEscHtml(e.hanzi) + '</span>' +
+                        '<span class="text-slate-400">' + vnhEscHtml(e.pinyin || '') + '</span>' +
+                        '<span class="text-slate-500 truncate flex-1">' + vnhEscHtml(e.first_meaning_vi || e.definition || '') + '</span>' +
                     '</button>';
                 }).join('');
                 dd.classList.remove('hidden');

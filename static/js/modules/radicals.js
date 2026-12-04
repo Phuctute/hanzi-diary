@@ -211,11 +211,26 @@ let radData = null;          // full array
 
     // Chạy HanziWriter (nét trắng, nền gradient) trên từng card khi card lọt vào khung hình — lazy render mượt mà
     let radCardObserver = null;
+    const radCardWriters = new Map();
+    let radQuizTimer = null;
+    function pauseAllRadCardWriters() {
+        radCardWriters.forEach(w => { try { w && w.pauseAnimation && w.pauseAnimation(); } catch (e) {} });
+        radCardWriters.clear();
+    }
     window.radCleanup = function () {
         if (radCardObserver) {
             radCardObserver.disconnect();
             radCardObserver = null;
         }
+        pauseAllRadCardWriters();
+        if (dailyRadWriter) { try { dailyRadWriter.pauseAnimation && dailyRadWriter.pauseAnimation(); } catch (e) {} }
+        if (radQuizTimer) { clearTimeout(radQuizTimer); radQuizTimer = null; }
+        const radModal = document.getElementById('rad-detail-modal');
+        if (radModal && !radModal.classList.contains('hidden')) {
+            radModal.classList.add('hidden');
+        }
+        document.body.style.overflow = '';
+        if (radWriter) { try { radWriter.cancelQuiz && radWriter.cancelQuiz(); radWriter.pauseAnimation && radWriter.pauseAnimation(); } catch (e) {} radWriter = null; }
         document.querySelectorAll('[data-rad-observed]').forEach(el => {
             if (!el.querySelector('svg')) delete el.dataset.radObserved;
         });
@@ -225,11 +240,19 @@ let radData = null;          // full array
         if (radCardObserver) {
             radCardObserver.disconnect();
         }
+        pauseAllRadCardWriters();
         radCardObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
                 const el = entry.target;
-                if (radCardObserver) radCardObserver.unobserve(el);
+                const existing = radCardWriters.get(el);
+                if (!entry.isIntersecting) {
+                    if (existing && existing.pauseAnimation) { try { existing.pauseAnimation(); } catch (e) {} }
+                    return;
+                }
+                if (existing) {
+                    if (existing.resumeAnimation) { try { existing.resumeAnimation(); } catch (e) {} }
+                    return;
+                }
                 const char = el.dataset.radChar;
                 const textClass = el.dataset.radTextClass || 'text-white';
                 const w = drawWriter(el.id, char, {
@@ -248,7 +271,10 @@ let radData = null;          // full array
                         el.innerHTML = `<span class="text-[38px] sm:text-[46px] leading-none font-black ${textClass} font-tc">${char}</span>`;
                     }
                 });
-                if (w) w.loopCharacterAnimation();
+                if (w) {
+                    radCardWriters.set(el, w);
+                    w.loopCharacterAnimation();
+                }
             });
         }, { rootMargin: '150px' });
         document.querySelectorAll('[data-rad-char]:not([data-rad-observed])').forEach(el => {
@@ -524,10 +550,15 @@ let radData = null;          // full array
     async function moChuGetToken() {
         if (_moChuToken && (Date.now() - _moChuTokenAt) < 100000) return _moChuToken;
         const res = await fetch('/api.php?action=dict_search_token');
-        const json = await res.json();
-        _moChuToken = { ts: json.ts, token: json.token };
-        _moChuTokenAt = Date.now();
-        return _moChuToken;
+        if (res.ok) {
+            const json = await res.json();
+            if (json && json.token) {
+                _moChuToken = { ts: json.ts, token: json.token };
+                _moChuTokenAt = Date.now();
+                return _moChuToken;
+            }
+        }
+        return { ts: Math.floor(Date.now() / 1000), token: '' };
     }
 
     async function loadMoChuWords(char) {
@@ -543,7 +574,7 @@ let radData = null;          // full array
                 return;
             }
             wrap.innerHTML = words.map(w => `
-                <button onclick="if (typeof dictLookupOpenDetail === 'function') { switchTab('dict-lookup'); dictLookupOpenDetail(${w.dict_id}); }" class="group/word flex items-center gap-1.5 bg-white ring-1 ring-slate-200 rounded-xl pl-3 pr-1.5 py-1.5 hover:ring-primary/40 hover:bg-primary/5 transition-all text-left">
+                <button onclick="if (typeof dictLookupOpenDetail === 'function') { closeRadDetail(); switchTab('dict-lookup'); dictLookupOpenDetail(${w.dict_id}); }" class="group/word flex items-center gap-1.5 bg-white ring-1 ring-slate-200 rounded-xl pl-3 pr-1.5 py-1.5 hover:ring-primary/40 hover:bg-primary/5 transition-all text-left">
                     <span class="min-w-0">
                         <span class="block text-sm font-black text-slate-800 font-tc">${w.hanzi}</span>
                         <span class="block text-[10px] text-slate-400 font-bold truncate max-w-[110px]">${w.pinyin || ''}${w.first_meaning_vi ? ' · ' + w.first_meaning_vi : ''}</span>
@@ -604,6 +635,7 @@ let radData = null;          // full array
 
     function startRadQuiz() {
         if (!radLoaded) return;
+        if (radQuizTimer) { clearTimeout(radQuizTimer); radQuizTimer = null; }
         const pool = [...radData].sort((a, b) => a.rank - b.rank).slice(0, 80);
         const shuffled = [...pool].sort(() => Math.random() - 0.5);
         radQuizQs = shuffled.slice(0, 10).map(correct => {
@@ -658,7 +690,9 @@ let radData = null;          // full array
             btn.disabled = true;
         });
         document.getElementById('rad-quiz-score').textContent = `Điểm: ${radQuizScore}`;
-        setTimeout(() => {
+        if (radQuizTimer) clearTimeout(radQuizTimer);
+        radQuizTimer = setTimeout(() => {
+            radQuizTimer = null;
             radQuizIdx++;
             if (radQuizIdx >= radQuizQs.length) finishRadQuiz();
             else renderRadQuiz();

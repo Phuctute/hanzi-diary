@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.37 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.38 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.37';
+    const CURRENT_APP_VER = '3.0.38';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -351,7 +351,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.37">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.38">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -587,6 +587,7 @@ window.addEventListener('error', function(e) {
                     learning: learning,
                     mastered: mastered,
                     total: totalReviewed,
+                    points: (prog.stats && prog.stats.points) || 0,
                     current_streak: prog.stats?.streak || 0,
                     longest_streak: prog.stats?.best_streak || 0,
                     avg_ease: 2.5,
@@ -926,7 +927,6 @@ window.addEventListener('error', function(e) {
                     const g = (nb.groups || []).find(x => Number(x.id || x.group_id) === gid);
                     if (g) g.word_count = nb.group_words[gid].length;
                 } else {
-                    if (Array.isArray(nb.words)) nb.words = nb.words.filter(w => String(w) !== did);
                     for (const k in (nb.group_words || {})) {
                         if (Array.isArray(nb.group_words[k])) {
                             nb.group_words[k] = nb.group_words[k].filter(w => String(w) !== did);
@@ -935,6 +935,13 @@ window.addEventListener('error', function(e) {
                         }
                     }
                 }
+                const remaining = new Set();
+                for (const k in (nb.group_words || {})) {
+                    if (Array.isArray(nb.group_words[k])) {
+                        nb.group_words[k].forEach(w => remaining.add(String(w)));
+                    }
+                }
+                nb.words = Array.from(remaining);
                 safeSet(STORAGE_KEYS.NOTEBOOK, nb);
             }
             return mockJsonResponse({ success: true, message: "Đã xóa khỏi sổ tay" });
@@ -962,6 +969,13 @@ window.addEventListener('error', function(e) {
                 if (nb.group_words && nb.group_words[gid]) {
                     delete nb.group_words[gid];
                 }
+                const remaining = new Set();
+                for (const k in (nb.group_words || {})) {
+                    if (Array.isArray(nb.group_words[k])) {
+                        nb.group_words[k].forEach(w => remaining.add(String(w)));
+                    }
+                }
+                nb.words = Array.from(remaining);
                 safeSet(STORAGE_KEYS.NOTEBOOK, nb);
             }
             return mockJsonResponse({ success: true, message: "Đã xóa sổ tay" });
@@ -1054,14 +1068,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.37">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.37">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.37">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.37">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.37">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.37">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.37">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.37">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.38">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.38">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.38">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.38">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.38">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.38">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.38">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.38">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1249,22 +1263,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.37">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.38">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.37" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.38" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.0.37" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.38" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.37" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.38" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.0.37" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.38" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.37" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.38" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.37" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.38" defer></script>
 
     
 
@@ -3295,6 +3309,7 @@ window.addEventListener('error', function(e) {
             localStorage.setItem('td_user', JSON.stringify({
                 id: 1,
                 name: 'Người học',
+                full_name: 'Người học',
                 username: 'guest',
                 email: '',
                 role: 'user',
@@ -3314,7 +3329,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.37" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.37'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.38" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.38'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <div class="splash-shimmer"></div>
             </div>
             <div class="splash-sparkle splash-sparkle-1">✦</div>
@@ -3684,7 +3699,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.37" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.37';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.38" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.38';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -3864,7 +3879,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.37</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.38</span>
             </div>
 
             </nav>
@@ -4747,7 +4762,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.38" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -4907,7 +4922,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.38" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -5127,13 +5142,25 @@ window.addEventListener('error', function(e) {
         }
         window.__renderedVocabKey = (window.__lastLoadedLessonId || '') + '|' + (document.documentElement.getAttribute('data-charmode') || 'traditional') + '|' + (window.__isCustomVocabActive ? 1 : 0) + '|' + filteredVocabData.length;
 
-        let savedWordIds = new Set();
-        try {
-            const nbData = (typeof safeGet === 'function' && typeof STORAGE_KEYS !== 'undefined') ? safeGet(STORAGE_KEYS.NOTEBOOK, { words: [] }) : null;
-            if (nbData && Array.isArray(nbData.words)) {
-                savedWordIds = new Set(nbData.words.map(String));
-            }
-        } catch (e) {}
+        if (typeof window.__getSavedNotebookIds !== 'function') {
+            window.__getSavedNotebookIds = function() {
+                const ids = new Set();
+                try {
+                    const raw = localStorage.getItem('tocfl_notebook');
+                    if (raw) {
+                        const nb = JSON.parse(raw);
+                        if (nb && Array.isArray(nb.words)) nb.words.forEach(w => ids.add(String(w)));
+                        if (nb && nb.group_words && typeof nb.group_words === 'object') {
+                            Object.values(nb.group_words).forEach(arr => {
+                                if (Array.isArray(arr)) arr.forEach(w => ids.add(String(w)));
+                            });
+                        }
+                    }
+                } catch (e) {}
+                return ids;
+            };
+        }
+        const savedWordIds = window.__getSavedNotebookIds();
         
         let html = '';
         if (window.__isCustomVocabActive) {
@@ -5192,7 +5219,7 @@ window.addEventListener('error', function(e) {
                     const parsedEx = parseExamplePattern(getChar(ex.examples_hanzi));
                     const rolePosClass = parsedEx.role ? getPosClass(parsedEx.role) : '';
                     let uiHanzi = parsedEx.role ? `<span class="role-tag ${rolePosClass}">${parsedEx.role}</span>${parsedEx.sentence}` : parsedEx.sentence;
-                    const safeTextEx = parsedEx.sentence.replace(/"/g, '&quot;');
+                    const safeTextEx = String(parsedEx.sentence || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
                     return `<div class="flex items-start justify-between gap-3 sm:gap-4 bg-slate-50/60 p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-100 mb-2 sm:mb-3 last:mb-0">
                             <div>
                                 <div class="text-lg sm:text-2xl font-black font-tc text-slate-800 mb-2 sm:mb-2.5 leading-snug tracking-wide">${uiHanzi}</div>
@@ -5234,7 +5261,7 @@ window.addEventListener('error', function(e) {
 
         filteredVocabData.forEach((v, index) => {
             const displayVHanzi = getChar(v.hanzi);
-            const safeTextV = displayVHanzi.replace(/"/g, '&quot;');
+            const safeTextV = String(displayVHanzi || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
             
             html += `
             <div class="vocab-item bg-white border border-slate-100 rounded-[20px] sm:rounded-[24px] overflow-hidden shadow-[0_4px_20px_rgb(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-shadow duration-200" data-vocab-idx="${index}">
@@ -5543,7 +5570,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.38" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -5616,7 +5643,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.38" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -5783,7 +5810,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.38" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -5861,6 +5888,7 @@ window.addEventListener('error', function(e) {
     });
 
     function initQuiz(forceReset = false) {
+        if (typeof clearQuizTimers === 'function') clearQuizTimers();
         if (!vocabData || vocabData.length === 0) {
             const les = document.getElementById('select-lesson');
             const lid = les ? les.value : null;
@@ -6145,7 +6173,7 @@ window.addEventListener('error', function(e) {
 
         const displayQHanzi = getChar(q.hanzi);
         const ttsHanzi = (displayQHanzi || '').split(/[/／]/)[0].trim();
-        const safeTextQ = ttsHanzi.replace(/"/g, '&quot;');
+        const safeTextQ = String(ttsHanzi || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
         
         document.getElementById('quiz-container').innerHTML = `
             <div class="text-center relative pt-0.5 sm:pt-1" style="margin-bottom: clamp(44px, 6.5vw, 68px);">
@@ -6207,8 +6235,16 @@ window.addEventListener('error', function(e) {
     applyQuizAutoNextUI();
 
     let quizTimeout = null;
+    let __quizEndedHandler = null;
+    function clearQuizTimers() {
+        if (quizTimeout) { clearTimeout(quizTimeout); quizTimeout = null; }
+        if (__quizEndedHandler && typeof globalAudioPlayer !== 'undefined') {
+            globalAudioPlayer.removeEventListener('ended', __quizEndedHandler);
+            __quizEndedHandler = null;
+        }
+    }
     function checkQuizAnswer(btn, isCorrect) {
-        clearTimeout(quizTimeout);
+        clearQuizTimers();
         const buttons = document.getElementById('quiz-options').querySelectorAll('button');
         buttons.forEach(b => { b.disabled = true; b.classList.remove('hover:-translate-y-1', 'hover:shadow-md'); });
         const autoNextCheckbox = document.getElementById('quiz-auto-next');
@@ -6259,16 +6295,15 @@ window.addEventListener('error', function(e) {
 
             if (isAutoNext) {
                 if (quizAutoRead) {
-                    const onEnded = () => {
-                        globalAudioPlayer.removeEventListener('ended', onEnded);
-                        clearTimeout(quizTimeout);
+                    __quizEndedHandler = () => {
+                        clearQuizTimers();
                         const chk = document.getElementById('quiz-auto-next');
                         if (chk && !chk.checked) return;
                         nextQuiz();
                     };
-                    globalAudioPlayer.addEventListener('ended', onEnded);
+                    globalAudioPlayer.addEventListener('ended', __quizEndedHandler);
                     quizTimeout = setTimeout(() => {
-                        globalAudioPlayer.removeEventListener('ended', onEnded);
+                        clearQuizTimers();
                         const chk = document.getElementById('quiz-auto-next');
                         if (chk && !chk.checked) return;
                         nextQuiz();
@@ -6322,7 +6357,7 @@ window.addEventListener('error', function(e) {
             }
         }
     }
-    function nextQuiz() { currentQuizIdx++; saveQuizProgress(); renderQuizQuestion(); }
+    function nextQuiz() { clearQuizTimers(); currentQuizIdx++; saveQuizProgress(); renderQuizQuestion(); }
 </script>
             <div id="view-karaoke"
     class="-mt-2 sm:-mt-3 md:-mt-6 hidden h-full flex-col max-w-5xl mx-auto w-full relative">
@@ -6557,7 +6592,6 @@ window.addEventListener('error', function(e) {
     }
 
     let krAudioRafId = null;
-    let krAudioPollTimer = null;
     function startAudioPolling() {
         stopAudioPolling();
         isKaraokePlaying = true;
@@ -6572,24 +6606,11 @@ window.addEventListener('error', function(e) {
             krAudioRafId = requestAnimationFrame(tick);
         }
         krAudioRafId = requestAnimationFrame(tick);
-        krAudioPollTimer = setInterval(() => {
-            if (karaokeAudio.paused) {
-                stopAudioPolling();
-                return;
-            }
-            if (typeof updateKaraokeHighlight === 'function') {
-                updateKaraokeHighlight(karaokeAudio.currentTime, karaokeAudio.duration || 1);
-            }
-        }, 35);
     }
     function stopAudioPolling() {
         if (krAudioRafId) {
             cancelAnimationFrame(krAudioRafId);
             krAudioRafId = null;
-        }
-        if (krAudioPollTimer) {
-            clearInterval(krAudioPollTimer);
-            krAudioPollTimer = null;
         }
     }
 
@@ -6791,7 +6812,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.37') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.38') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -6839,10 +6860,6 @@ window.addEventListener('error', function(e) {
             krVideoRafId = requestAnimationFrame(tick);
         }
         krVideoRafId = requestAnimationFrame(tick);
-        ytPollInterval = setInterval(() => {
-            if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
-            updateKaraokeHighlight(ytPlayer.getCurrentTime(), ytPlayer.getDuration() || 1);
-        }, 35);
     }
 
     function stopVideoPolling() {
@@ -7388,7 +7405,7 @@ window.addEventListener('error', function(e) {
                 let pyArray = typeof pinyinPro !== 'undefined' ? pinyinPro.pinyin(text, { type: 'array', nonZh: 'removed' }) : [];
                 let pyIndex = 0;
 
-                html += `<div class="mb-6 sm:mb-8 last:mb-0 pb-5 sm:pb-6 border-b border-slate-100 last:border-b-0">
+                html += `<div class="prose-block mb-6 sm:mb-8 last:mb-0 pb-5 sm:pb-6 border-b border-slate-100 last:border-b-0">
                     <div class="prose-paragraph flex flex-wrap items-baseline text-left leading-[2.3] sm:leading-[2.5]">
                         <span class="inline-block w-6 sm:w-8 shrink-0 select-none"></span>`;
 
@@ -7447,7 +7464,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.37') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.38') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -7483,7 +7500,7 @@ window.addEventListener('error', function(e) {
     function highlightKaraokeLine(matchText) {
         const target = String(matchText || '').replace(/\s+/g, '');
         if (!target) return;
-        const candidates = document.querySelectorAll('#dialogueContainer .dialogue-row, #dialogueContainer .mb-8');
+        const candidates = document.querySelectorAll('#dialogueContainer .dialogue-row, #dialogueContainer .prose-block');
         for (const el of candidates) {
             const txt = (el.textContent || '').replace(/\s+/g, '');
             if (txt.includes(target)) {
@@ -7878,12 +7895,14 @@ window.addEventListener('error', function(e) {
 
         document.getElementById('karaokeProgressContainer').onclick = function(e) {
             let width = this.clientWidth;
+            if (!width) return;
             let clickX = e.offsetX;
             if (useYT) {
                 if (!ytPlayer || typeof ytPlayer.getDuration !== 'function') return;
                 ytPlayer.seekTo((clickX / width) * (ytPlayer.getDuration() || 0), true);
                 return;
             }
+            if (!Number.isFinite(karaokeAudio.duration) || karaokeAudio.duration <= 0) return;
             karaokeAudio.currentTime = (clickX / width) * karaokeAudio.duration;
         };
 
@@ -8277,7 +8296,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.38" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -8658,7 +8677,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.38" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -8768,7 +8787,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.38" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -8839,7 +8858,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.38" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -9193,7 +9212,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.38" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -9405,7 +9424,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.37" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.38" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -10613,6 +10632,7 @@ window.addEventListener('error', function(e) {
         }
 
         document.addEventListener('click', (e) => {
+            if (!document.body.classList.contains('search-open')) return;
             let anyHeaderOpen = false;
             document.querySelectorAll('.header-dict-panel').forEach(panel => {
                 if (panel.classList.contains('hidden')) return;
@@ -10904,13 +10924,22 @@ window.addEventListener('error', function(e) {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.0.37';
+            sc.src = 'static/js/opencc-full.js?v=3.0.38';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
                 q.forEach(function(fn) { try { fn(); } catch(e) {} });
             };
-            sc.onerror = function() { window.__openccLoading = false; };
+            sc.onerror = function() {
+                window.__openccLoading = false;
+                if (window.__openccCallbacks) window.__openccCallbacks.length = 0;
+                if (typeof charMode !== 'undefined' && charMode === 'simplified') {
+                    charMode = 'traditional';
+                    try { localStorage.setItem('charMode', 'traditional'); } catch(e) {}
+                    document.documentElement.setAttribute('data-charmode', 'traditional');
+                    if (typeof syncCharModeButtons === 'function') syncCharModeButtons('traditional');
+                }
+            };
             document.head.appendChild(sc);
         };
 
@@ -11165,7 +11194,9 @@ window.addEventListener('error', function(e) {
 
                 
 
-                { const _g = document.getElementById('user-greeting'); if (_g) _g.innerText = `Chào ${currentUser.full_name}! 👋`; }
+                const displayName = currentUser.full_name || currentUser.name || 'Người học';
+
+                { const _g = document.getElementById('user-greeting'); if (_g) _g.innerText = `Chào ${displayName}! 👋`; }
 
                 
 
@@ -11173,7 +11204,7 @@ window.addEventListener('error', function(e) {
 
                 const sidebarUserName = document.getElementById('sidebar-user-name');
 
-                if(sidebarUserName) sidebarUserName.innerText = currentUser.full_name;
+                if(sidebarUserName) sidebarUserName.innerText = displayName;
 
                 
 
@@ -11189,7 +11220,7 @@ window.addEventListener('error', function(e) {
 
                 } else {
 
-                    const initials = currentUser.full_name.charAt(0).toUpperCase();
+                    const initials = displayName.charAt(0).toUpperCase();
 
                     if(avatarD)  avatarD.innerText  = initials;
                     if(avatarD2) avatarD2.innerText = initials;
@@ -11858,7 +11889,6 @@ window.addEventListener('error', function(e) {
             }
             window.currentTab = tabName;
             try { sessionStorage.setItem('last_active_tab', tabName); } catch (e) {}
-            if (typeof updateUIBadge === 'function') updateUIBadge();
 
             // Về trang chủ (dashboard) thì đánh dấu làm mới phiên học khi vào lại từ đầu theo yêu cầu
             if (tabName === 'dashboard') {
@@ -11950,7 +11980,8 @@ window.addEventListener('error', function(e) {
                         }
 
                         if (v === 'quiz') {
-                            if (typeof quizTimeout !== 'undefined' && quizTimeout) { clearTimeout(quizTimeout); quizTimeout = null; }
+                            if (typeof clearQuizTimers === 'function') clearQuizTimers();
+                            else if (typeof quizTimeout !== 'undefined' && quizTimeout) { clearTimeout(quizTimeout); quizTimeout = null; }
                         }
 
                         if (v === 'listening') {
@@ -11967,6 +11998,8 @@ window.addEventListener('error', function(e) {
 
                         if (v === 'karaoke') {
                             el.classList.remove('flex');
+                            if (typeof stopYouTubePlayer === 'function') stopYouTubePlayer();
+                            if (typeof krClearYtWatchdog === 'function') krClearYtWatchdog();
                             if (typeof karaokeAudio !== 'undefined' && typeof isKaraokePlaying !== 'undefined' && isKaraokePlaying) {
                                 karaokeAudio.pause(); isKaraokePlaying = false;
                                 const kBtn = document.getElementById('karaokePlayBtn');
@@ -12238,12 +12271,6 @@ window.addEventListener('error', function(e) {
             if (tabName === 'community' && typeof loadCommunity === 'function') loadCommunity();
             if (tabName === 'profile' && typeof loadProfile === 'function') loadProfile();
 
-            if (tabName === 'lichkhaigiang') initLichKhaiGiang();
-
-            if (tabName === 'blog') initBlogWidget();
-
-
-
             if (typeof gtag === 'function') {
 
                 gtag('event', 'page_view', {
@@ -12280,402 +12307,13 @@ window.addEventListener('error', function(e) {
 
 
 
-        // ================= WP API FETCHING WIDGET LOGIC (OPTIMIZED & PRE-FETCH) =================
-
-        const twBaseUrl = '';
-
-
-
-        function formatTWDate(dateString) {
-
-            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-
-            return new Date(dateString).toLocaleDateString('vi-VN', options);
-
-        }
-
-
-
-        // Hàm tạo giao diện bài viết (Tách riêng để tái sử dụng)
-
-        function buildPostsHTML(posts, container) {
-
-            let html = '';
-
-            if(posts.length === 0) {
-
-                html = '<div class="tw-loading-text">Chưa có bài viết nào trong danh mục này.</div>';
-
-            } else {
-
-                posts.forEach(post => {
-
-                    let imgUrl = 'static/img/hanzidiary.png'; // Fallback
-
-                    if (post._embedded && post._embedded['wp:featuredmedia']) {
-
-                        const mediaInfo = post._embedded['wp:featuredmedia'][0];
-
-                        if (mediaInfo.media_details && mediaInfo.media_details.sizes && mediaInfo.media_details.sizes.medium_large) {
-
-                            imgUrl = mediaInfo.media_details.sizes.medium_large.source_url;
-
-                        } else {
-
-                            imgUrl = mediaInfo.source_url;
-
-                        }
-
-                    }
-
-                    const formattedDate = formatTWDate(post.date);
-
-                    html += `
-
-                        <div class="tw-post-card">
-
-                            <a href="${post.link}" target="_blank" class="tw-post-img-wrapper">
-
-                                <img class="tw-post-img" src="${imgUrl}" alt="${post.title.rendered}" loading="lazy">
-
-                            </a>
-
-                            <div class="tw-post-content">
-
-                                <h3 class="tw-post-title">
-
-                                    <a href="${post.link}" target="_blank">${post.title.rendered}</a>
-
-                                </h3>
-
-                                <div class="tw-post-excerpt">${post.excerpt.rendered}</div>
-
-                                <div class="tw-post-footer">
-
-                                    <span class="tw-post-date">⏱ ${formattedDate}</span>
-
-                                    <a href="${post.link}" target="_blank" class="tw-read-more">Xem thêm →</a>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    `;
-
-                });
-
-            }
-
-            container.innerHTML = html;
-
-        }
-
-
-
-        // Hàm tải ngầm dữ liệu (Background Pre-fetch)
-
-        async function preloadCategoryPosts(categoryId) {
-
-            const cacheKey = `tw_posts_cache_${categoryId}`;
-
-            if (sessionStorage.getItem(cacheKey)) return; // Nếu đã tải thì bỏ qua
-
-
-
-            try {
-
-                // Tải âm thầm không hiển thị ra UI
-
-                const url = `${twBaseUrl}/posts?_embed=wp:featuredmedia&_fields=id,title,link,excerpt,date,_links&per_page=9&categories=${categoryId}`;
-
-                const res = await fetch(url);
-
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                const posts = await res.json();
-
-                sessionStorage.setItem(cacheKey, JSON.stringify(posts)); // Lưu vào RAM sẵn chờ user click
-
-            } catch (error) {
-
-                console.error('Lỗi khi tải ngầm danh mục:', categoryId, error);
-
-            }
-
-        }
-
-
-
-        // Hàm chính: Xử lý khi người dùng thực sự bấm vào Danh mục
-
-        async function renderTWPosts(categoryIds, containerId) {
-
-            const container = document.getElementById(containerId);
-
-            const cacheKey = `tw_posts_cache_${categoryIds}`;
-
-
-
-            // Kiểm tra bộ nhớ tạm (Cache), nếu có là hiện ngay lập tức (0s)
-
-            const cachedData = sessionStorage.getItem(cacheKey);
-
-            if (cachedData) {
-
-                buildPostsHTML(JSON.parse(cachedData), container);
-
-                return;
-
-            }
-
-
-
-            // Nếu mạng chậm user bấm ngay trước khi pre-fetch kịp xong thì mới hiện Loading
-
-            container.innerHTML = `
-
-                <div class="tw-loading-text">
-
-                    <div class="tw-spinner"></div>
-
-                    Đang tải bài viết...
-
-                </div>`;
-
-            try {
-
-                const url = `${twBaseUrl}/posts?_embed=wp:featuredmedia&_fields=id,title,link,excerpt,date,_links&per_page=9&categories=${categoryIds}`;
-
-                const res = await fetch(url);
-
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                const posts = await res.json();
-
-                sessionStorage.setItem(cacheKey, JSON.stringify(posts));
-
-                buildPostsHTML(posts, container);
-
-            } catch (error) {
-
-                container.innerHTML = '<div class="tw-loading-text">Có lỗi xảy ra khi tải bài viết. Vui lòng kiểm tra kết nối mạng.</div>';
-
-            }
-
-        }
-
-
-
-        // Logic Tab Lịch Khai Giảng
-
-        let isLichLoaded = false;
-
-        async function initLichKhaiGiang() {
-
-            if (isLichLoaded) return;
-
-            const container = document.getElementById('tw-posts-lichkhaigiang');
-
-            const cacheKey = 'tw_cat_lichkhaigiang';
-
-            let catId = sessionStorage.getItem(cacheKey);
-
-
-
-            if (catId) {
-
-                renderTWPosts(catId, 'tw-posts-lichkhaigiang');
-
-                isLichLoaded = true;
-
-                return;
-
-            }
-
-
-
-            container.innerHTML = `<div class="tw-loading-text"><div class="tw-spinner"></div>Đang kết nối hệ thống...</div>`;
-
-            try {
-
-                const res = await fetch(`${twBaseUrl}/categories?slug=lich-khai-giang&_fields=id`);
-
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                const categoriesData = await res.json();
-
-                if (categoriesData && categoriesData.length > 0) {
-
-                    sessionStorage.setItem(cacheKey, categoriesData[0].id); 
-
-                    renderTWPosts(categoriesData[0].id, 'tw-posts-lichkhaigiang');
-
-                    isLichLoaded = true;
-
-                } else {
-
-                    container.innerHTML = '<div class="tw-loading-text">Không tìm thấy danh mục.</div>';
-
-                }
-
-            } catch (e) {
-
-                container.innerHTML = '<div class="tw-loading-text">Có lỗi kết nối máy chủ.</div>';
-
-            }
-
-        }
-
-
-
-        // Logic Tab Blog Tiếng Trung
-
-        let isBlogLoaded = false;
-
-        async function initBlogWidget() {
-
-            if (isBlogLoaded) return;
-
-            const targetSlugs = ['kinh-nghiem-tocfl', 'tai-lieu', 'tu-vung', 'ngu-phap'];
-
-            const categoriesContainer = document.getElementById('tw-categories-blog');
-
-            const cacheKey = 'tw_cats_blog';
-
-            let cachedCats = sessionStorage.getItem(cacheKey);
-
-
-
-            categoriesContainer.innerHTML = `<div class="tw-spinner"></div>`;
-
-            
-
-            try {
-
-                let sortedCategories;
-
-                if (cachedCats) {
-
-                    sortedCategories = JSON.parse(cachedCats);
-
-                } else {
-
-                    const slugQuery = targetSlugs.join(',');
-
-                    const res = await fetch(`${twBaseUrl}/categories?slug=${slugQuery}&_fields=id,name,slug`);
-
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                    const categoriesData = await res.json();
-
-
-
-                    sortedCategories = targetSlugs.map(slug => {
-
-                        return categoriesData.find(cat => cat.slug === slug);
-
-                    }).filter(cat => cat !== undefined);
-
-                    sessionStorage.setItem(cacheKey, JSON.stringify(sortedCategories));
-
-                }
-
-
-
-                const allCategoryIds = sortedCategories.map(cat => cat.id);
-
-
-
-                categoriesContainer.innerHTML = '';
-
-                const btnAll = document.createElement('button');
-
-                btnAll.className = 'tw-cat-btn active';
-
-                btnAll.setAttribute('data-id', allCategoryIds.join(',')); 
-
-                btnAll.textContent = 'Tất cả';
-
-                categoriesContainer.appendChild(btnAll);
-
-
-
-                sortedCategories.forEach(cat => {
-
-                    const btn = document.createElement('button');
-
-                    btn.className = 'tw-cat-btn';
-
-                    btn.setAttribute('data-id', cat.id);
-
-                    btn.textContent = cat.name;
-
-                    categoriesContainer.appendChild(btn);
-
-                });
-
-
-
-                const allBtns = categoriesContainer.querySelectorAll('.tw-cat-btn');
-
-                allBtns.forEach(btn => {
-
-                    btn.addEventListener('click', function() {
-
-                        allBtns.forEach(b => b.classList.remove('active'));
-
-                        this.classList.add('active');
-
-                        renderTWPosts(this.getAttribute('data-id'), 'tw-posts-blog');
-
-                    });
-
-                });
-
-
-
-                // Hiển thị tab "Tất cả" đầu tiên
-
-                renderTWPosts(allCategoryIds.join(','), 'tw-posts-blog');
-
-                isBlogLoaded = true;
-
-
-
-                // TRIGGER TẢI NGẦM TRƯỚC (PRE-FETCH) CÁC MỤC CON
-
-                // Hệ thống sẽ âm thầm tải 4 mục con ở dưới nền, chờ user bấm là xuất hiện luôn
-
-                setTimeout(() => {
-
-                    sortedCategories.forEach(cat => {
-
-                        preloadCategoryPosts(cat.id);
-
-                    });
-
-                }, 500); // Trì hoãn 0.5s để ưu tiên việc render hiển thị tab "Tất cả" trước
-
-
-
-            } catch (error) {
-
-                categoriesContainer.innerHTML = '<span style="color:red">Không thể tải danh mục. Vui lòng thử lại.</span>';
-
-            }
-
-        }
-
-        // ================= KẾT THÚC WP API LOGIC =================
 
 
 
         function getChar(text) {
             if (!text) return '';
             if (typeof text !== 'string') return text;
-            if (text.includes('/')) return text;
+            if (/^(https?:\/\/|\/|static\/|audio\/)/.test(text)) return text;
 
             window.__charCache = window.__charCache || new Map();
             const cacheKey = charMode + ':' + text;
@@ -12977,7 +12615,9 @@ window.addEventListener('error', function(e) {
                 return;
             }
 
-            const text = decodeURIComponent(encodedText).replace(/["']/g, '').trim();
+            let rawText = String(encodedText);
+            try { rawText = decodeURIComponent(rawText); } catch (e) {}
+            const text = rawText.replace(/<[^>]+>/g, ' ').replace(/["']/g, '').replace(/\s+/g, ' ').trim();
             if (!text) {
                 __clearPlayingBtn();
                 return;
@@ -12988,6 +12628,8 @@ window.addEventListener('error', function(e) {
             __ttsStarted = false;
             let fallbackDone = false;
 
+            if (typeof stopYouTubePlayer === 'function') stopYouTubePlayer();
+            if (typeof krClearYtWatchdog === 'function') krClearYtWatchdog();
             if (isKaraokePlaying) {
                 karaokeAudio.pause(); isKaraokePlaying = false;
                 const kb = document.getElementById('karaokePlayBtn');
@@ -13007,10 +12649,12 @@ window.addEventListener('error', function(e) {
             if (isOfflineNow) {
                 if ('caches' in window) {
                     caches.match(localUrl).then(cached => {
+                        if (token !== __ttsToken) return;
                         if (cached) {
                             globalAudioPlayer.pause();
                             globalAudioPlayer.currentTime = 0;
                             globalAudioPlayer.src = localUrl;
+                            ttsBindStarted(token);
                             globalAudioPlayer.play().catch(triggerFallback);
                         } else {
                             triggerFallback();
@@ -14105,6 +13749,8 @@ window.addEventListener('error', function(e) {
             }
 
             let hadInstant = false;
+            const prevVocabSnap = (Array.isArray(instantVocab) && instantVocab.length > 0) ? JSON.stringify(instantVocab) : null;
+            const prevDiagSnap = (instantDiag && Array.isArray(instantDiag) && instantDiag.length > 0) ? JSON.stringify(instantDiag) : '[]';
             if (Array.isArray(instantVocab) && instantVocab.length > 0) {
                 vocabData = instantVocab;
                 filteredVocabData = [...vocabData];
@@ -14144,24 +13790,23 @@ window.addEventListener('error', function(e) {
                 if (mySeq !== window.__loadVocabSeq) return;
                 let dataChanged = false;
                 if (Array.isArray(vocabJson) && vocabJson.length > 0) {
-                    vocabData = vocabJson;
-                    filteredVocabData = [...vocabData];
-                    window._vocabCache[lessonId] = vocabData;
-                    if (typeof preloadLessonAudio === 'function') preloadLessonAudio(vocabData);
-                    window._dictLoadedLessonId = String(lessonId);
-                    dataChanged = true;
+                    const nextVocabSnap = JSON.stringify(vocabJson);
+                    if (nextVocabSnap !== prevVocabSnap) {
+                        vocabData = vocabJson;
+                        filteredVocabData = [...vocabData];
+                        window._vocabCache[lessonId] = vocabData;
+                        if (typeof preloadLessonAudio === 'function') preloadLessonAudio(vocabData);
+                        window._dictLoadedLessonId = String(lessonId);
+                        dataChanged = true;
+                    }
                 }
                 if (diagJson && diagJson.success) {
-                    if (Array.isArray(diagJson.data) && diagJson.data.length > 0) {
-                        rawKaraokeData = diagJson.data;
+                    const nextDiag = (Array.isArray(diagJson.data) && diagJson.data.length > 0) ? diagJson.data : [];
+                    const nextDiagSnap = JSON.stringify(nextDiag);
+                    if (nextDiagSnap !== prevDiagSnap) {
+                        rawKaraokeData = nextDiag;
                         window.rawKaraokeData = rawKaraokeData;
-                        window._lessonContentsCache[lessonId] = rawKaraokeData;
-                        window._karaokeLoadedLessonId = String(lessonId);
-                        dataChanged = true;
-                    } else {
-                        rawKaraokeData = [];
-                        window.rawKaraokeData = [];
-                        window._lessonContentsCache[lessonId] = [];
+                        window._lessonContentsCache[lessonId] = nextDiag;
                         window._karaokeLoadedLessonId = String(lessonId);
                         dataChanged = true;
                     }
@@ -14596,7 +14241,7 @@ window.addEventListener('error', function(e) {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.37' : '/sw.js?v=3.0.37';
+                const swUrl = isGh ? 'sw.js?v=3.0.38' : '/sw.js?v=3.0.38';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

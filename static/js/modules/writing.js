@@ -23,6 +23,7 @@ function initWriting() {
     }
 
     function navWriting(direction) {
+        if (typingTimeout) { clearTimeout(typingTimeout); typingTimeout = null; }
         if(vocabData.length === 0) return;
 
         if (direction === 1 && currentWriteIdx === vocabData.length - 1) {
@@ -403,7 +404,8 @@ function initWriting() {
         if (typeof switchTab === 'function') {
             switchTab('writing');
             if (targetVocab && typeof wsVocabList !== 'undefined' && Array.isArray(wsVocabList)) {
-                const fIdx = wsVocabList.findIndex(item => item.id === targetVocab.id || item.hanzi === targetVocab.hanzi);
+                const tId = targetVocab.vocab_id || targetVocab.id;
+                const fIdx = wsVocabList.findIndex(item => ((item.vocab_id || item.id) && tId && (item.vocab_id || item.id) === tId) || item.hanzi === targetVocab.hanzi);
                 if (fIdx >= 0 && typeof wsLoadWord === 'function') {
                     setTimeout(() => wsLoadWord(fIdx, 0), 200);
                 }
@@ -412,6 +414,7 @@ function initWriting() {
     }
 
     function updateWritingUI() {
+        if (typingTimeout) { clearTimeout(typingTimeout); typingTimeout = null; }
         if(vocabData.length === 0) return;
         const v = vocabData[currentWriteIdx];
         document.getElementById('write-counter').innerText = `${currentWriteIdx + 1} / ${vocabData.length}`;
@@ -520,9 +523,8 @@ function initWriting() {
                     e.preventDefault();
                     const feedback = document.getElementById('typing-feedback');
                     const hasResult = feedback && feedback.classList.contains('opacity-100');
-                    if (hasResult) {
-                        navWriting(1);
-                    } else if (!inputTyping.value.trim()) {
+                    const isCorrectShown = feedback && feedback.classList.contains('text-td-green');
+                    if ((hasResult && (!inputTyping.value.trim() || isCorrectShown)) || !inputTyping.value.trim()) {
                         navWriting(1);
                     } else {
                         checkTyping();

@@ -1172,42 +1172,50 @@ window.addEventListener('beforeunload', function (e) {
         renderExamSidebar(); renderExamQuestion();
     }
 
+    let _submittingCatGroup = false;
     function submitCatGroup() {
-        let state = irtState[currentSkill];
-        let groupQs = currentSkillQs.slice(state.currentGroupStartIdx);
+        if (!isExamRunning || _submittingCatGroup) return;
+        _submittingCatGroup = true;
+        try {
+            let state = irtState[currentSkill];
+            let groupQs = currentSkillQs.slice(state.currentGroupStartIdx);
+            if (!groupQs.length) return;
 
-        let unanswered = groupQs.filter(qObj => !userAnswers[qObj.question.id]);
-        if (unanswered.length > 0) {
-            let msg = groupQs.length === 1
-                ? `Bạn chưa chọn đáp án cho câu này. Bài thi thích ứng (CAT) không cho phép sửa lại. Bạn chắc chắn muốn tiếp tục?`
-                : `Bạn còn ${unanswered.length} câu chưa chọn đáp án trong cụm này. Bài thi thích ứng (CAT) không cho phép sửa lại. Bạn vẫn muốn tiếp tục?`;
-            if (!confirm(msg)) return;
-        }
-
-        let bParam = groupQs[0].bParam;
-
-        groupQs.forEach(qObj => {
-            let qId = qObj.question.id;
-            let uAns = userAnswers[qId];
-            let correctOpt = qObj.question.options.find(o => parseInt(o.is_correct) === 1);
-            let isCorrect = !!(correctOpt && uAns == correctOpt.id);
-
-            // Mỗi câu trong group đóng góp 1 response vào IRT (dùng b_param của group); lưu group id để hiệu chỉnh LD.
-            state.responses.push({ b: bParam, correct: isCorrect ? 1 : 0, g: qObj.group.id });
-
-            if (uAns && !savedCatQuestions.has(qId)) {
-                savedCatQuestions.add(qId);
-                saveCatResponseToServer(qObj, isCorrect);
+            let unanswered = groupQs.filter(qObj => !userAnswers[qObj.question.id]);
+            if (unanswered.length > 0) {
+                let msg = groupQs.length === 1
+                    ? `Bạn chưa chọn đáp án cho câu này. Bài thi thích ứng (CAT) không cho phép sửa lại. Bạn chắc chắn muốn tiếp tục?`
+                    : `Bạn còn ${unanswered.length} câu chưa chọn đáp án trong cụm này. Bài thi thích ứng (CAT) không cho phép sửa lại. Bạn vẫn muốn tiếp tục?`;
+                if (!confirm(msg)) return;
             }
-        });
 
-        // Cập nhật theta và SE sau khi nộp group
-        state.theta = mleTheta(state.responses);
-        state.se    = irtSE(state.theta, state.responses);
-        state.itemCount += groupQs.length;
-        state.groupCount = (state.groupCount || 0) + 1;
+            let bParam = groupQs[0].bParam;
 
-        loadNextCatGroup();
+            groupQs.forEach(qObj => {
+                let qId = qObj.question.id;
+                let uAns = userAnswers[qId];
+                let correctOpt = qObj.question.options.find(o => parseInt(o.is_correct) === 1);
+                let isCorrect = !!(correctOpt && uAns == correctOpt.id);
+
+                // Mỗi câu trong group đóng góp 1 response vào IRT (dùng b_param của group); lưu group id để hiệu chỉnh LD.
+                state.responses.push({ b: bParam, correct: isCorrect ? 1 : 0, g: qObj.group.id });
+
+                if (uAns && !savedCatQuestions.has(qId)) {
+                    savedCatQuestions.add(qId);
+                    saveCatResponseToServer(qObj, isCorrect);
+                }
+            });
+
+            // Cập nhật theta và SE sau khi nộp group
+            state.theta = mleTheta(state.responses);
+            state.se    = irtSE(state.theta, state.responses);
+            state.itemCount += groupQs.length;
+            state.groupCount = (state.groupCount || 0) + 1;
+
+            loadNextCatGroup();
+        } finally {
+            _submittingCatGroup = false;
+        }
     }
 
     // ── IRT Rasch 1PL Math ──────────────────────────────────────────
@@ -1691,21 +1699,16 @@ window.addEventListener('beforeunload', function (e) {
         if (!isReviewMode && (hintShowPinyin || hintShowTranslate)) applyExamHint();
 
         const btnNext = document.getElementById('exam-btn-next');
+        const lockNextForAudio = (currentSkill === 'Listening' && !isReviewMode);
 
-        if(currentSkill === 'Listening' && !isReviewMode) {
-            btnNext.classList.add('opacity-50', 'pointer-events-none'); 
-            
-            if (!preserveState) {
-                let audioList = [];
-                let isFirstInGroup = currentTestIdx === 0 || currentSkillQs[currentTestIdx-1].group.id !== group.id;
-                if(isFirstInGroup && group.shared_audio_url) audioList.push(group.shared_audio_url);
-                if(q.question_audio_url) audioList.push(q.question_audio_url);
-                // Dừng 800ms trước khi phát audio câu mới, tránh cảm giác dồn dập khi chuyển câu.
-                clearTimeout(window._examAudioStartTimeout);
-                window._examAudioStartTimeout = setTimeout(() => playExamAudioSequence(audioList), 800);
-            }
-        } else {
-            btnNext.classList.remove('opacity-50', 'pointer-events-none');
+        if(lockNextForAudio && !preserveState) {
+            let audioList = [];
+            let isFirstInGroup = currentTestIdx === 0 || currentSkillQs[currentTestIdx-1].group.id !== group.id;
+            if(isFirstInGroup && group.shared_audio_url) audioList.push(group.shared_audio_url);
+            if(q.question_audio_url) audioList.push(q.question_audio_url);
+            // Dừng 800ms trước khi phát audio câu mới, tránh cảm giác dồn dập khi chuyển câu.
+            clearTimeout(window._examAudioStartTimeout);
+            window._examAudioStartTimeout = setTimeout(() => playExamAudioSequence(audioList), 800);
         }
 
         if (isCatMode && !isReviewMode && currentTestIdx === currentSkillQs.length - 1) {
@@ -1728,6 +1731,11 @@ window.addEventListener('beforeunload', function (e) {
             btnNext.innerHTML = `<span class="hidden sm:inline">Câu tiếp</span> <i class="fa-solid fa-arrow-right md:ml-2 text-xs"></i>`;
             btnNext.setAttribute('onclick', 'navExam(1)');
             btnNext.className = 'px-8 py-3 sm:px-10 bg-gradient-to-r from-[#0A93D4] via-[#027AB3] to-[#015E8C] text-white rounded-2xl font-black hover:shadow-xl active:scale-95 transition-all shadow-lg flex items-center gap-2 text-sm sm:text-base outline-none';
+        }
+        if (lockNextForAudio) {
+            btnNext.classList.add('opacity-50', 'pointer-events-none');
+        } else {
+            btnNext.classList.remove('opacity-50', 'pointer-events-none');
         }
     }
 
@@ -1819,7 +1827,18 @@ window.addEventListener('beforeunload', function (e) {
         playNext();
     }
 
+    function stopExamAudio() {
+        clearTimeout(window._examAudioStartTimeout);
+        window._examAudioStartTimeout = null;
+        globalAudioPlayer.onended = null;
+        globalAudioPlayer.onerror = null;
+        globalAudioPlayer.ontimeupdate = null;
+        globalAudioPlayer.pause();
+        audioIsPlaying = false;
+    }
+
     function audioFinished() {
+        if (!isExamRunning || !currentSkillQs[currentTestIdx]) return;
         audioIsPlaying = false;
         let bar = document.getElementById('exam-audio-bar');
         let indicator = document.getElementById('audio-indicator');
@@ -1846,7 +1865,7 @@ window.addEventListener('beforeunload', function (e) {
         // Bài CAT: khóa quay lại phần Nghe vì đáp án đã gửi server để tính điểm thích ứng (theta),
         // sửa đáp án cũ sẽ làm sai lệch dữ liệu IRT. Bài cố định (non-CAT) thì cho phép quay lại sửa.
         if(currentSkill === 'Listening' && dir === -1 && !isReviewMode && isCatMode) return;
-        globalAudioPlayer.pause(); audioIsPlaying = false; clearTimeout(nextQuestionTimeout);
+        stopExamAudio(); clearTimeout(nextQuestionTimeout);
         
         // LƯU CÂU HỎI VÀO DB NGAY LẬP TỨC KHI CHUYỂN CÂU TRONG LÚC THI CAT
         if (isCatMode && !isReviewMode && dir === 1) {
@@ -1880,7 +1899,8 @@ window.addEventListener('beforeunload', function (e) {
     }
 
     function showExamResult() {
-        clearInterval(examTimerInterval); globalAudioPlayer.pause(); isExamRunning = false; clearTimeout(nextQuestionTimeout);
+        if (!isExamRunning) return;
+        clearInterval(examTimerInterval); stopExamAudio(); isExamRunning = false; clearTimeout(nextQuestionTimeout);
         
         let skillChoice = userAnswers['_skillChoice'] || 'both';
         let lCorrect = skillChoice === 'reading' ? -1 : 0;
@@ -2082,7 +2102,7 @@ window.addEventListener('beforeunload', function (e) {
     function closeExamResult() { document.getElementById('exam-result-modal').classList.add('hidden'); exitExam(); }
 
     function exitExam() {
-        clearInterval(examTimerInterval); globalAudioPlayer.pause(); isExamRunning = false; isReviewMode = false; clearTimeout(nextQuestionTimeout);
+        clearInterval(examTimerInterval); stopExamAudio(); isExamRunning = false; isReviewMode = false; clearTimeout(nextQuestionTimeout);
         document.getElementById('exam-mode').classList.add('hidden');
         document.getElementById('floating-lang-toggle')?.classList.remove('hidden');
         document.getElementById('mainContent').scrollTo({ top: document.getElementById('history-section')?.offsetTop - 50 || 0, behavior: 'smooth' });

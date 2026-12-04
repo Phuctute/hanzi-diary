@@ -8,6 +8,8 @@ __pycache__
 *.pdf
 .old_backups
 desktop_app
+scripts/
+data/app.db
 translation_cache.json
 data/audio_cache
 data/tts_cache

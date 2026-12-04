@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.0.37)
+ * Hanzi Diary Offline Data Engine (v3.0.38)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.0.37';
+    const CURRENT_VERSION = '3.0.38';
     const DATA_VERSION = '3.0.23';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
@@ -451,16 +451,23 @@
         }
     }
 
-    // Intercept native fetch (Chỉ can thiệp khi ngoại tuyến / mất mạng)
+    // Intercept native fetch (Chỉ can thiệp khi ngoại tuyến / mất mạng hoặc 503/504 cho API)
     const _origFetch = window.fetch;
     window.fetch = async function(input, init) {
+        const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        const isApi = Boolean(urlStr && (urlStr.includes('/api.php') || urlStr.includes('/api/')));
         try {
             const res = await _origFetch.apply(this, arguments);
-            if (res && res.status >= 200 && res.status < 400) return res;
-            throw new Error('Response status ' + (res ? res.status : 'null'));
+            if (isApi && res && (res.status === 503 || res.status === 504)) {
+                if (!cachedBundle) {
+                    try { await whenReady(); } catch (e) {}
+                }
+                const fb = handleOfflineApi(urlStr);
+                if (fb) return fb;
+            }
+            return res;
         } catch (err) {
-            const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-            if (urlStr && (urlStr.includes('/api.php') || urlStr.includes('/api/'))) {
+            if (isApi) {
                 if (!cachedBundle) {
                     try { await whenReady(); } catch (e) {}
                 }

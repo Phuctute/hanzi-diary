@@ -3,7 +3,7 @@
     let savedDictLibraryScroll = 0;
     let cur = null, cues = [], curCueIdx = 0;
     let player = null, audioEl = null, isAudioMode = false;
-    let poll = null, loopSentence = false, playUntil = null;
+    let poll = null, loopSentence = false, playUntil = null, lastLoopSeekAt = 0;
     let dictShowVi = false, dictInputMode = 'type';
     let tileState = {};
     let cueScores = {};
@@ -915,7 +915,7 @@
     }
     function onPlayerState(e) {
         if (e.data === YT.PlayerState.PLAYING) { setPlayBtn(true); startPoll(); }
-        else { setPlayBtn(false); if (e.data === YT.PlayerState.ENDED) stopPoll(); }
+        else { setPlayBtn(false); if (e.data === YT.PlayerState.ENDED || e.data === YT.PlayerState.PAUSED) stopPoll(); }
     }
     function onPlayerError(e) {
         console.warn('Dictation YouTube error:', e.data);
@@ -952,7 +952,7 @@
             audioEl = new Audio();
             audioEl.preload = 'metadata';
             audioEl.onplay = () => { setPlayBtn(true); startPoll(); };
-            audioEl.onpause = () => { setPlayBtn(false); };
+            audioEl.onpause = () => { setPlayBtn(false); stopPoll(); };
             audioEl.onended = () => { setPlayBtn(false); stopPoll(); };
             audioEl.onloadedmetadata = () => { document.getElementById('dt-audio-dur').textContent = fmtTime(audioEl.duration); };
             document.getElementById('dt-audio-progress').onclick = function (ev) {
@@ -1000,8 +1000,12 @@
             }
             if (playUntil != null && t >= playUntil) {
                 if (loopSentence && cues[curCueIdx]) {
-                    playUntil = null;
-                    media.seek(getCueSafeStart(curCueIdx));
+                    const now = Date.now();
+                    if (now - lastLoopSeekAt > 250) {
+                        lastLoopSeekAt = now;
+                        playUntil = null;
+                        media.seek(getCueSafeStart(curCueIdx));
+                    }
                 } else {
                     media.pause();
                     playUntil = null;
@@ -1009,7 +1013,11 @@
                 return;
             }
             if (loopSentence && playUntil == null && cues[curCueIdx] && t >= getCueSafeEnd(curCueIdx)) {
-                media.seek(getCueSafeStart(curCueIdx));
+                const now = Date.now();
+                if (now - lastLoopSeekAt > 250) {
+                    lastLoopSeekAt = now;
+                    media.seek(getCueSafeStart(curCueIdx));
+                }
                 return;
             }
             const idx = dictCueIdxAt(t);

@@ -256,10 +256,15 @@ async function dictGetToken() {
     if (_dictToken && (Date.now() - _dictTokenAt) < 100000) return _dictToken;
     try {
         const res = await fetch('/api.php?action=dict_search_token');
-        const json = await res.json();
-        _dictToken = { ts: json.ts, token: json.token };
-        _dictTokenAt = Date.now();
-        return _dictToken;
+        if (res.ok) {
+            const json = await res.json();
+            if (json && json.token) {
+                _dictToken = { ts: json.ts, token: json.token };
+                _dictTokenAt = Date.now();
+                return _dictToken;
+            }
+        }
+        return { ts: Math.floor(Date.now() / 1000), token: '' };
     } catch (e) {
         return { ts: Math.floor(Date.now() / 1000), token: '' };
     }
@@ -474,17 +479,20 @@ function renderDictLookupDetail(entry) {
     // + câu thực tế trích từ kho Shadowing (dùng chung cho cả từ, không tách riêng theo sense vì
     // DB không lưu quan hệ sense<->câu Shadowing).
     const senseExtraExamples = (entry.shadow_examples || []).slice(0, 4);
-    const senseExampleHtml = (zh, vi, pending, py) => `
+    const senseExampleHtml = (zh, vi, pending, py) => {
+        const zhStr = String(zh || '');
+        return `
         <div class="bg-slate-50/60 border border-slate-100 rounded-2xl p-4 flex items-start gap-3">
             <div class="min-w-0 flex-1 space-y-1">
-                <p class="text-hanzi-md font-bold text-slate-800 dict-hanzi-big">${dictHighlightKeyword(zh, entry.hanzi)}</p>
+                <p class="text-hanzi-md font-bold text-slate-800 dict-hanzi-big">${dictHighlightKeyword(zhStr, entry.hanzi)}</p>
                 ${py ? `<p class="text-base font-normal text-slate-500">${py}</p>` : ''}
                 ${vi ? `<p class="text-base font-semibold text-primary">${vi}</p>` : (pending ? `<p class="text-slate-300 text-sm italic">(học viên bổ sung bản dịch sau)</p>` : '')}
             </div>
-            <button type="button" onclick="playTTS(encodeURIComponent('${zh.replace(/'/g, "\\'")}'), event)" class="ml-auto flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all shadow-sm flex items-center justify-center outline-none border-0" title="Phát âm">
+            <button type="button" onclick="playTTS(encodeURIComponent('${zhStr.replace(/'/g, "\\'")}'), event)" class="ml-auto flex-shrink-0 w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all shadow-sm flex items-center justify-center outline-none border-0" title="Phát âm">
                 <i class="fa-solid fa-volume-high text-xs pointer-events-none transition-transform"></i>
             </button>
         </div>`;
+    };
 
     // Nhóm theo từ loại (pos) — mỗi nhóm là 1 khối "Động từ / Danh từ / ..." kiểu Hanzii/Flashcard,
     // mỗi sense trong nhóm gắn nhãn pastel TỪ LOẠI/NGHĨA TIẾNG VIỆT/VÍ DỤ MINH HỌA, có "Xem thêm"
@@ -581,9 +589,15 @@ function renderDictLookupDetail(entry) {
 
     // Góp ý cộng đồng: list công khai (vote up/down, avatar) + ô nhập góp ý — bắt buộc đăng nhập.
     // Mỗi góp ý gửi lên cũng tự động vào error_reports để admin duyệt tại "Quản lý Báo lỗi".
+    const escFb = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     const feedbackItem = (fb) => {
-        const avatar = fb.avatar ? `<img src="${fb.avatar}" class="w-8 h-8 rounded-full object-cover shrink-0" alt="">` : `<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-black text-xs flex items-center justify-center shrink-0">${(fb.full_name || fb.username || '?').charAt(0).toUpperCase()}</div>`;
-        const name = fb.full_name || fb.username || 'Học viên';
+        const rawName = String(fb.full_name || fb.username || 'Học viên');
+        const name = escFb(rawName);
+        const rawAvatar = typeof fb.avatar === 'string' ? fb.avatar.trim() : '';
+        const safeAvatar = /^(https?:\/\/|\/)/i.test(rawAvatar) ? escFb(rawAvatar) : '';
+        const avatar = safeAvatar
+            ? `<img src="${safeAvatar}" class="w-8 h-8 rounded-full object-cover shrink-0" alt="">`
+            : `<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-black text-xs flex items-center justify-center shrink-0">${escFb((rawName.charAt(0) || '?').toUpperCase())}</div>`;
         return `
         <div class="flex items-start gap-3 py-3 border-b border-slate-100 last:border-b-0">
             ${avatar}

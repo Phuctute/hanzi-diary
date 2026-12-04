@@ -13,9 +13,9 @@
 
     let cur = null, cues = [], curCueIdx = 0;
     let player = null, audioEl = null, isAudioMode = false;
-    let poll = null, playbackRate = 1, loopSentence = false, playUntil = null;
+    let poll = null, playbackRate = 1, loopSentence = false, playUntil = null, lastLoopSeekAt = 0;
     let showPinyin = true, showVi = false;
-    let mediaRecorder = null, recChunks = [], recStream = null, recording = false;
+    let mediaRecorder = null, recChunks = [], recStream = null, recording = false, recStarting = false;
     let audioCtx = null, analyser = null, audioSrcNode = null, visualizerRafId = null;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null, recHeard = '';
@@ -640,7 +640,7 @@
             media.seek(c.start_time + 0.02);
             media.play();
         } else if (typeof playTTS === 'function') {
-            playTTS(c.text);
+            playTTS(encodeURIComponent(c.text));
         }
     };
     window.shadowToggleLoop = function () {
@@ -807,15 +807,18 @@
     }
     function onPlayerState(e) {
         const playingState = (typeof YT !== 'undefined' && YT.PlayerState) ? YT.PlayerState.PLAYING : 1;
+        const pausedState = (typeof YT !== 'undefined' && YT.PlayerState) ? YT.PlayerState.PAUSED : 2;
         const endedState = (typeof YT !== 'undefined' && YT.PlayerState) ? YT.PlayerState.ENDED : 0;
         if (e.data === playingState) { setPlayBtn(true); startPoll(); }
-        else { setPlayBtn(false); if (e.data === endedState) stopPoll(); }
+        else { setPlayBtn(false); if (e.data === endedState || e.data === pausedState) stopPoll(); }
     }
     window.shadowRetryPlayer = function () { setupPlayer(); };
     function onPlayerError(e) {
         console.warn('Shadowing YouTube error:', e.data);
         if (![2, 5, 100, 101, 150].includes(e.data)) return;
         if (cur.audio_url && String(cur.audio_url).trim()) {
+            try { if (player && player.destroy) player.destroy(); } catch (err) {}
+            player = null;
             cur.youtube_id = null;
             isAudioMode = true;
             document.getElementById('sd-video-wrap').classList.add('hidden');
@@ -846,7 +849,7 @@
             audioEl = new Audio();
             audioEl.preload = 'metadata';
             audioEl.onplay = () => { setPlayBtn(true); startPoll(); };
-            audioEl.onpause = () => { setPlayBtn(false); };
+            audioEl.onpause = () => { setPlayBtn(false); stopPoll(); };
             audioEl.onended = () => { setPlayBtn(false); stopPoll(); };
             audioEl.onerror = () => { setPlayBtn(false); stopPoll(); console.warn('Shadowing audio error:', audioEl.error); };
             audioEl.onloadedmetadata = () => {
@@ -926,11 +929,23 @@
             }
 
             if (playUntil != null && t >= playUntil) {
-                if (loopSentence) media.seek(cues[curCueIdx].start_time + 0.02);
-                else { media.pause(); playUntil = null; }
+                if (loopSentence && cues[curCueIdx]) {
+                    const now = Date.now();
+                    if (now - lastLoopSeekAt > 250) {
+                        lastLoopSeekAt = now;
+                        media.seek(cues[curCueIdx].start_time + 0.02);
+                    }
+                } else { media.pause(); playUntil = null; }
                 return;
             }
-            if (loopSentence && playUntil == null && cues[curCueIdx] && t >= cues[curCueIdx].end_time) { media.seek(cues[curCueIdx].start_time + 0.02); return; }
+            if (loopSentence && playUntil == null && cues[curCueIdx] && t >= cues[curCueIdx].end_time) {
+                const now = Date.now();
+                if (now - lastLoopSeekAt > 250) {
+                    lastLoopSeekAt = now;
+                    media.seek(cues[curCueIdx].start_time + 0.02);
+                }
+                return;
+            }
             const idx = cueIdxAt(t);
             if (idx !== -1 && idx !== curCueIdx) { curCueIdx = idx; highlightCue(idx); updateCurrentPanel(); }
             // Tô sáng từng chữ chạy theo audio trong câu hiện tại
@@ -1063,17 +1078,23 @@
     window.shadowToggleRecord = async function () {
         const warn = document.getElementById('sd-rec-warn');
         if (recording) { stopRecording(true); return; }
+        if (recStarting) return;
         if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { warn.classList.remove('hidden'); warn.textContent = 'Trình duyệt không hỗ trợ ghi âm.'; return; }
+        recStarting = true;
         try {
-            recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-        } catch (e) {
             try {
-                recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            } catch (err) {
-                warn.classList.remove('hidden');
-                warn.textContent = 'Bạn chưa cấp quyền micro.';
-                return;
+                recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+            } catch (e) {
+                try {
+                    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                } catch (err) {
+                    warn.classList.remove('hidden');
+                    warn.textContent = 'Bạn chưa cấp quyền micro.';
+                    return;
+                }
             }
+        } finally {
+            recStarting = false;
         }
         warn.classList.add('hidden');
         resetRecordUI();
@@ -1238,6 +1259,7 @@
 
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
 
         const k = (e.key || '').toLowerCase();
         if (e.code === 'Space' || e.key === ' ' || e.keyCode === 32) {

@@ -1,6 +1,7 @@
     window.copyFcExample = function(btn, text) {
-        if (!text) return;
-        const cleanText = text.replace(/&quot;/g, '"');
+        const rawText = (text != null) ? text : (btn ? btn.getAttribute('data-copy-text') : '');
+        if (!rawText) return;
+        const cleanText = String(rawText).replace(/&quot;/g, '"');
         function onSuccess() {
             if (btn) {
                 const icon = btn.querySelector('i');
@@ -475,7 +476,9 @@ let fcSrsScope = 'lesson';
         } catch (e) {}
     }
 
+    let srsSessionFinished = false;
     function initFlashcard() {
+        srsSessionFinished = false;
         if (window.__isNotebookFlashcard && window.__customFlashcardList && window.__customFlashcardList.length > 0) {
             flashcardList = window.__customFlashcardList.slice();
         } else {
@@ -736,6 +739,7 @@ let fcSrsScope = 'lesson';
     function submitSrsRating(rating, event) {
         if(event) event.stopPropagation();
         if(!currentUser) return;
+        if (isSrsMode && srsSessionFinished) return;
         const flashColors = { 1: 'rgba(239,68,68,1)', 2: 'rgba(249,115,22,1)', 3: 'rgba(59,130,246,1)', 4: 'rgba(16,185,129,1)' };
         if (flashColors[rating]) flashCardBorder(flashColors[rating]);
         if (!flashcardList || flashcardList.length === 0) {
@@ -744,6 +748,9 @@ let fcSrsScope = 'lesson';
         const currentVocab = flashcardList[currentFlashcardIdx];
         if (!currentVocab) return;
         const vId = currentVocab.original_vocab_id || currentVocab.vocab_id || currentVocab.id;
+        if (isSrsMode && currentFlashcardIdx >= flashcardList.length - 1) {
+            srsSessionFinished = true;
+        }
 
         // Chuyển sang từ tiếp theo NGAY LẬP TỨC, lưu kết quả chạy nền (optimistic UI).
         // Nếu update_srs thất bại (mạng chập chờn, mất session...), trước đây chỉ
@@ -901,9 +908,25 @@ let fcSrsScope = 'lesson';
         document.getElementById('fc-audio-btn').setAttribute('data-text', encodeURIComponent(ttsVHanzi));
         let isSaved = false;
         try {
-            const nbData = (typeof safeGet === 'function' && typeof STORAGE_KEYS !== 'undefined') ? safeGet(STORAGE_KEYS.NOTEBOOK, { words: [] }) : null;
-            if (nbData && Array.isArray(nbData.words)) {
-                isSaved = nbData.words.map(String).includes(String(v.dict_id || v.vocab_id));
+            const targetId = String(v.dict_id || v.vocab_id || '');
+            if (targetId) {
+                if (typeof window.__getSavedNotebookIds === 'function') {
+                    const ids = window.__getSavedNotebookIds();
+                    isSaved = ids instanceof Set ? ids.has(targetId) : (Array.isArray(ids) && ids.map(String).includes(targetId));
+                } else {
+                    const rawNb = localStorage.getItem('tocfl_notebook');
+                    if (rawNb) {
+                        const nbData = JSON.parse(rawNb);
+                        const extractIds = (arr) => arr.map(x => String(typeof x === 'object' && x ? (x.dict_id || x.vocab_id || x.id) : x));
+                        if (Array.isArray(nbData)) {
+                            isSaved = extractIds(nbData).includes(targetId);
+                        } else if (nbData && Array.isArray(nbData.words)) {
+                            isSaved = extractIds(nbData.words).includes(targetId);
+                        } else if (nbData && Array.isArray(nbData.groups)) {
+                            isSaved = nbData.groups.some(g => Array.isArray(g.words) && extractIds(g.words).includes(targetId));
+                        }
+                    }
+                }
             }
         } catch (e) {}
         document.querySelectorAll('.fc-save-btn i').forEach(icon => {
@@ -943,16 +966,16 @@ let fcSrsScope = 'lesson';
                 const parsedEx = parseExamplePattern(getChar(ex.examples_hanzi));
                 const interactiveSentence = renderInteractiveFcSentence(parsedEx.sentence);
                 let uiHanzi = parsedEx.role ? `<span class="inline-block bg-primary/10 text-primary font-sans text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-md mr-1 sm:mr-2 align-middle border border-primary/20 select-none">[${parsedEx.role}]</span>${interactiveSentence}` : interactiveSentence;
-                const safeTextEx = parsedEx.sentence.replace(/"/g, '&quot;');
+                const safeTextEx = ctxEscHtml(parsedEx.sentence).replace(/"/g, '&quot;');
                 return `
                 <div class="fc-example-item border border-slate-200/90 rounded-xl sm:rounded-2xl p-3 sm:p-4 relative bg-[#f8fbff] mb-2 sm:mb-2.5 last:mb-0 transition-all duration-300 select-text cursor-default" onclick="event.stopPropagation();" style="user-select: text; -webkit-user-select: text;">
                     <div class="flex justify-between items-start gap-2 sm:gap-3 mb-1.5 sm:mb-2">
                         <div class="text-sm sm:text-base text-slate-800 leading-relaxed pr-2 font-bold font-tc tracking-wide flex-wrap flex-1 select-text">${uiHanzi}</div>
                         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
-                            <button type="button" class="fc-ex-copy-btn bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-primary active:scale-95 transition-all shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-sm flex items-center justify-center border-0 outline-none cursor-pointer" onclick="event.stopPropagation(); copyFcExample(this, '${safeTextEx}')" title="Sao chép câu ví dụ">
+                            <button type="button" class="fc-ex-copy-btn bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-primary active:scale-95 transition-all shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-sm flex items-center justify-center border-0 outline-none cursor-pointer" data-copy-text="${safeTextEx}" onclick="event.stopPropagation(); copyFcExample(this, this.getAttribute('data-copy-text'))" title="Sao chép câu ví dụ">
                                 <i class="fa-regular fa-copy text-xs sm:text-sm pointer-events-none"></i>
                             </button>
-                            <button type="button" class="fc-ex-audio-btn bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-sm flex items-center justify-center border-0 outline-none cursor-pointer" data-text="${encodeURIComponent(safeTextEx)}" onpointerenter="if(typeof preloadAudio==='function')preloadAudio(ttsLocalPath(decodeURIComponent(this.getAttribute('data-text'))))" onclick="event.stopPropagation(); playTTS(this.getAttribute('data-text'), event)" title="Nghe ví dụ">
+                            <button type="button" class="fc-ex-audio-btn bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-all shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full shadow-sm flex items-center justify-center border-0 outline-none cursor-pointer" data-text="${encodeURIComponent(parsedEx.sentence)}" onpointerenter="if(typeof preloadAudio==='function')preloadAudio(ttsLocalPath(decodeURIComponent(this.getAttribute('data-text'))))" onclick="event.stopPropagation(); playTTS(this.getAttribute('data-text'), event)" title="Nghe ví dụ">
                                 <i class="fa-solid fa-volume-high text-xs sm:text-sm pointer-events-none transition-transform"></i>
                             </button>
                         </div>

@@ -4,11 +4,11 @@ services:
     container_name: chinese-learning
     ports:
       - "127.0.0.1:8910:8910"
+    environment:
+      - TRUST_PROXY=1
     volumes:
       - ./data:/app/data
       - ./templates:/app/templates
       - ./static:/app/static
       - ./app.py:/app/app.py
-      - ./sw.js:/app/sw.js:ro
-      - ./manifest.json:/app/manifest.json:ro
     restart: unless-stopped

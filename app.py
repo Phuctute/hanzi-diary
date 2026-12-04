@@ -51,35 +51,41 @@ def load_json(filename, default=None):
 
 def save_json_atomic(filepath, data):
     if not filepath:
-        return
+        return False
     d = os.path.dirname(filepath)
     if d:
         os.makedirs(d, exist_ok=True)
-    tmp_path = f"{filepath}.tmp.{os.getpid()}_{int(time.time()*1000)}"
+    tmp_path = f"{filepath}.tmp.{os.getpid()}_{threading.get_ident()}_{int(time.time()*1000)}"
     try:
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False)
         os.replace(tmp_path, filepath)
+        return True
     except Exception as e:
+        print(f"save_json_atomic failed for {filepath}: {e}")
         if os.path.exists(tmp_path):
             try: os.remove(tmp_path)
             except OSError: pass
+        return False
 
 def save_bytes_atomic(filepath, content_bytes):
     if not filepath:
-        return
+        return False
     d = os.path.dirname(filepath)
     if d:
         os.makedirs(d, exist_ok=True)
-    tmp_path = f"{filepath}.tmp.{os.getpid()}_{int(time.time()*1000)}"
+    tmp_path = f"{filepath}.tmp.{os.getpid()}_{threading.get_ident()}_{int(time.time()*1000)}"
     try:
         with open(tmp_path, "wb") as f:
             f.write(content_bytes)
         os.replace(tmp_path, filepath)
+        return True
     except Exception as e:
+        print(f"save_bytes_atomic failed for {filepath}: {e}")
         if os.path.exists(tmp_path):
             try: os.remove(tmp_path)
             except OSError: pass
+        return False
 
 # Load datasets into memory on startup
 print("Loading datasets into memory...")
@@ -114,12 +120,13 @@ for lid, vlist in LESSON_VOCAB.items():
                 ALL_VOCAB.append(w)
 print(f"Total vocabulary indexed: {len(ALL_VOCAB)} words.")
 CHAR_META = load_json("char_meta.json", {})
-RELATIONS = load_json("relations.json", {})
-VOCAB_BY_HANZI = {}
-for w in ALL_VOCAB:
-    hz = (w.get("hanzi") or "").split("/")[0].strip()
-    if hz and hz not in VOCAB_BY_HANZI:
-        VOCAB_BY_HANZI[hz] = w
+_EXAMS_RAW = load_json("exams.json", {})
+_KNOWN_EXAM_IDS = {
+    str(ex.get("id"))
+    for ex in (_EXAMS_RAW.get("data", []) if isinstance(_EXAMS_RAW, dict) else [])
+    if isinstance(ex, dict) and ex.get("id") is not None
+}
+del _EXAMS_RAW
 ALL_VOCAB_BY_ID = {}
 for w in ALL_VOCAB:
     vid = str(w.get("vocab_id") or w.get("id") or w.get("dict_id") or "")
@@ -128,7 +135,7 @@ for w in ALL_VOCAB:
     did = str(w.get("dict_id") or "")
     if did and did not in ALL_VOCAB_BY_ID:
         ALL_VOCAB_BY_ID[did] = w
-print(f"Loaded {len(CHAR_META)} char metadata, {len(RELATIONS)} relation entries, {len(VOCAB_BY_HANZI)} unique vocab words, {len(ALL_VOCAB_BY_ID)} indexed by ID.")
+print(f"Loaded {len(CHAR_META)} char metadata, {len(ALL_VOCAB_BY_ID)} indexed by ID, {len(_KNOWN_EXAM_IDS)} known exams.")
 
 # OpenCC character mapping for Traditional <-> Simplified
 TS_MAP = {}
@@ -257,14 +264,6 @@ for w in ALL_VOCAB:
         else:
             w["hanzi_simplified"] = None
 
-VOCAB_BY_HANZI.clear()
-for w in ALL_VOCAB:
-    raw_hz = (w.get("hanzi") or "").strip()
-    for part in raw_hz.split("/"):
-        hz = part.strip()
-        if hz and hz not in VOCAB_BY_HANZI:
-            VOCAB_BY_HANZI[hz] = w
-
 VN_DIACRITICS_RE = re.compile(r'[ăâđêôơưàảãạằẳẵặầẩẫậèẻẽẹềểễệìỉĩịòỏõọồổỗộờởỡợùủũụừửữựỳỷỹỵ]', re.IGNORECASE)
 
 def norm_hz(s):
@@ -370,8 +369,19 @@ _SHADOWING_LAST_SAVE = 0.0
 _PROXY_RL_LOCK = threading.Lock()
 _PROXY_RL = {}
 
+def _get_client_ip():
+    if os.environ.get("TRUST_PROXY") == "1":
+        return (
+            request.headers.get("CF-Connecting-IP")
+            or request.headers.get("X-Real-IP")
+            or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+            or request.remote_addr
+            or "unknown"
+        )
+    return request.remote_addr or "unknown"
+
 def _check_proxy_rate_limit(bucket, limit=60, window=60):
-    ip = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Real-IP") or request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "unknown"
+    ip = _get_client_ip()
     now = time.time()
     key = f"{bucket}:{ip}"
     with _PROXY_RL_LOCK:
@@ -487,7 +497,7 @@ def _fetch_machine_translation(text, source_lang, target_lang):
 
 def translate_chinese_to_vi(text):
     text = (text or "").strip()
-    if not text:
+    if not text or len(text) > 500:
         return None
     cache_key = "vi_trans_v2_" + hashlib.md5(text.encode("utf-8")).hexdigest()
     with _TRANSLATE_CACHE_LOCK:
@@ -817,7 +827,7 @@ def generate_tts_mp3(text):
                     try:
                         async def _gen():
                             comm = edge_tts.Communicate(clean_text, voice)
-                            await comm.save(tmp_path)
+                            await asyncio.wait_for(comm.save(tmp_path), timeout=8)
                         asyncio.run(_gen())
                         if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
                             os.replace(tmp_path, cache_path)
@@ -950,7 +960,7 @@ def get_rich_dict_detail(did, hanzi=None):
         except Exception:
             pass
 
-    if not data and safe_did:
+    if not data and safe_did and _check_proxy_rate_limit("dict_detail", limit=60, window=60):
         try:
             req_t = urllib.request.Request("https://zh.taiwandiary.vn/api.php?action=dict_search_token", headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -1076,17 +1086,18 @@ def get_rich_dict_detail(did, hanzi=None):
         if not data.get("related"):
             hz_clean = hz.split("/")[0].strip()
             related_words = []
-            for w in DICT_INDEX:
-                w_hz = w.get("hanzi") or ""
-                if hz_clean in w_hz and w_hz != hz_clean:
-                    related_words.append({
-                        "dict_id": w["dict_id"],
-                        "hanzi": w["hanzi"],
-                        "hanzi_simplified": w["hanzi_simplified"],
-                        "pinyin": w["pinyin"],
-                        "definition": w["first_meaning_vi"]
-                    })
-            related_words.sort(key=lambda r: (len(r["hanzi"]), r["hanzi"]))
+            if hz_clean:
+                for w in DICT_INDEX:
+                    w_hz = w.get("hanzi") or ""
+                    if hz_clean in w_hz and w_hz != hz_clean:
+                        related_words.append({
+                            "dict_id": w["dict_id"],
+                            "hanzi": w["hanzi"],
+                            "hanzi_simplified": w["hanzi_simplified"],
+                            "pinyin": w["pinyin"],
+                            "definition": w["first_meaning_vi"]
+                        })
+                related_words.sort(key=lambda r: (len(r["hanzi"]), r["hanzi"]))
             data["related"] = related_words[:30]
 
     return data
@@ -1098,18 +1109,25 @@ _OFFLINE_BUNDLE_GZ = None
 
 def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     global _OFFLINE_BUNDLE_JSON, _OFFLINE_BUNDLE_GZ
-    
+
+    b_type = str(bundle_type).strip() if bundle_type is not None else ""
     cid = str(curriculum_id).strip() if curriculum_id is not None else ""
-    if bundle_type == "core":
+    explicit_target = bool(b_type or cid)
+
+    if b_type == "core":
         fn = "offline_core.json"
-    elif cid and re.fullmatch(r"[0-9]+", cid):
+    elif b_type:
+        return None, None
+    elif cid:
+        if not re.fullmatch(r"[0-9]+", cid):
+            return None, None
         fn = f"offline_curriculum_{cid}.json"
     else:
         fn = "offline_bundle.json"
-        
+
     p_gz = os.path.join(DATA_DIR, fn + ".gz")
     p_raw = os.path.join(DATA_DIR, fn)
-    
+
     if os.path.exists(p_raw) and os.path.exists(p_gz):
         mt = os.path.getmtime(p_gz)
         with _OFFLINE_CACHE_LOCK:
@@ -1122,11 +1140,14 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
                 gz = f.read()
             _OFFLINE_FILE_CACHE[fn] = (mt, j, gz)
             return j, gz
-        
+
+    if explicit_target:
+        return None, None
+
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.0.37",
+                "version": "3.0.38",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -1151,14 +1172,18 @@ def api_offline_bundle():
     b_type = request.args.get("type", "")
     cid = request.args.get("curriculum_id", "")
     bundle_json, bundle_gz = get_offline_bundle_data(bundle_type=b_type, curriculum_id=cid)
+    if bundle_json is None or bundle_gz is None:
+        return jsonify({"success": False, "message": "Offline bundle not found"}), 404
     accept_encoding = request.headers.get("Accept-Encoding", "")
     if "gzip" in accept_encoding:
         resp = Response(bundle_gz, mimetype="application/json")
         resp.headers["Content-Encoding"] = "gzip"
+        resp.headers["Vary"] = "Accept-Encoding"
         resp.headers["Cache-Control"] = "public, max-age=86400"
         resp.headers["Access-Control-Allow-Origin"] = "*"
         return resp
     resp = Response(bundle_json, mimetype="application/json")
+    resp.headers["Vary"] = "Accept-Encoding"
     resp.headers["Cache-Control"] = "public, max-age=86400"
     resp.headers["Access-Control-Allow-Origin"] = "*"
     return resp
@@ -1513,25 +1538,12 @@ def api_php():
             id_list = [str(s) for s in ids_param if s]
         else:
             id_list = []
-        
+
+        id_list = id_list[:50]
         results = []
         for did_str in id_list:
             did_key = str(did_str).strip()
             item = DICT_BY_ID.get(did_key)
-            if not item:
-                detail = get_rich_dict_detail(did_key)
-                if detail:
-                    item = {
-                        "dict_id": detail.get("dict_id") or did_str,
-                        "vocab_id": detail.get("dict_id") or did_str,
-                        "hanzi": detail.get("hanzi") or "",
-                        "pinyin": detail.get("pinyin") or "",
-                        "definition": detail.get("definition") or detail.get("first_meaning_vi") or "",
-                        "first_meaning_vi": detail.get("first_meaning_vi") or detail.get("definition") or "",
-                        "part_of_speech": detail.get("part_of_speech") or "Từ vựng",
-                        "audio_url": detail.get("audio_url"),
-                        "examples": detail.get("examples") or []
-                    }
             if item:
                 results.append(item)
         return jsonify({"success": True, "data": results, "items": results, "words": results})
@@ -1591,7 +1603,7 @@ def api_php():
         limit_str = request.args.get("limit")
         if limit_str:
             try:
-                res = res[:int(limit_str)]
+                res = res[:max(0, int(limit_str))]
             except ValueError:
                 pass
         elif action == "get_top_shadowing_videos":
@@ -1607,7 +1619,7 @@ def api_php():
             with _SHADOWING_LOCK:
                 v_match = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
                 if v_match:
-                    client_ip = request.headers.get("CF-Connecting-IP") or request.headers.get("X-Real-IP") or request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "unknown"
+                    client_ip = _get_client_ip()
                     now = time.time()
                     key = f"{client_ip}:{vid}"
                     # Rate-limit: 1 bump per video per client IP every 30 seconds to prevent disk thrashing
@@ -1667,6 +1679,10 @@ def api_php():
         q = (request.args.get("q") or request.form.get("q") or request.args.get("text") or request.form.get("text") or "").strip()
         if not q:
             return jsonify({"success": False, "message": "Missing text", "data": None})
+        if len(q) > 500:
+            return jsonify({"success": False, "message": "Text too long (max 500 chars)", "data": None}), 400
+        if not _check_proxy_rate_limit("translate", limit=60, window=60):
+            return jsonify({"success": False, "message": "Too many requests", "data": None}), 429
         res = translate_chinese_to_vi(q)
         if res:
             return jsonify({"success": True, "data": res})
@@ -1675,6 +1691,8 @@ def api_php():
         q = (request.args.get("q") or request.args.get("keyword") or "").strip()
         if not q:
             return jsonify({"success": True, "data": None})
+        if len(q) > 500:
+            return jsonify({"success": False, "message": "Query too long (max 500 chars)", "data": None}), 400
         
         q_raw = q.lower()
         q_trad = to_traditional(q_raw)
@@ -1739,20 +1757,21 @@ def api_php():
             })
         
         # 3. Fallback to remote API
-        try:
-            req_url = f"https://zh.taiwandiary.vn/api.php?action=lookup_hanzi&q={urllib.parse.quote(q_trad or q)}"
-            req = urllib.request.Request(req_url, headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Referer": "https://zh.taiwandiary.vn/"
-            })
-            resp = urllib.request.urlopen(req, timeout=3.5)
-            res = json.loads(resp.read().decode("utf-8"))
-            if res.get("success") and res.get("data"):
-                data = res["data"]
-                save_json_atomic(cache_file, data)
-                return jsonify({"success": True, "data": data})
-        except Exception as e:
-            print(f"Remote lookup_hanzi fetch error for {q}: {e}")
+        if _check_proxy_rate_limit("lookup_hanzi", limit=60, window=60):
+            try:
+                req_url = f"https://zh.taiwandiary.vn/api.php?action=lookup_hanzi&q={urllib.parse.quote(q_trad or q)}"
+                req = urllib.request.Request(req_url, headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "Referer": "https://zh.taiwandiary.vn/"
+                })
+                resp = urllib.request.urlopen(req, timeout=3.5)
+                res = json.loads(resp.read().decode("utf-8"))
+                if res.get("success") and res.get("data"):
+                    data = res["data"]
+                    save_json_atomic(cache_file, data)
+                    return jsonify({"success": True, "data": data})
+            except Exception as e:
+                print(f"Remote lookup_hanzi fetch error for {q}: {e}")
             
         # 4. Partial fallback search in local DICT_INDEX
         for it in DICT_INDEX:
@@ -1779,6 +1798,8 @@ def api_php():
         q = (request.args.get("q") or request.args.get("keyword") or "").strip()
         if not q:
             return jsonify({"success": True, "data": []})
+        if len(q) > 500:
+            return jsonify({"success": False, "data": [], "message": "Query too long (max 500 chars)"}), 400
         
         q_raw = q.lower()
         is_vn = bool(VN_DIACRITICS_RE.search(q_raw))
@@ -1908,7 +1929,8 @@ def api_php():
             
         ai_trans = None
         if not res_data and (len(q) >= 2 or re.search(r'[\u4e00-\u9fff]', q)):
-            ai_trans = auto_translate_bidirectional(q)
+            if _check_proxy_rate_limit("dict_search_ai", limit=40, window=60):
+                ai_trans = auto_translate_bidirectional(q)
 
         return jsonify({
             "success": True,
@@ -1918,6 +1940,8 @@ def api_php():
     elif action in ("dict_lookup_detail", "get_vocab_detail"):
         did = request.args.get("dict_id") or request.args.get("vocab_id") or request.args.get("id")
         hanzi = (request.args.get("q") or request.args.get("hanzi") or "").strip()
+        if len(hanzi) > 500 or len(str(did or "")) > 100:
+            return jsonify({"success": False, "data": None, "message": "Query too long"}), 400
         data = get_rich_dict_detail(did, hanzi)
         if data:
             return jsonify({"success": True, "data": data})
@@ -1959,7 +1983,10 @@ def api_php():
     elif action == "update_srs":
         payload = request.get_json(silent=True) or request.form.to_dict() or {}
         vid = str(payload.get("vocab_id") or payload.get("dict_id") or "")
-        rating = int(payload.get("rating") or 3)
+        try:
+            rating = int(payload.get("rating") or 3)
+        except (ValueError, TypeError):
+            rating = 3
         prog = load_srs_progress()
         today_str = datetime.now().strftime("%Y-%m-%d")
         if vid:
@@ -2212,35 +2239,45 @@ def api_php():
     elif action == "get_exam_detail":
         raw_eid = request.args.get("exam_id") or request.args.get("id") or ""
         eid = re.sub(r"[^a-zA-Z0-9_-]", "", str(raw_eid))
-        if not eid:
-            return jsonify({"success": False, "message": "Thiếu mã đề thi"}), 400
+        if not eid or not eid.isdigit():
+            return jsonify({"success": False, "message": "Mã đề thi không hợp lệ"}), 400
+        if _KNOWN_EXAM_IDS and eid not in _KNOWN_EXAM_IDS:
+            return jsonify({"success": False, "message": "Đề thi không tồn tại"}), 404
         cache_path = os.path.join(DATA_DIR, "exam_cache", f"exam_{eid}.json")
         cached_resp = _serve_cached_json_file(cache_path)
         if cached_resp is not None:
             return cached_resp
+        if not _check_proxy_rate_limit("exam_detail", limit=20, window=60):
+            return jsonify({"success": False, "message": "Quá nhiều yêu cầu, vui lòng thử lại sau"}), 429
         try:
             url = f"https://zh.taiwandiary.vn/api.php?action=get_exam_detail&exam_id={eid}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-            save_json_atomic(cache_path, data)
+            if isinstance(data, dict) and data.get("success") and data.get("data"):
+                save_json_atomic(cache_path, data)
             return jsonify(data)
         except Exception as e:
-            return jsonify({"success": False, "message": f"Lỗi tải đề thi: {e}"})
+            print(f"get_exam_detail failed for exam_id={eid}: {e}")
+            return jsonify({"success": False, "message": "Lỗi tải đề thi"}), 502
     elif action == "get_cat_exam_detail":
         cat_path = os.path.join(DATA_DIR, "exam_cache", "cat_all.json")
         cached_resp = _serve_cached_json_file(cat_path)
         if cached_resp is not None:
             return cached_resp
+        if not _check_proxy_rate_limit("cat_exam_detail", limit=10, window=60):
+            return jsonify({"success": False, "message": "Quá nhiều yêu cầu, vui lòng thử lại sau"}), 429
         try:
             url = "https://zh.taiwandiary.vn/api.php?action=get_cat_exam_detail"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-            save_json_atomic(cat_path, data)
+            if isinstance(data, dict) and data.get("success") and data.get("data"):
+                save_json_atomic(cat_path, data)
             return jsonify(data)
         except Exception as e:
-            return jsonify({"success": False, "message": f"Lỗi tải đề CAT: {e}"})
+            print(f"get_cat_exam_detail failed: {e}")
+            return jsonify({"success": False, "message": "Lỗi tải đề CAT"}), 502
     elif action in ("save_cat_response", "submit_exam", "save_exam_result"):
         payload = request.get_json(silent=True) or request.form.to_dict() or {}
         hist = load_user_history()
@@ -2504,12 +2541,13 @@ def proxy_audio(filepath):
             content = resp.read(15 * 1024 * 1024 + 1)
             if len(content) > 15 * 1024 * 1024:
                 return "File too large", 413
-            save_bytes_atomic(cache_path, content)
-        resp = send_file(cache_path, mimetype="audio/mpeg")
+            saved = save_bytes_atomic(cache_path, content)
+        resp = send_file(cache_path, mimetype="audio/mpeg") if saved else Response(content, mimetype="audio/mpeg")
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return resp
     except Exception as e:
-        return f"Audio error: {e}", 404
+        print(f"proxy_audio failed for {filepath}: {e}")
+        return "Audio not found", 404
 
 IMAGE_CACHE_DIR = os.path.join(DATA_DIR, "image_cache")
 os.makedirs(IMAGE_CACHE_DIR, exist_ok=True)
@@ -2522,8 +2560,9 @@ def proxy_image(filepath):
     cache_path = os.path.abspath(os.path.join(base_dir, filepath))
     if os.path.commonpath([base_dir, cache_path]) != base_dir:
         return "Invalid path", 400
+    fp_lower = filepath.lower()
+    mime = "image/webp" if fp_lower.endswith(".webp") else ("image/png" if fp_lower.endswith(".png") else "image/jpeg")
     if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
-        mime = "image/webp" if filepath.endswith(".webp") else ("image/png" if filepath.endswith(".png") else "image/jpeg")
         resp = send_file(cache_path, mimetype=mime)
         resp.headers["Cache-Control"] = "public, max-age=2592000"
         return resp
@@ -2533,13 +2572,13 @@ def proxy_image(filepath):
     if "Daidai" in base_name:
         alt_path = os.path.abspath(os.path.join(base_dir, filepath.replace("Daidai", "Dangdai")))
         if os.path.commonpath([base_dir, alt_path]) == base_dir and os.path.exists(alt_path) and os.path.getsize(alt_path) > 0:
-            resp = send_file(alt_path, mimetype="image/webp")
+            resp = send_file(alt_path, mimetype=mime)
             resp.headers["Cache-Control"] = "public, max-age=2592000"
             return resp
     elif "Dangdai" in base_name:
         alt_path = os.path.abspath(os.path.join(base_dir, filepath.replace("Dangdai", "Daidai")))
         if os.path.commonpath([base_dir, alt_path]) == base_dir and os.path.exists(alt_path) and os.path.getsize(alt_path) > 0:
-            resp = send_file(alt_path, mimetype="image/webp")
+            resp = send_file(alt_path, mimetype=mime)
             resp.headers["Cache-Control"] = "public, max-age=2592000"
             return resp
 
@@ -2550,18 +2589,21 @@ def proxy_image(filepath):
         os.makedirs(os.path.dirname(cache_path), exist_ok=True)
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Referer": "https://zh.taiwandiary.vn/"})
         with urllib.request.urlopen(req, timeout=10) as resp:
+            ct = resp.headers.get("Content-Type", "").lower()
+            if not ct.startswith("image/"):
+                return "Image not found", 404
             content = resp.read(5 * 1024 * 1024 + 1)
             if len(content) > 5 * 1024 * 1024:
                 return "File too large", 413
             if content.startswith(b"<!DOCTYPE") or content.startswith(b"<html") or b"LiteSpeed" in content[:200]:
                 return "Not Found", 404
-            save_bytes_atomic(cache_path, content)
-        mime = resp.headers.get("content-type", "image/webp")
-        resp = send_file(cache_path, mimetype=mime)
+            saved = save_bytes_atomic(cache_path, content)
+        resp = send_file(cache_path, mimetype=mime) if saved else Response(content, mimetype=mime)
         resp.headers["Cache-Control"] = "public, max-age=2592000"
         return resp
     except Exception as e:
-        return f"Image not found: {e}", 404
+        print(f"proxy_image failed for {filepath}: {e}")
+        return "Image not found", 404
 
 @app.route("/dict/<path:filename>")
 def serve_dict_file(filename):

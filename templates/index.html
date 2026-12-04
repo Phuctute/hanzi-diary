@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.71 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.73 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.71';
+    const CURRENT_APP_VER = '3.0.73';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -485,7 +485,7 @@ html[data-theme="dark"] .splash-logo-img:not([data-dark-ready]) {
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.71">
+    <link rel="preload" as="image" href="static/img/icon-splash.webp?v=3.0.73">
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -1202,14 +1202,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.71">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.71">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.71">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.71">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.71">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.71">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.71">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.71">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.73">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.73">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.73">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.73">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.73">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.73">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.73">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.73">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1397,22 +1397,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.71">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.73">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.71" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.73" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.0.71" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.73" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.71" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.73" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.0.71" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.73" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.71" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.73" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.71" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.73" defer></script>
 
     
 
@@ -3635,14 +3635,22 @@ window.addEventListener('error', function(e) {
             border-color: var(--border-color) !important;
         }
         html[data-theme="dark"] [class*="from-sky-50"],
-        html[data-theme="dark"] [class*="from-sky-100"],
+        html[data-theme="dark"] [class*="from-sky-100"] {
+            background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(20, 25, 40, 0.96)) !important;
+            border-color: rgba(56, 189, 248, 0.3) !important;
+            --tw-ring-color: rgba(56, 189, 248, 0.3) !important;
+        }
         html[data-theme="dark"] [class*="from-blue-50"],
-        html[data-theme="dark"] [class*="from-blue-100"],
+        html[data-theme="dark"] [class*="from-blue-100"] {
+            background-image: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(20, 25, 40, 0.96)) !important;
+            border-color: rgba(96, 165, 250, 0.32) !important;
+            --tw-ring-color: rgba(96, 165, 250, 0.32) !important;
+        }
         html[data-theme="dark"] [class*="from-indigo-50"],
         html[data-theme="dark"] [class*="from-indigo-100"] {
-            background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.17), rgba(20, 25, 40, 0.96)) !important;
-            border-color: rgba(129, 140, 248, 0.28) !important;
-            --tw-ring-color: rgba(129, 140, 248, 0.28) !important;
+            background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(20, 25, 40, 0.96)) !important;
+            border-color: rgba(129, 140, 248, 0.3) !important;
+            --tw-ring-color: rgba(129, 140, 248, 0.3) !important;
         }
         html[data-theme="dark"] [class*="from-purple-50"],
         html[data-theme="dark"] [class*="from-purple-100"],
@@ -3673,13 +3681,17 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] [class*="from-emerald-50"],
         html[data-theme="dark"] [class*="from-emerald-100"],
         html[data-theme="dark"] [class*="from-green-50"],
-        html[data-theme="dark"] [class*="from-teal-50"],
-        html[data-theme="dark"] [class*="from-teal-100"],
         html[data-theme="dark"] [class*="from-lime-50"],
         html[data-theme="dark"] [class*="from-lime-100"] {
             background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(20, 25, 40, 0.96)) !important;
             border-color: rgba(52, 211, 153, 0.26) !important;
             --tw-ring-color: rgba(52, 211, 153, 0.26) !important;
+        }
+        html[data-theme="dark"] [class*="from-teal-50"],
+        html[data-theme="dark"] [class*="from-teal-100"] {
+            background-image: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(20, 25, 40, 0.96)) !important;
+            border-color: rgba(45, 212, 191, 0.28) !important;
+            --tw-ring-color: rgba(45, 212, 191, 0.28) !important;
         }
         html[data-theme="dark"] [class*="from-cyan-50"],
         html[data-theme="dark"] [class*="from-cyan-100"] {
@@ -3723,16 +3735,35 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] [class*="from-[#027AB3]"],
         html[data-theme="dark"] [class*="via-[#027AB3]"],
         html[data-theme="dark"] [class*="from-[#0A93D4]"],
-        html[data-theme="dark"] [class*="from-[#014A6E]"],
-        html[data-theme="dark"] [class*="from-sky-400"],
-        html[data-theme="dark"] [class*="from-sky-500"],
-        html[data-theme="dark"] [class*="from-blue-400"],
-        html[data-theme="dark"] [class*="from-blue-500"],
-        html[data-theme="dark"] [class*="from-cyan-400"],
-        html[data-theme="dark"] [class*="from-cyan-500"] {
+        html[data-theme="dark"] [class*="from-[#014A6E]"] {
             background-image: linear-gradient(135deg, #272262, #3730a3, #4c1d95) !important;
             color: #f1f5f9 !important;
             border-color: rgba(165, 180, 252, 0.25) !important;
+        }
+        /* Giữ các sắc xanh/tím khác nhau ở Dark Mode để không bị nhập thành 1 màu giống nhau */
+        html[data-theme="dark"] [class*="from-sky-400"],
+        html[data-theme="dark"] [class*="from-sky-500"] {
+            background-image: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
+            color: #f0f9ff !important;
+            border-color: rgba(56, 189, 248, 0.28) !important;
+        }
+        html[data-theme="dark"] [class*="from-blue-400"],
+        html[data-theme="dark"] [class*="from-blue-500"] {
+            background-image: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+            color: #eff6ff !important;
+            border-color: rgba(96, 165, 250, 0.28) !important;
+        }
+        html[data-theme="dark"] [class*="from-indigo-400"],
+        html[data-theme="dark"] [class*="from-indigo-500"] {
+            background-image: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%) !important;
+            color: #eef2ff !important;
+            border-color: rgba(129, 140, 248, 0.28) !important;
+        }
+        html[data-theme="dark"] [class*="from-cyan-400"],
+        html[data-theme="dark"] [class*="from-cyan-500"] {
+            background-image: linear-gradient(135deg, #0e7490 0%, #0891b2 100%) !important;
+            color: #ecfeff !important;
+            border-color: rgba(34, 211, 238, 0.28) !important;
         }
         html[data-theme="dark"] #sd-play-btn,
         html[data-theme="dark"] #dt-play-btn,
@@ -3773,9 +3804,9 @@ window.addEventListener('error', function(e) {
             color: #fef3c7 !important;
             border-color: rgba(251, 191, 36, 0.26) !important;
         }
-        html[data-theme="dark"] [class*="ring-sky-"],
-        html[data-theme="dark"] [class*="ring-blue-"],
-        html[data-theme="dark"] [class*="ring-indigo-"] { --tw-ring-color: rgba(129, 140, 248, 0.26) !important; }
+        html[data-theme="dark"] [class*="ring-sky-"] { --tw-ring-color: rgba(56, 189, 248, 0.28) !important; }
+        html[data-theme="dark"] [class*="ring-blue-"] { --tw-ring-color: rgba(96, 165, 250, 0.28) !important; }
+        html[data-theme="dark"] [class*="ring-indigo-"] { --tw-ring-color: rgba(129, 140, 248, 0.28) !important; }
         html[data-theme="dark"] [class*="ring-purple-"],
         html[data-theme="dark"] [class*="ring-violet-"],
         html[data-theme="dark"] [class*="ring-fuchsia-"] { --tw-ring-color: rgba(192, 132, 252, 0.26) !important; }
@@ -3808,9 +3839,9 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] .text-\[\#027AB3\],
         html[data-theme="dark"] .text-\[\#026290\],
         html[data-theme="dark"] .text-sky-600,
-        html[data-theme="dark"] .text-sky-500,
+        html[data-theme="dark"] .text-sky-500 { color: #38bdf8 !important; }
         html[data-theme="dark"] .text-blue-600,
-        html[data-theme="dark"] .text-blue-500,
+        html[data-theme="dark"] .text-blue-500 { color: #60a5fa !important; }
         html[data-theme="dark"] .text-td-blue {
             color: var(--brand-primary) !important;
         }
@@ -3916,17 +3947,27 @@ window.addEventListener('error', function(e) {
             color: #6b7a99 !important;
         }
 
-        /* 5. Pastel backgrounds & tinted badges (dịu, không chói — gồm cả -100 và -50/*) */
-        html[data-theme="dark"] .bg-blue-50,
+        /* 5. Pastel backgrounds & tinted badges (dịu, giữ tách biệt sky / blue / cyan / indigo) */
         html[data-theme="dark"] .bg-sky-50,
-        html[data-theme="dark"] .bg-cyan-50,
-        html[data-theme="dark"] .bg-indigo-50,
         html[data-theme="dark"] [class*="bg-sky-50/"],
+        html[data-theme="dark"] .bg-sky-100 {
+            background-color: rgba(14, 165, 233, 0.15) !important;
+            border-color: rgba(56, 189, 248, 0.28) !important;
+        }
+        html[data-theme="dark"] .bg-blue-50,
         html[data-theme="dark"] [class*="bg-blue-50/"],
+        html[data-theme="dark"] .bg-blue-100 {
+            background-color: rgba(59, 130, 246, 0.16) !important;
+            border-color: rgba(96, 165, 250, 0.28) !important;
+        }
+        html[data-theme="dark"] .bg-cyan-50,
+        html[data-theme="dark"] [class*="bg-cyan-50/"],
+        html[data-theme="dark"] .bg-cyan-100 {
+            background-color: rgba(6, 182, 212, 0.15) !important;
+            border-color: rgba(34, 211, 238, 0.28) !important;
+        }
+        html[data-theme="dark"] .bg-indigo-50,
         html[data-theme="dark"] [class*="bg-indigo-50/"],
-        html[data-theme="dark"] .bg-sky-100,
-        html[data-theme="dark"] .bg-blue-100,
-        html[data-theme="dark"] .bg-cyan-100,
         html[data-theme="dark"] .bg-indigo-100 {
             background-color: rgba(129, 140, 248, 0.16) !important;
             border-color: rgba(129, 140, 248, 0.28) !important;
@@ -3948,7 +3989,6 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] .bg-lime-50,
         html[data-theme="dark"] [class*="bg-emerald-50/"],
         html[data-theme="dark"] [class*="bg-teal-50/"],
-        html[data-theme="dark"] [class*="bg-cyan-50/"],
         html[data-theme="dark"] [class*="bg-lime-50/"],
         html[data-theme="dark"] .bg-emerald-100,
         html[data-theme="dark"] .bg-green-100,
@@ -4002,22 +4042,21 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] .text-orange-700 {
             color: #fcd34d !important;
         }
-        html[data-theme="dark"] .text-blue-700,
-        html[data-theme="dark"] .text-sky-700,
+        html[data-theme="dark"] .text-sky-700 { color: #7dd3fc !important; }
+        html[data-theme="dark"] .text-blue-700 { color: #93c5fd !important; }
         html[data-theme="dark"] .text-cyan-600,
+        html[data-theme="dark"] .text-cyan-500 { color: #22d3ee !important; }
         html[data-theme="dark"] .text-indigo-700,
-        html[data-theme="dark"] .text-indigo-600 {
-            color: #c7d2fe !important;
-        }
+        html[data-theme="dark"] .text-indigo-600 { color: #c7d2fe !important; }
         html[data-theme="dark"] .text-emerald-700,
         html[data-theme="dark"] .text-emerald-600,
         html[data-theme="dark"] .text-green-700,
-        html[data-theme="dark"] .text-teal-600,
-        html[data-theme="dark"] .text-teal-700,
         html[data-theme="dark"] .text-lime-600,
         html[data-theme="dark"] .text-lime-700 {
             color: #6ee7b7 !important;
         }
+        html[data-theme="dark"] .text-teal-600,
+        html[data-theme="dark"] .text-teal-700 { color: #2dd4bf !important; }
         html[data-theme="dark"] .text-rose-700,
         html[data-theme="dark"] .text-rose-600,
         html[data-theme="dark"] .text-red-700,
@@ -4025,6 +4064,7 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] .text-fuchsia-600 {
             color: #fda4af !important;
         }
+        html[data-theme="dark"] .text-purple-600,
         html[data-theme="dark"] .text-purple-700,
         html[data-theme="dark"] .text-violet-600,
         html[data-theme="dark"] .text-violet-700 {
@@ -4036,15 +4076,15 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] [class*="border-amber-200"],
         html[data-theme="dark"] [class*="border-orange-200"] { border-color: rgba(251, 191, 36, 0.25) !important; }
         html[data-theme="dark"] [class*="border-emerald-200"],
-        html[data-theme="dark"] [class*="border-teal-200"],
         html[data-theme="dark"] [class*="border-lime-200"] { border-color: rgba(52, 211, 153, 0.25) !important; }
+        html[data-theme="dark"] [class*="border-teal-200"] { border-color: rgba(45, 212, 191, 0.25) !important; }
         html[data-theme="dark"] [class*="border-cyan-200"] { border-color: rgba(34, 211, 238, 0.25) !important; }
         html[data-theme="dark"] [class*="border-violet-200"],
         html[data-theme="dark"] [class*="border-purple-200"],
         html[data-theme="dark"] [class*="border-fuchsia-200"] { border-color: rgba(192, 132, 252, 0.26) !important; }
-        html[data-theme="dark"] [class*="border-indigo-200"],
-        html[data-theme="dark"] [class*="border-sky-200"],
-        html[data-theme="dark"] [class*="border-blue-200"] { border-color: rgba(129, 140, 248, 0.26) !important; }
+        html[data-theme="dark"] [class*="border-sky-200"] { border-color: rgba(56, 189, 248, 0.26) !important; }
+        html[data-theme="dark"] [class*="border-blue-200"] { border-color: rgba(96, 165, 250, 0.26) !important; }
+        html[data-theme="dark"] [class*="border-indigo-200"] { border-color: rgba(129, 140, 248, 0.26) !important; }
         /* Phủ tint trầm cho các nền inline pastel trong Bảng vinh danh TOCFL (HONOR_META) */
         html[data-theme="dark"] [style*="background:#fff1f2"],
         html[data-theme="dark"] [style*="background: #fff1f2"] { background: rgba(244, 63, 94, 0.14) !important; }
@@ -4444,7 +4484,7 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] #lt-sections [class*="bg-slate-50/"] { background-color: var(--bg-subtle) !important; border: 1px solid var(--border-subtle) !important; }
         html[data-theme="dark"] #lt-sections [class*="bg-amber-50/"],
         html[data-theme="dark"] #lt-sections [class*="bg-orange-50/"] { background-color: rgba(245, 158, 11, 0.08) !important; border: 1px solid rgba(251, 191, 36, 0.16) !important; }
-        html[data-theme="dark"] #lt-sections [class*="bg-sky-50/"],
+        html[data-theme="dark"] #lt-sections [class*="bg-sky-50/"] { background-color: rgba(14, 165, 233, 0.08) !important; border: 1px solid rgba(56, 189, 248, 0.18) !important; }
         html[data-theme="dark"] #lt-sections [class*="bg-indigo-50/"] { background-color: rgba(99, 102, 241, 0.09) !important; border: 1px solid rgba(129, 140, 248, 0.18) !important; }
         html[data-theme="dark"] #lt-sections [class*="bg-emerald-50/"],
         html[data-theme="dark"] #lt-sections [class*="bg-teal-50/"],
@@ -4455,10 +4495,10 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] #lt-sections [class*="bg-cyan-50/"] { background-color: rgba(6, 182, 212, 0.08) !important; border: 1px solid rgba(34, 211, 238, 0.16) !important; }
         html[data-theme="dark"] #lt-group-chips .bg-amber-500,
         html[data-theme="dark"] #lt-group-chips .bg-orange-500 { background-color: #b45309 !important; }
-        html[data-theme="dark"] #lt-group-chips .bg-sky-500,
-        html[data-theme="dark"] #lt-group-chips .bg-cyan-500,
+        html[data-theme="dark"] #lt-group-chips .bg-sky-500 { background-color: #0284c7 !important; }
+        html[data-theme="dark"] #lt-group-chips .bg-cyan-500 { background-color: #0891b2 !important; }
         html[data-theme="dark"] #lt-group-chips .bg-indigo-500 { background-color: #4f46e5 !important; }
-        html[data-theme="dark"] #lt-group-chips .bg-emerald-500,
+        html[data-theme="dark"] #lt-group-chips .bg-emerald-500 { background-color: #15803d !important; }
         html[data-theme="dark"] #lt-group-chips .bg-teal-500,
         html[data-theme="dark"] #lt-group-chips .bg-lime-500 { background-color: #0f766e !important; }
         html[data-theme="dark"] #lt-group-chips .bg-rose-500,
@@ -4513,7 +4553,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.71" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.71'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.73" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.73'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <script>(function(){if(document.documentElement.getAttribute('data-theme')==='dark'){var si=document.getElementById('splash-logo-img');if(si){si.src=si.src.replace('icon-splash.webp','icon-splash-dark.webp');si.setAttribute('data-dark-ready','1');}}})();</script>
                 <div class="splash-shimmer"></div>
             </div>
@@ -4893,7 +4933,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.71" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.71';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.73" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png?v=3.0.73';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -5073,7 +5113,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.71</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.73</span>
             </div>
 
             </nav>
@@ -5972,7 +6012,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.73" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -6132,7 +6172,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.73" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -6781,7 +6821,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.73" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -6854,7 +6894,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.73" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -7021,7 +7061,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.73" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -8020,7 +8060,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.71') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.73') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -8672,7 +8712,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.71') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.73') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -9504,7 +9544,7 @@ window.addEventListener('error', function(e) {
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
 .exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.73" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -9885,7 +9925,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.73" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -9995,7 +10035,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.73" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -10066,7 +10106,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.73" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -10438,7 +10478,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.73" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -10672,7 +10712,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.71" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.73" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -12190,7 +12230,7 @@ window.addEventListener('error', function(e) {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.0.71';
+            sc.src = 'static/js/opencc-full.js?v=3.0.73';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -15507,7 +15547,7 @@ window.addEventListener('error', function(e) {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.71' : '/sw.js?v=3.0.71';
+                const swUrl = isGh ? 'sw.js?v=3.0.73' : '/sw.js?v=3.0.73';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

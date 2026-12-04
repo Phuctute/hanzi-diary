@@ -375,7 +375,7 @@
                             delayBetweenStrokes: 180,
                             themeColors: {
                                 light: { strokeColor: '#b91c1c', radicalColor: '#1d4ed8', outlineColor: '#e2e8f0', drawingColor: '#0f172a' },
-                                dark: { strokeColor: '#f87171', radicalColor: '#60a5fa', outlineColor: 'rgba(148,163,184,0.3)', drawingColor: '#f8fafc' }
+                                dark: { strokeColor: '#db7373', radicalColor: '#7398dc', outlineColor: 'rgba(148,163,184,0.28)', drawingColor: '#f8fafc' }
                             },
                             drawingWidth: Math.max(18, Math.round(size / 14)),
                             highlightColor: '#f59e0b',

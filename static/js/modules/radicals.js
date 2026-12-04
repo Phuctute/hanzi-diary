@@ -686,8 +686,13 @@ let radData = null;          // full array
         if (pickedId === correctId) radQuizScore++;
         document.querySelectorAll('.rad-quiz-opt').forEach(btn => {
             const id = parseInt(btn.dataset.id);
-            if (id === correctId) { btn.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-700'); }
-            else if (id === pickedId) { btn.classList.add('border-red-300', 'bg-red-50', 'text-red-600'); }
+            if (id === correctId) {
+                btn.classList.remove('bg-white', 'border-slate-200', 'text-slate-700', 'hover:border-primary', 'hover:bg-primary/5');
+                btn.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-700');
+            } else if (id === pickedId) {
+                btn.classList.remove('bg-white', 'border-slate-200', 'text-slate-700', 'hover:border-primary', 'hover:bg-primary/5');
+                btn.classList.add('border-red-300', 'bg-red-50', 'text-red-600');
+            }
             btn.disabled = true;
         });
         document.getElementById('rad-quiz-score').textContent = `Điểm: ${radQuizScore}`;

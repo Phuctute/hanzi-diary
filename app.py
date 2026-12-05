@@ -370,6 +370,58 @@ for _it in DICT_INDEX:
     DICT_BY_HANZI.setdefault(_simp, _it)
     DICT_BY_HANZI.setdefault(_hz.replace("臺", "台"), _it)
 
+LESSON_INFO_BY_ID = {str(l.get("lesson_id")): l for l in LESSONS if l.get("lesson_id") is not None}
+_CTX_STOP_VI = {"biểu", "thị", "chỉ", "dùng", "làm", "có", "của", "và", "hoặc", "như", "một", "cách", "người", "vật", "thường", "trong", "cho", "với", "khi", "cái", "này", "đó", "từ", "để", "hay", "bị", "được", "nên", "vào", "ra", "lên", "xuống"}
+_CTX_COMP_DEFS = {"越來越": "càng ngày càng"}
+for _k, _v in CN_VI_DICT.items():
+    if isinstance(_v, dict) and len(_k) >= 2 and _v.get("vi"):
+        _CTX_COMP_DEFS[_k] = _v["vi"].lower()
+for _it in DICT_INDEX:
+    _b = (_it.get("hanzi") or "").split("/")[0].strip()
+    if len(_b) >= 2 and _it.get("definition"):
+        _CTX_COMP_DEFS[_b] = (_CTX_COMP_DEFS.get(_b, "") + " " + _it["definition"].lower()).strip()
+
+def _ctx_vi_kw(s):
+    return set(re.findall(r"[a-zà-ỹ]{2,}", (s or "").lower())) - _CTX_STOP_VI
+
+def _ctx_max_match_tokens(sent):
+    tokens = []
+    i, n = 0, len(sent)
+    while i < n:
+        matched = None
+        for L in (4, 3, 2):
+            if i + L <= n and sent[i:i + L] in _CTX_COMP_DEFS:
+                matched = sent[i:i + L]
+                break
+        if matched:
+            tokens.append(matched)
+            i += len(matched)
+        else:
+            tokens.append(sent[i])
+            i += 1
+    return tokens
+
+def _ctx_match_line(line, hz_parts, defn_kw):
+    body = re.sub(r"^[^：:]{1,12}[：:]\s*", "", line).strip()
+    if not body:
+        return []
+    matched_tokens = []
+    toks = None
+    for p in hz_parts:
+        if len(p) >= 2:
+            if p in body:
+                matched_tokens.append(p)
+        else:
+            if toks is None:
+                toks = _ctx_max_match_tokens(body)
+            if p in toks:
+                matched_tokens.append(p)
+            else:
+                for t in toks:
+                    if p in t and len(t) >= 2 and (defn_kw & _ctx_vi_kw(_CTX_COMP_DEFS.get(t, ""))):
+                        matched_tokens.append(t)
+    return list(dict.fromkeys(matched_tokens))
+
 # Pre-computed TOCFL vocabulary by band (1-6)
 TOCFL_VOCAB = {i: [] for i in range(1, 7)}
 for it in DICT_INDEX:
@@ -1236,7 +1288,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.8",
+                "version": "3.1.9",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -1408,28 +1460,71 @@ def api_php():
                 chars_res[c] = CHAR_META[c]
         return jsonify({"success": True, "data": chars_res})
     elif action == "get_vocab_contexts":
-        vid = request.args.get("dict_id") or request.args.get("vocab_id") or request.args.get("id")
-        word = next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == str(vid)), None)
+        vid = str(request.args.get("dict_id") or request.args.get("vocab_id") or request.args.get("id") or "").strip()
+        req_lid = str(request.args.get("lesson_id") or "").strip()
+        word = None
+        if req_lid and req_lid in LESSON_VOCAB:
+            word = next((w for w in LESSON_VOCAB[req_lid] if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == vid), None)
+        if not word:
+            word = ALL_VOCAB_BY_ID.get(vid) or next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == vid), None)
         contexts = []
         if word and word.get("hanzi"):
-            hz_parts = [p.strip() for p in word["hanzi"].split("/") if p.strip()]
-            for lid, clist in LESSON_CONTENTS.items():
+            hz_parts = [p.strip() for p in re.split(r"[/,、()（）\s…·，]+", word["hanzi"]) if p.strip()]
+            defn_kw = _ctx_vi_kw(word.get("definition") or "")
+            pref_lid = req_lid or str(word.get("lesson_id") or "").strip()
+            pref_bid = str((LESSON_INFO_BY_ID.get(pref_lid) or {}).get("book_id") or word.get("book_id") or "").strip()
+
+            def _lid_rank(item):
+                lid_k = str(item[0])
+                bid_k = str((LESSON_INFO_BY_ID.get(lid_k) or {}).get("book_id") or "")
+                prio = 0 if (pref_lid and lid_k == pref_lid) else (1 if (pref_bid and bid_k == pref_bid) else 2)
+                return (prio, int(lid_k) if lid_k.isdigit() else 99999)
+
+            for lid, clist in sorted(LESSON_CONTENTS.items(), key=_lid_rank):
+                if not isinstance(clist, list):
+                    continue
+                l_info = LESSON_INFO_BY_ID.get(str(lid), {})
+                short_book = (l_info.get("book_name") or "").split("|")[0].strip()
+                short_lesson = (l_info.get("lesson") or f"Bài {lid}").split("-")[0].strip()
                 for c in clist:
-                    content = c.get("content", "")
-                    matching_lines = [line.strip() for line in content.split("\n") if any(hz in line for hz in hz_parts)]
-                    if matching_lines:
+                    c_lines = [ln.strip() for ln in (c.get("content") or "").split("\n") if ln.strip()]
+                    v_lines = [ln.strip() for ln in (c.get("vietnamese") or "").split("\n") if ln.strip()]
+                    aligned_vi = (len(c_lines) == len(v_lines))
+                    matched_rows = []
+                    hl_set = []
+                    seen_lines = set()
+                    for idx_ln, ln in enumerate(c_lines):
+                        if ln in seen_lines:
+                            continue
+                        tokens = _ctx_match_line(ln, hz_parts, defn_kw)
+                        if not tokens:
+                            continue
+                        seen_lines.add(ln)
+                        for tk in tokens:
+                            if tk not in hl_set:
+                                hl_set.append(tk)
+                        row = {"line": ln}
+                        if aligned_vi and idx_ln < len(v_lines):
+                            row["vi"] = v_lines[idx_ln]
+                        matched_rows.append(row)
+                        if len(matched_rows) >= 2:
+                            break
+                    if matched_rows:
+                        opt = (c.get("dropdown_option") or "").strip()
+                        title_parts = [p for p in (short_book, short_lesson, opt) if p]
                         contexts.append({
                             "hanzi": hz_parts[0] if hz_parts else "",
-                            "title": c.get("dropdown_option") or f"Bài {lid}",
-                            "lesson_title": c.get("dropdown_option") or f"Bài {lid}",
-                            "book_id": c.get("book_id"),
+                            "hl_tokens": hl_set,
+                            "title": " · ".join(title_parts) if title_parts else f"Bài {lid}",
+                            "lesson_title": opt or short_lesson,
+                            "book_id": c.get("book_id") or l_info.get("book_id"),
                             "lesson_id": c.get("lesson_id") or lid,
                             "content_id": c.get("content_id") or c.get("id"),
-                            "lines": [{"line": l} for l in matching_lines[:3]]
+                            "lines": matched_rows
                         })
-                        if len(contexts) >= 5:
+                        if len(contexts) >= 3:
                             break
-                if len(contexts) >= 5:
+                if len(contexts) >= 3:
                     break
         return jsonify({"success": True, "data": contexts})
     elif action == "get_grammar_tags":

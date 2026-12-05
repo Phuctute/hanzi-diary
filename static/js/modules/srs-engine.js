@@ -964,7 +964,9 @@ let fcSrsScope = 'lesson';
 
             const buildExampleCard = (ex) => {
                 const parsedEx = parseExamplePattern(getChar(ex.examples_hanzi));
-                const interactiveSentence = renderInteractiveFcSentence(parsedEx.sentence);
+                const interactiveSentence = typeof window.highlightVocabInExample === 'function'
+                    ? window.highlightVocabInExample(parsedEx.sentence, v.hanzi, { interactiveChars: true })
+                    : renderInteractiveFcSentence(parsedEx.sentence);
                 let uiHanzi = parsedEx.role ? `<span class="inline-block bg-primary/10 text-primary font-sans text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-md mr-1 sm:mr-2 align-middle border border-primary/20 select-none">[${parsedEx.role}]</span>${interactiveSentence}` : interactiveSentence;
                 const safeTextEx = ctxEscHtml(parsedEx.sentence).replace(/"/g, '&quot;');
                 return `
@@ -1005,7 +1007,7 @@ let fcSrsScope = 'lesson';
             }
         } else { exHtml = '<p class="text-xs sm:text-sm text-slate-400 italic bg-slate-50 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-slate-100">Không có ví dụ.</p>'; }
         document.getElementById('fc-examples').innerHTML = exHtml;
-        loadVocabContexts(v.original_vocab_id || v.vocab_id || v.id, v.hanzi);
+        loadVocabContexts(v.original_vocab_id || v.vocab_id || v.id, v.hanzi, v.lesson_id);
         resetFlashcardScroll();
     }
 
@@ -1053,7 +1055,7 @@ let fcSrsScope = 'lesson';
     }
 
     // Nạp & hiển thị "Từ này trong hội thoại" dạng Accordion (không làm tràn mặt thẻ)
-    async function loadVocabContexts(vocabId, overrideHanzi) {
+    async function loadVocabContexts(vocabId, overrideHanzi, lessonId) {
         const section = document.getElementById('fc-contexts-section');
         const wrap = document.getElementById('fc-contexts-wrap');
         const box = document.getElementById('fc-contexts');
@@ -1070,18 +1072,22 @@ let fcSrsScope = 'lesson';
         if (!vocabId) return;
         const reqId = ++loadVocabContexts._seq;
         try {
-            const res = await fetch(`/api.php?action=get_vocab_contexts&vocab_id=${vocabId}`);
+            const qLesson = lessonId ? `&lesson_id=${encodeURIComponent(lessonId)}` : '';
+            const res = await fetch(`/api.php?action=get_vocab_contexts&vocab_id=${encodeURIComponent(vocabId)}${qLesson}`);
             const json = await res.json();
             if (reqId !== loadVocabContexts._seq) return;
             if (!json.success || !json.data || json.data.length === 0) return;
             if (badgeText) badgeText.innerText = `Ngữ cảnh hội thoại (${json.data.length} đoạn)`;
             let html = '';
             json.data.forEach(ctx => {
-                const hz = getChar(overrideHanzi || ctx.hanzi || '');
+                const hz = overrideHanzi || ctx.hanzi || '';
+                const hlOpts = Array.isArray(ctx.hl_tokens) && ctx.hl_tokens.length ? { tokens: ctx.hl_tokens } : undefined;
                 let linesHtml = '';
                 (ctx.lines || []).forEach(l => {
-                    const disp = ctxEscHtml(getChar(l.line || ''));
-                    const marked = hz ? disp.split(ctxEscHtml(hz)).join(`<mark class="bg-amber-200/70 text-brandNavy rounded px-0.5">${ctxEscHtml(hz)}</mark>`) : disp;
+                    const lineText = getChar(l.line || '');
+                    const marked = typeof window.highlightVocabInExample === 'function'
+                        ? window.highlightVocabInExample(lineText, hz, hlOpts)
+                        : ctxEscHtml(lineText);
                     linesHtml += `<div class="text-sm text-slate-700 font-medium font-tc leading-relaxed">${marked}</div>`;
                     if (l.vi) linesHtml += `<div class="text-xs text-slate-400 mb-1">${ctxEscHtml(l.vi)}</div>`;
                 });

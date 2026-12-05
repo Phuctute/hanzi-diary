@@ -133,13 +133,20 @@ _KNOWN_EXAM_IDS = {
 }
 del _EXAMS_RAW
 ALL_VOCAB_BY_ID = {}
+ALL_VOCAB_BY_VID = {}
+ALL_VOCAB_BY_DID = {}
 for w in ALL_VOCAB:
-    vid = str(w.get("vocab_id") or w.get("id") or w.get("dict_id") or "")
-    if vid and vid not in ALL_VOCAB_BY_ID:
-        ALL_VOCAB_BY_ID[vid] = w
+    vid = str(w.get("vocab_id") or w.get("id") or "")
+    if vid:
+        ALL_VOCAB_BY_VID.setdefault(vid, w)
+        ALL_VOCAB_BY_ID.setdefault(vid, w)
     did = str(w.get("dict_id") or "")
-    if did and did not in ALL_VOCAB_BY_ID:
-        ALL_VOCAB_BY_ID[did] = w
+    if did:
+        ALL_VOCAB_BY_DID.setdefault(did, w)
+for w in ALL_VOCAB:
+    did = str(w.get("dict_id") or "")
+    if did:
+        ALL_VOCAB_BY_ID.setdefault(did, w)
 print(f"Loaded {len(CHAR_META)} char metadata, {len(ALL_VOCAB_BY_ID)} indexed by ID, {len(_KNOWN_EXAM_IDS)} known exams.")
 
 # OpenCC character mapping for Traditional <-> Simplified
@@ -1460,13 +1467,21 @@ def api_php():
                 chars_res[c] = CHAR_META[c]
         return jsonify({"success": True, "data": chars_res})
     elif action == "get_vocab_contexts":
-        vid = str(request.args.get("dict_id") or request.args.get("vocab_id") or request.args.get("id") or "").strip()
+        req_did = str(request.args.get("dict_id") or "").strip()
+        req_vid = str(request.args.get("vocab_id") or request.args.get("id") or "").strip()
         req_lid = str(request.args.get("lesson_id") or "").strip()
         word = None
         if req_lid and req_lid in LESSON_VOCAB:
-            word = next((w for w in LESSON_VOCAB[req_lid] if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == vid), None)
+            if req_vid:
+                word = next((w for w in LESSON_VOCAB[req_lid] if str(w.get("vocab_id") or w.get("id") or "") == req_vid), None)
+            if not word and (req_did or req_vid):
+                tgt = req_did or req_vid
+                word = next((w for w in LESSON_VOCAB[req_lid] if str(w.get("dict_id") or "") == tgt), None)
         if not word:
-            word = ALL_VOCAB_BY_ID.get(vid) or next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == vid), None)
+            if req_vid:
+                word = ALL_VOCAB_BY_VID.get(req_vid) or ALL_VOCAB_BY_ID.get(req_vid)
+            elif req_did:
+                word = ALL_VOCAB_BY_DID.get(req_did) or ALL_VOCAB_BY_ID.get(req_did)
         contexts = []
         if word and word.get("hanzi"):
             hz_parts = [p.strip() for p in re.split(r"[/,、()（）\s…·，]+", word["hanzi"]) if p.strip()]

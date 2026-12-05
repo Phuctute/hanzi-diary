@@ -573,58 +573,7 @@ function renderDictLookupDetail(entry) {
             <div class="flex flex-wrap gap-2">${antonymsList.map(relationChip).join('')}</div>
         </div>` : ''}`;
 
-    // Độ phổ biến: hạng + số lượt tra cứu (tăng dần mỗi lần mở trang, tính bởi backend).
-    const pop = entry.popularity || { rank: null, lookup_count: 0 };
-    const popularityHtml = `
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3.5">
-            <div class="flex items-center gap-2 text-amber-700 font-bold text-sm">
-                <i class="fa-solid fa-fire shrink-0"></i>
-                <span>Độ phổ biến trên hệ thống:</span>
-                <span class="font-black text-base shrink-0">${pop.rank != null ? '#' + pop.rank : 'Đang cập nhật'}</span>
-            </div>
-            <div class="flex items-center gap-1.5 text-slate-500 text-xs font-bold shrink-0">
-                <i class="fa-solid fa-magnifying-glass"></i> Được tra cứu ${pop.lookup_count} lần
-            </div>
-        </div>`;
-
-    // Góp ý cộng đồng: list công khai (vote up/down, avatar) + ô nhập góp ý — bắt buộc đăng nhập.
-    // Mỗi góp ý gửi lên cũng tự động vào error_reports để admin duyệt tại "Quản lý Báo lỗi".
-    const escFb = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    const feedbackItem = (fb) => {
-        const rawName = String(fb.full_name || fb.username || 'Học viên');
-        const name = escFb(rawName);
-        const rawAvatar = typeof fb.avatar === 'string' ? fb.avatar.trim() : '';
-        const safeAvatar = /^(https?:\/\/|\/)/i.test(rawAvatar) ? escFb(rawAvatar) : '';
-        const avatar = safeAvatar
-            ? `<img src="${safeAvatar}" class="w-8 h-8 rounded-full object-cover shrink-0" alt="">`
-            : `<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-black text-xs flex items-center justify-center shrink-0">${escFb((rawName.charAt(0) || '?').toUpperCase())}</div>`;
-        return `
-        <div class="flex items-start gap-3 py-3 border-b border-slate-100 last:border-b-0">
-            ${avatar}
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-bold text-slate-700 text-sm">${name}</span>
-                    <span class="text-slate-300 text-[11px]">${new Date(fb.created_at).toLocaleDateString('vi-VN')}</span>
-                </div>
-                <p class="text-slate-600 text-sm mt-0.5 whitespace-pre-line">${dictHighlightKeyword(fb.content, entry.hanzi)}</p>
-                <div class="flex items-center gap-3 mt-1.5">
-                    <button type="button" onclick="dictVoteFeedback(${fb.feedback_id},'up',${entry.dict_id})" class="dict-vote-btn ${fb.my_vote === 'up' ? 'dict-vote-active-up' : ''}">
-                        <i class="fa-solid fa-thumbs-up"></i> ${fb.upvotes}
-                    </button>
-                    <button type="button" onclick="dictVoteFeedback(${fb.feedback_id},'down',${entry.dict_id})" class="dict-vote-btn ${fb.my_vote === 'down' ? 'dict-vote-active-down' : ''}">
-                        <i class="fa-solid fa-thumbs-down"></i> ${fb.downvotes}
-                    </button>
-                </div>
-            </div>
-        </div>`;
-    };
-    const feedbackList = (entry.feedback || []).map(feedbackItem).join('') || '<p class="text-slate-400 text-sm italic py-2">Chưa có góp ý nào — hãy là người đầu tiên!</p>';
-    const feedbackComposer = entry.is_logged_in
-        ? `<div class="flex items-start gap-2 mt-3">
-             <textarea id="dict-feedback-input" rows="2" placeholder="Thêm nghĩa, ví dụ hoặc góp ý cho từ này..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"></textarea>
-             <button type="button" aria-label="Gửi góp ý" onclick="dictSubmitFeedback(${entry.dict_id})" class="shrink-0 w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center hover:opacity-90"><i class="fa-solid fa-paper-plane"></i></button>
-           </div>`
-        : `<div class="mt-3 text-center text-xs font-bold text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl py-3">Đăng nhập để góp ý và vote cho từ này.</div>`;
+    // Gộp hết phần main bên dưới không còn section popularity/feedback giả lập.
 
     // Cột trái: điều hướng nhanh (anchor scroll mượt trong khung cuộn riêng)
     const navHtml = `
@@ -958,38 +907,6 @@ function notebookSaveToggle(btn) {
         icon.classList.remove('fa-regular'); icon.classList.add('fa-solid');
         btn.style.color = '#EAB942';
     });
-}
-
-// ============================================================
-// Góp ý cộng đồng — vote (bắt buộc đăng nhập) + gửi góp ý mới. Sau khi thao tác thành công,
-// tải lại chi tiết từ để đồng bộ số vote/danh sách mới nhất từ server (nguồn sự thật duy nhất).
-// ============================================================
-async function dictVoteFeedback(feedbackId, voteType, dictId) {
-    try {
-        const res = await fetch('/api.php?action=dict_feedback_vote', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ feedback_id: feedbackId, vote_type: voteType })
-        });
-        const json = await res.json();
-        if (!json.success) { alert(json.message || 'Có lỗi xảy ra.'); return; }
-        dictLookupOpenDetail(dictId, false);
-    } catch (e) { alert('Không thể kết nối server.'); }
-}
-
-async function dictSubmitFeedback(dictId) {
-    const input = document.getElementById('dict-feedback-input');
-    if (!input) return;
-    const content = input.value.trim();
-    if (!content) return;
-    try {
-        const res = await fetch('/api.php?action=dict_feedback_submit', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ dict_id: dictId, content })
-        });
-        const json = await res.json();
-        if (!json.success) { alert(json.message || 'Có lỗi xảy ra.'); return; }
-        dictLookupOpenDetail(dictId, false);
-    } catch (e) { alert('Không thể kết nối server.'); }
 }
 
 // "Xem thêm" dùng chung cho Phổ nghĩa và Từ ghép — hiện toàn bộ phần tử ẩn cùng selector

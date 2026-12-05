@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.95 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.96 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.95';
+    const CURRENT_APP_VER = '3.0.96';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -517,7 +517,7 @@ html[data-theme="dark"] .splash-logo-img:not([data-dark-ready]) {
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <script>(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var l=document.createElement('link');l.rel='preload';l.as='image';l.href='static/img/'+(d?'icon-splash-dark.webp':'icon-splash.webp')+'?v=3.0.95';document.head.appendChild(l);})();</script>
+    <script>(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var l=document.createElement('link');l.rel='preload';l.as='image';l.href='static/img/'+(d?'icon-splash-dark.webp':'icon-splash.webp')+'?v=3.0.96';document.head.appendChild(l);})();</script>
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -603,6 +603,40 @@ window.addEventListener('error', function(e) {
                 "X-Client-Storage": "localStorage"
             }
         });
+    }
+
+    function offlineLookupVocabByIds(ids, lid) {
+        try {
+            const bundle = (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function')
+                ? window.HanziOffline.getBundle()
+                : null;
+            const lv = bundle && bundle.lesson_vocab ? bundle.lesson_vocab : null;
+            if (!lv) return [];
+            const idSet = new Set((ids || []).map(String).filter(Boolean));
+            const out = [];
+            const seen = new Set();
+            const sourceLists = (lid && lid !== '0' && lid !== 'all' && Array.isArray(lv[String(lid)]))
+                ? [lv[String(lid)]]
+                : Object.values(lv);
+            for (const arr of sourceLists) {
+                if (!Array.isArray(arr)) continue;
+                for (const w of arr) {
+                    if (!w) continue;
+                    const wid = String(w.vocab_id || w.id || '');
+                    const did = String(w.dict_id || '');
+                    const key = did || wid || w.hanzi;
+                    if (seen.has(key)) continue;
+                    if (idSet.size === 0 || (wid && idSet.has(wid)) || (did && idSet.has(did))) {
+                        seen.add(key);
+                        out.push(w);
+                        if (idSet.size === 0 && out.length >= 25) return out;
+                    }
+                }
+            }
+            return out;
+        } catch (e) {
+            return [];
+        }
     }
 
     const originalFetch = window.fetch;
@@ -844,14 +878,17 @@ window.addEventListener('error', function(e) {
                 dueUrl += `&ids=${encodeURIComponent(dueIds.slice(0, 100).join(','))}`;
             }
 
-            try {
-                const vr = await originalFetch(dueUrl);
-                const resp = await vr.json();
-                if (resp && resp.success && Array.isArray(resp.data)) {
-                    return mockJsonResponse(resp);
-                }
-            } catch (e) {}
-            return mockJsonResponse({ success: true, data: [] });
+            if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+                try {
+                    const vr = await originalFetch(dueUrl);
+                    const resp = await vr.json();
+                    if (resp && resp.success && Array.isArray(resp.data)) {
+                        return mockJsonResponse(resp);
+                    }
+                } catch (e) {}
+            }
+            const offlineDue = offlineLookupVocabByIds(dueIds, lid);
+            return mockJsonResponse({ success: true, data: offlineDue });
         }
 
         if (action === 'save_flashcard_progress') {
@@ -1020,22 +1057,39 @@ window.addEventListener('error', function(e) {
 
             // Chỉ fetch đúng các ID còn thiếu qua endpoint get_words_by_ids (siêu nhẹ ~1KB, thay vì tải 29MB)
             if (missingIds.length > 0) {
-                try {
-                    const r = await originalFetch('/api.php?action=get_words_by_ids&ids=' + encodeURIComponent(missingIds.join(',')));
-                    const res = await r.json();
-                    if (res && res.success && Array.isArray(res.data)) {
-                        res.data.forEach(w => {
-                            const wId = String(w.dict_id || w.vocab_id || "");
-                            if (wId) {
-                                cache[wId] = w;
-                                matched.push(w);
-                            }
-                        });
+                let fetched = false;
+                if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+                    try {
+                        const r = await originalFetch('/api.php?action=get_words_by_ids&ids=' + encodeURIComponent(missingIds.join(',')));
+                        const res = await r.json();
+                        if (res && res.success && Array.isArray(res.data)) {
+                            res.data.forEach(w => {
+                                const wId = String(w.dict_id || w.vocab_id || "");
+                                if (wId) {
+                                    cache[wId] = w;
+                                    matched.push(w);
+                                }
+                            });
+                            nb.words_cache = cache;
+                            safeSet(STORAGE_KEYS.NOTEBOOK, nb);
+                            fetched = true;
+                        }
+                    } catch (e) {
+                        console.warn('[Notebook] Error fetching words by ids:', e);
+                    }
+                }
+                if (!fetched) {
+                    offlineLookupVocabByIds(missingIds, null).forEach(w => {
+                        const wId = String(w.dict_id || w.vocab_id || "");
+                        if (wId) {
+                            cache[wId] = w;
+                            matched.push(w);
+                        }
+                    });
+                    if (matched.length > 0) {
                         nb.words_cache = cache;
                         safeSet(STORAGE_KEYS.NOTEBOOK, nb);
                     }
-                } catch (e) {
-                    console.warn('[Notebook] Error fetching words by ids:', e);
                 }
             }
 
@@ -1234,26 +1288,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.95">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.95">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.95">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.95">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.95">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.95">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.95">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.95">
-
-
-    <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
-         trình duyệt còn giữ lại từ phiên bản trước. -->
-    <script>
-    (function() {
-        try { localStorage.removeItem('td_theme'); } catch (e) {}
-        document.documentElement.classList.remove('dark');
-    })();
-    </script>
-
-
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.96">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.96">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.96">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.96">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.96">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.96">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.96">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.96">
 
     <meta property="og:type" content="website">
 
@@ -1429,22 +1471,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.95">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.96">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.95" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.96" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.0.95" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.96" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.95" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.96" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.0.95" onload="if(typeof window.syncChartsTheme==='function')window.syncChartsTheme(document.documentElement.getAttribute('data-theme')==='dark')" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.96" onload="if(typeof window.syncChartsTheme==='function')window.syncChartsTheme(document.documentElement.getAttribute('data-theme')==='dark')" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.95" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.96" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.95" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.96" defer></script>
 
     
 
@@ -4697,7 +4739,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.95" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.95'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.96" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.96'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <script>(function(){if(document.documentElement.getAttribute('data-theme')==='dark'){var si=document.getElementById('splash-logo-img');if(si){si.src=si.src.replace('icon-splash.webp','icon-splash-dark.webp');si.setAttribute('data-dark-ready','1');}}})();</script>
                 <div class="splash-shimmer"></div>
             </div>
@@ -5088,7 +5130,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.95" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png';}else if(this.dataset.retried==='1'){this.dataset.retried='2';this.src='static/img/icon-512.png';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.96" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png';}else if(this.dataset.retried==='1'){this.dataset.retried='2';this.src='static/img/icon-512.png';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -5268,7 +5310,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.95</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.96</span>
             </div>
 
             </nav>
@@ -6167,7 +6209,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.96" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -6327,7 +6369,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.96" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -6976,7 +7018,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.96" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -7049,7 +7091,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.96" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -7089,6 +7131,7 @@ window.addEventListener('error', function(e) {
                         <div class="w-full flex items-center justify-center mb-1">
                             <span id="ws-word-pinyin" onclick="wsSpeakCurrentWord(event)" class="text-2xl sm:text-4xl font-black text-primary tracking-wide text-center cursor-pointer hover:opacity-80 transition-opacity leading-tight select-none" title="Bấm để nghe phát âm">-</span>
                         </div>
+                        <span id="ws-word-hanviet" class="hidden inline-block text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full mb-1.5"></span>
                         <div id="ws-word-meaning" class="text-xs sm:text-sm text-slate-600 text-center font-medium max-w-lg line-clamp-2 px-2">-</div>
 
                         <!-- Character Pills (cho từ có 2 chữ Hán trở lên) -->
@@ -7216,7 +7259,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.96" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -8215,7 +8258,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.95') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.96') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -8867,7 +8910,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.95') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.96') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -9701,7 +9744,7 @@ window.addEventListener('error', function(e) {
 .honor-tab.is-active{background:#ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.12)}
 html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:#f8fafc!important;box-shadow:0 2px 8px rgba(0,0,0,0.4)!important}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.96" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -10082,7 +10125,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.96" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -10192,7 +10235,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.96" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -10263,7 +10306,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.96" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -10635,7 +10678,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.96" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -10869,7 +10912,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.95" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.96" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -12387,7 +12430,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.0.95';
+            sc.src = 'static/js/opencc-full.js?v=3.0.96';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -12431,29 +12474,13 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
 
 
             document.addEventListener('click', (e) => {
-
-                const dMenu = document.getElementById('user-menu-desktop');
-
-                const dAvatar = document.getElementById('header-user-actions-desktop'); // Đã chỉnh sửa click out zone
-
-                if (dMenu && !dMenu.classList.contains('hidden') && !dMenu.contains(e.target) && !dAvatar.contains(e.target)) dMenu.classList.add('hidden');
-
-                
-
                 const kSettings = document.getElementById('karaokeSettings');
-
                 if (kSettings && !kSettings.classList.contains('hidden')) {
-
                     const isToggleButton = e.target.closest('button') && (e.target.closest('button').getAttribute('onclick') || '').includes('karaokeSettings');
-
-                    if(!kSettings.contains(e.target) && !isToggleButton) {
-
+                    if (!kSettings.contains(e.target) && !isToggleButton) {
                         kSettings.classList.add('hidden');
-
                     }
-
                 }
-
             });
 
             document.addEventListener('keydown', handleKeyboardShortcuts);
@@ -12599,26 +12626,6 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
 
 
 
-        async function verifyAndRefreshSession() {
-            try {
-                const res = await fetch('/api.php?action=check_session');
-                const json = await res.json();
-                if (!json.success) {
-                    localStorage.removeItem('td_user');
-                    currentUser = null;
-                    const guestA = document.getElementById('header-guest-actions-desktop');
-                    const userA  = document.getElementById('header-user-actions-desktop');
-                    if(guestA) guestA.classList.remove('hidden');
-                    if(userA)  userA.classList.add('hidden');
-                    const greet = document.getElementById('user-greeting');
-                    if(greet) greet.innerText = 'Chào bạn! 👋';
-                    const tocflIc = document.getElementById('nav-tocfl-icon');
-                    if(tocflIc) tocflIc.className = 'fa-solid fa-award w-5 text-center text-accent text-lg transition-colors';
-                    
-                }
-            } catch(e) { /* network error — giữ nguyên trạng thái */ }
-        }
-
         function checkLoginStatus() {
             let userJson = localStorage.getItem('td_user');
             if (!userJson) {
@@ -12632,106 +12639,10 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
                 });
                 try { localStorage.setItem('td_user', userJson); } catch (e) {}
             }
-
-            const tocflIcon = document.getElementById('nav-tocfl-icon');
-
-            const guestAction = document.getElementById('header-guest-actions-desktop');
-
-            const userAction = document.getElementById('header-user-actions-desktop');
-
-            
-
-            if (userJson) {
-
-                try { currentUser = JSON.parse(userJson); } catch (e) { localStorage.removeItem('td_user'); }
-
-                applyUserPreferencesToDocument(currentUser);
-
-                
-
-                // Ẩn Guest, Hiện User
-
-                if(guestAction) guestAction.classList.add('hidden');
-
-                if(userAction) userAction.classList.remove('hidden');
-
-                
-
-                const displayName = currentUser.full_name || currentUser.name || 'Người học';
-
-                { const _g = document.getElementById('user-greeting'); if (_g) _g.innerText = `Chào ${displayName}! 👋`; }
-
-                
-
-                // Cập nhật tên trong sidebar
-
-                const sidebarUserName = document.getElementById('sidebar-user-name');
-
-                if(sidebarUserName) sidebarUserName.innerText = displayName;
-
-                
-
-                const avatarD  = document.getElementById('header-avatar-desktop');
-                const avatarD2 = document.getElementById('header-avatar-desktop-topbar');
-                const avatarM  = document.getElementById('mobile-user-btn');
-
-                if(currentUser.avatar) {
-
-                    if(avatarD)  avatarD.innerHTML  = `<img src="${currentUser.avatar}" class="w-full h-full object-cover">`;
-                    if(avatarD2) avatarD2.innerHTML = `<img src="${currentUser.avatar}" class="w-full h-full object-cover">`;
-                    if(avatarM)  avatarM.innerHTML  = `<img src="${currentUser.avatar}" class="w-full h-full object-cover">`;
-
-                } else {
-
-                    const initials = displayName.charAt(0).toUpperCase();
-
-                    if(avatarD)  avatarD.innerText  = initials;
-                    if(avatarD2) avatarD2.innerText = initials;
-                    if(avatarM)  avatarM.innerText  = initials;
-
-                }
-
-
-
-                if (tocflIcon) tocflIcon.className = 'fa-solid fa-award w-5 text-center text-accent text-lg drop-shadow-[0_0_5px_rgba(233,184,66,0.5)]';
-
-                if(typeof renderHistory === 'function') renderHistory();
-
-                verifyAndRefreshSession();
-
-                loadSrsDashboard();
-
-                
-
-            } else {
-
-                currentUser = null;
-
-                
-
-                // Hiện Guest, Ẩn User
-
-                if(guestAction) guestAction.classList.remove('hidden');
-
-                if(userAction) userAction.classList.add('hidden');
-
-                const avatarM = document.getElementById('mobile-user-btn');
-                if(avatarM) avatarM.innerHTML = '<i class="fa-solid fa-user text-slate-400"></i>';
-                const avatarD2reset = document.getElementById('header-avatar-desktop-topbar');
-                if(avatarD2reset) avatarD2reset.innerHTML = '<i class="fa-solid fa-user text-slate-400"></i>';
-
-                applyUserPreferencesToDocument(null); // guest: áp font đã lưu localStorage
-
-                
-
-                { const _g = document.getElementById('user-greeting'); if (_g) _g.innerText = `Chào bạn! 👋`; }
-
-                if (tocflIcon) tocflIcon.className = 'fa-solid fa-award w-5 text-center text-accent text-lg transition-colors';
-
-            }
-
-            document.getElementById('auth-screen')?.classList.add('hidden');
-
+            try { currentUser = JSON.parse(userJson); } catch (e) { currentUser = { id: 1, full_name: "Người học", role: "user", vip: 1 }; localStorage.removeItem('td_user'); }
+            applyUserPreferencesToDocument(currentUser);
+            if (typeof renderHistory === 'function') renderHistory();
+            loadSrsDashboard();
             initLessonResume();
 
 
@@ -12845,19 +12756,6 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
             };
         }
 
-        function updateLevelBadge(points) {
-            const r = getRank(points);
-            const badge = document.getElementById('header-level-badge');
-            if (badge) {
-                badge.textContent = r.level;
-                badge.style.backgroundColor = r.color;
-                badge.title = `Cấp ${r.level} · ${r.title} · ${(points || 0).toLocaleString('vi-VN')} điểm`;
-                badge.classList.remove('hidden');
-            }
-            const rankEl = document.getElementById('sidebar-user-rank');
-            if (rankEl) rankEl.textContent = `${r.title} · Lv${r.level}`;
-        }
-
         async function loadSrsDashboard() {
 
             if (!currentUser) currentUser = { id: 1, full_name: "Người học", role: "user", vip: 1 };
@@ -12878,9 +12776,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
                 if (json.success && json.data) {
 
                     const d = json.data;
-
-                    const elDue = document.getElementById('srs-due-count'); if (elDue) elDue.innerText = d.due_today + " từ";
-
+                    window.__srsDueTodayCount = d.due_today;
                     document.getElementById('srs-hero-title').innerHTML = `<span class="text-accent">${d.due_today}</span> từ cần ôn tập`;
 
                     document.getElementById('srs-stat-new').innerText = d.new_words;
@@ -12898,9 +12794,6 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
                     if (elPoints) elPoints.innerText = (d.points || 0).toLocaleString('vi-VN');
                     const elBest = document.getElementById('srs-streak-best');
                     if (elBest) elBest.innerText = (d.longest_streak || 0);
-
-                    // Cập nhật badge Level (danh hiệu) trên avatar từ tổng điểm
-                    updateLevelBadge(d.points || 0);
 
 
 
@@ -13152,10 +13045,8 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
             const titleEl = document.getElementById('srs-hero-title');
             if (!titleEl) return;
             if (srsHeroScope === 'all') {
-                const elDue = document.getElementById('srs-due-count');
-                const dueText = elDue ? elDue.innerText.replace(' từ', '').trim() : '';
-                if (dueText) {
-                    titleEl.innerHTML = `<span class="text-accent">${dueText}</span> từ cần ôn tập`;
+                if (typeof window.__srsDueTodayCount === 'number') {
+                    titleEl.innerHTML = `<span class="text-accent">${window.__srsDueTodayCount}</span> từ cần ôn tập`;
                 } else {
                     loadSrsDashboard();
                 }
@@ -14237,7 +14128,6 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
             __dashStaticLoaded = true;
             startDashBanner();
             loadDashRoadmap();
-            loadDashTocflHonors();
             loadDashShadowing();
         }
 
@@ -14290,129 +14180,11 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
         async function loadDashboardData() {
             initDashboardStatic();
             if (!window.__dashRoadmapLoaded) loadDashRoadmap();
-                        renderDashResume();
+            renderDashResume();
             renderDashSrsWidget();
-
-            const guestBtn = document.getElementById('dash-streak-guest');
-            const weekBox = document.getElementById('dash-week');
-            const checkinBtn = document.getElementById('dash-checkin-btn');
-            if (!currentUser) {
-                if (guestBtn) guestBtn.classList.remove('hidden');
-                if (weekBox) weekBox.classList.add('hidden');
-                if (checkinBtn) checkinBtn.classList.add('hidden');
-                dashSetText('dash-user-name', 'Khách');
-                dashSetText('dash-level-title', 'Đăng nhập để bắt đầu');
-                dashSetText('dash-streak', 0); dashSetText('dash-best', 0);
-                dashSetText('dash-points', 0); dashSetText('dash-due', 0);
-                return;
-            }
-            if (guestBtn) guestBtn.classList.add('hidden');
-
-            dashSetText('dash-user-name', currentUser.full_name || 'Học viên');
-            const av = document.getElementById('dash-avatar');
-            if (av) {
-                if (currentUser.avatar) av.innerHTML = `<img src="${dashEsc(currentUser.avatar)}" class="w-full h-full object-cover">`;
-                else av.textContent = (currentUser.full_name || 'U').charAt(0).toUpperCase();
-            }
-
-            try {
-                const r = await fetch(`/api.php?action=get_srs_stats&user_id=${currentUser.id}`);
-                const j = await r.json();
-                if (j.success && j.data) {
-                    const d = j.data;
-                    dashSetText('dash-streak', d.current_streak || 0);
-                    dashSetText('dash-best', d.longest_streak || 0);
-                    dashSetText('dash-points', (d.points || 0).toLocaleString('vi-VN'));
-                    dashSetText('dash-due', d.due_today || 0);
-                    if (typeof getRank === 'function') {
-                        const rk = getRank(d.points || 0);
-                        const badge = document.getElementById('dash-level-badge');
-                        if (badge) { badge.textContent = rk.level; badge.style.backgroundColor = rk.color; }
-                        dashSetText('dash-level-title', `${rk.title} · Lv${rk.level}`);
-                    }
-                    renderGamiCard(d);
-                }
-            } catch (e) { /* im lặng */ }
         }
 
-        // ---- Điểm danh + Mục tiêu tuần ----
-        // Vẽ 7 chấm T2..CN + trạng thái nút điểm danh từ dữ liệu summary (weekly, checked_in_today).
-        function renderGamiCard(d) {
-            const week = d && d.weekly;
-            const wrap = document.getElementById('dash-week');
-            if (week && wrap) {
-                wrap.classList.remove('hidden');
-                dashSetText('dash-week-done', week.done || 0);
-                dashSetText('dash-week-target', week.target || 5);
-                const dots = document.getElementById('dash-week-dots');
-                if (dots) {
-                    const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-                    dots.innerHTML = (week.days || []).map((day, i) => {
-                        const on = day.active;
-                        const ring = day.is_today ? 'ring-2 ring-white' : '';
-                        const fill = on ? 'bg-white text-[#027AB3]' : 'bg-white/20 text-white/70';
-                        return `<div class="flex-1 flex flex-col items-center gap-1">
-                            <div class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-black ${fill} ${ring}">${on ? '✓' : ''}</div>
-                            <span class="text-white/70 text-[9px] font-bold">${labels[i]}</span>
-                        </div>`;
-                    }).join('');
-                }
-            }
-            const btn = document.getElementById('dash-checkin-btn');
-            if (btn) {
-                btn.classList.remove('hidden');
-                if (d && d.checked_in_today) {
-                    btn.disabled = true;
-                    btn.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i>Đã điểm danh hôm nay';
-                } else {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fa-solid fa-calendar-check mr-1.5"></i>Điểm danh hôm nay <span class="opacity-70">+5</span>';
-                }
-            }
-        }
-
-        // Ghi nhận hoàn thành module không đi qua SRS (karaoke, đọc bài khóa). Điểm cố định ở server.
-        async function recordLearningActivity(source) {
-            if (!currentUser) return;
-            try {
-                const r = await fetch('/api.php?action=record_activity', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ source })
-                });
-                const j = await r.json();
-                if (j && j.success) {
-                    dashSetText('dash-streak', j.current_streak || 0);
-                    dashSetText('dash-points', (j.points || 0).toLocaleString('vi-VN'));
-                    if (typeof updateLevelBadge === 'function') updateLevelBadge(j.points || 0);
-                    renderGamiCard(j);
-                }
-            } catch (e) { /* im lặng */ }
-        }
-
-        async function doDailyCheckIn() {
-            if (!currentUser) {  return; }
-            const btn = document.getElementById('dash-checkin-btn');
-            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Đang điểm danh…'; }
-            try {
-                const r = await fetch('/api.php?action=daily_check_in', { method: 'POST' });
-                const j = await r.json();
-                if (j.success) {
-                    dashSetText('dash-streak', j.current_streak || 0);
-                    dashSetText('dash-best', j.longest_streak || 0);
-                    dashSetText('dash-points', (j.points || 0).toLocaleString('vi-VN'));
-                    if (typeof updateLevelBadge === 'function') updateLevelBadge(j.points || 0);
-                    renderGamiCard(j);
-                    if (!j.already && j.points_awarded && typeof showSrsNotify === 'function') {
-                        showSrsNotify('success', `🔥 Điểm danh thành công! +${j.points_awarded} điểm. Streak ${j.current_streak} ngày.`);
-                    }
-                } else if (j.code === 'NO_SESSION') {
-                    
-                }
-            } catch (e) {
-                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-calendar-check mr-1.5"></i>Điểm danh hôm nay <span class="opacity-70">+5</span>'; }
-            }
-        }
+        function recordLearningActivity() {}
 
         // ---- Tiếp tục học (Resume) ----
         async function renderDashResume() {
@@ -14683,82 +14455,6 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
             switchTab('tocfl');
             if (!currentUser) return; // switchTab đã hiện popup khoá cho khách
             setTimeout(() => { if (typeof openCatTestSetup === 'function') openCatTestSetup(!!quick); }, 350);
-        }
-
-        // ---- Cao thủ TOCFL (điểm thi cao nhất tháng, theo Band) ----
-        const DASH_BAND_STYLE = {
-            'Band A': { label: 'Band A', dot: 'bg-emerald-500', text: 'text-emerald-600' },
-            'Band B': { label: 'Band B', dot: 'bg-amber-500', text: 'text-amber-600' },
-            'Band C': { label: 'Band C', dot: 'bg-rose-500', text: 'text-rose-600' },
-            'Quick25': { label: 'THI NHANH 25 PHÚT', dot: 'bg-indigo-500', text: 'text-indigo-600' }
-        };
-        async function loadDashTocflHonors() {
-            const box = document.getElementById('dash-tocfl-honors');
-            if (!box) return;
-            try {
-                const r = await fetch('/api.php?action=get_tocfl_honors');
-                const j = await r.json();
-                const mEl = document.getElementById('dash-tocfl-month');
-                if (mEl && j.month) mEl.textContent = j.month;
-                if (!j.success || !j.data) { box.innerHTML = '<div class="text-sm text-slate-400 py-2">Chưa có dữ liệu.</div>'; return; }
-
-                const bands = Object.assign({}, j.data, { Quick25: j.quick25 || [] });
-                const hasAny = Object.keys(bands).some(k => Array.isArray(bands[k]) && bands[k].length);
-                if (!hasAny) {
-                    box.innerHTML = '<div class="text-sm text-slate-400 py-3 text-center">Chưa có ai lập thành tích tháng này.<br>Thi thử ngay để lên bảng nhé!</div>';
-                    return;
-                }
-                let html = '';
-                ['Band A', 'Band B', 'Band C', 'Quick25'].forEach(bn => {
-                    const list = bands[bn];
-                    if (!Array.isArray(list) || !list.length) return;
-                    const st = DASH_BAND_STYLE[bn] || { label: bn, dot: 'bg-slate-400', text: 'text-slate-500' };
-                    const unit = bn === 'Quick25' ? ' điểm' : 'đ';
-                    html += `<div>
-                        <div class="flex items-center gap-1.5 mb-2">
-                            <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>
-                            <span class="text-[11px] font-black ${st.text} uppercase tracking-wide">${dashEsc(st.label)}</span>
-                        </div>
-                        <div class="flex flex-col gap-1">${list.slice(0, 5).map((u, i) => dashHonorRow(u, i, unit)).join('')}</div>
-                    </div>`;
-                });
-                box.innerHTML = html;
-                // Hàng "hạng của bạn" ở cuối bảng (ưu tiên hạng Band; nếu chỉ có hạng 25 phút thì hiện hạng đó)
-                const mr = document.getElementById('dash-tocfl-myrank');
-                if (mr) {
-                    const rankInfo = j.my_rank
-                        ? Object.assign({ unit: 'đ' }, j.my_rank)
-                        : (j.my_quick_rank ? Object.assign({ unit: ' điểm', band: 'THI NHANH 25 PHÚT' }, j.my_quick_rank) : null);
-                    if (rankInfo) {
-                        mr.classList.remove('hidden');
-                        const av = rankInfo.avatar
-                            ? `<img src="${dashEsc(rankInfo.avatar)}" class="w-full h-full object-cover">`
-                            : dashEsc((rankInfo.full_name || '?').charAt(0).toUpperCase());
-                        mr.innerHTML = `<div class="flex items-center gap-2 py-0.5">
-                            <span class="w-5 text-center shrink-0 font-black text-primary text-[12px] tabular-nums">#${rankInfo.rank}</span>
-                            <span class="w-7 h-7 rounded-full bg-slate-100 text-primary flex items-center justify-center text-[11px] font-bold overflow-hidden shrink-0">${av}</span>
-                            <span class="flex-1 min-w-0 text-[12px] font-black text-primary truncate">Bạn <span class="text-[10px] font-bold text-slate-400">· ${dashEsc(rankInfo.band || '')}</span></span>
-                            <span class="text-[12px] font-black text-primary tabular-nums shrink-0">${dashNum(rankInfo.score)}${rankInfo.unit}</span></div>`;
-                    } else {
-                        mr.classList.add('hidden');
-                    }
-                }
-            } catch (e) { box.innerHTML = ''; }
-        }
-        function dashHonorRow(u, i, unit) {
-            unit = unit || 'đ';
-            const medal = i === 0 ? 'text-amber-500' : i === 1 ? 'text-slate-400' : i === 2 ? 'text-orange-400' : 'text-slate-300';
-            const rankTxt = i === 0
-                ? `<i class="fa-solid fa-crown text-amber-500 text-sm"></i>`
-                : i <= 2 ? `<i class="fa-solid fa-medal ${medal} text-sm"></i>` : `<span class="font-black text-slate-300 text-xs tabular-nums">${i + 1}</span>`;
-            const av = u.avatar
-                ? `<img src="${dashEsc(u.avatar)}" class="w-full h-full object-cover">`
-                : dashEsc((u.full_name || '?').charAt(0).toUpperCase());
-            return `<div class="flex items-center gap-2 py-0.5">
-                <span class="w-4 text-center shrink-0 flex items-center justify-center">${rankTxt}</span>
-                <span class="w-7 h-7 rounded-full bg-slate-100 text-primary flex items-center justify-center text-[11px] font-bold overflow-hidden shrink-0">${av}</span>
-                <span class="flex-1 min-w-0 text-[12px] font-bold text-slate-700 truncate">${dashEsc(u.full_name || 'Học viên')}</span>
-                <span class="text-[12px] font-black text-indigo-500 tabular-nums shrink-0">${dashNum(u.score)}${unit}</span></div>`;
         }
 
         // ---- Banner slider ----
@@ -15606,7 +15302,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
     <!-- PWA Install Banner (Bottom Floating) -->
     <div id="pwa-install-banner" style="bottom: calc(72px + env(safe-area-inset-bottom, 12px)); right: 16px; left: auto; width: min(350px, calc(100vw - 32px)); z-index: 60;" class="hidden fixed bg-white border border-slate-200/90 rounded-2xl shadow-2xl p-3 transition-all duration-300">
         <div class="flex items-center gap-3">
-            <img src="static/img/icon-192.png?v=3.0.95" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-11 h-11 rounded-xl shadow-sm shrink-0 border border-slate-100">
+            <img src="static/img/icon-192.png?v=3.0.96" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-11 h-11 rounded-xl shadow-sm shrink-0 border border-slate-100">
             <div class="flex-1 min-w-0">
                 <div class="text-xs font-black text-slate-800 truncate">Cài đặt Hanzi Diary</div>
                 <div class="text-[11px] text-slate-500 truncate">Mở nhanh trên màn hình chính như App</div>
@@ -15627,7 +15323,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
             <div class="flex items-center gap-3 mb-3 pr-6">
-                <img src="static/img/icon-192.png?v=3.0.95" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-12 h-12 rounded-xl shadow border border-slate-100">
+                <img src="static/img/icon-192.png?v=3.0.96" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-12 h-12 rounded-xl shadow border border-slate-100">
                 <div>
                     <h4 class="font-bold text-slate-800 text-sm">Cài đặt Hanzi Diary</h4>
                     <p class="text-xs text-slate-500">Màn hình chính (Home Screen)</p>
@@ -15733,7 +15429,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.95' : '/sw.js?v=3.0.95';
+                const swUrl = isGh ? 'sw.js?v=3.0.96' : '/sw.js?v=3.0.96';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

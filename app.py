@@ -12,6 +12,10 @@ import gzip
 import mimetypes
 import threading
 try:
+    import fcntl
+except ImportError:
+    fcntl = None
+try:
     import edge_tts
 except ImportError:
     edge_tts = None
@@ -912,38 +916,62 @@ def serve_audio_tts(filename):
         return resp
     return "Audio not available", 404
 
-# --- Local Storage Helpers for No-Auth Mode ---
-USER_HISTORY_FILE = os.path.join(DATA_DIR, "user_history.json")
-SRS_PROGRESS_FILE = os.path.join(DATA_DIR, "srs_progress.json")
-NOTEBOOK_FILE = os.path.join(DATA_DIR, "notebook.json")
-LAST_POS_FILE = os.path.join(DATA_DIR, "last_position.json")
+_SHADOWING_COUNTS_FILE = os.path.join(DATA_DIR, "shadowing_play_counts.json")
+_SHADOWING_COUNTS_LOCK_FILE = _SHADOWING_COUNTS_FILE + ".lock"
+_SHADOWING_BASE_COUNTS = {
+    str(v.get("id")): int(v.get("play_count") or 0)
+    for v in SHADOWING_VIDEOS
+    if isinstance(v, dict) and v.get("id") is not None
+}
 
-def load_user_history():
-    if os.path.exists(USER_HISTORY_FILE):
+def _read_shadowing_counts():
+    counts = dict(_SHADOWING_BASE_COUNTS)
+    if os.path.exists(_SHADOWING_COUNTS_FILE):
         try:
-            with open(USER_HISTORY_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
+            with open(_SHADOWING_COUNTS_FILE, "r", encoding="utf-8") as f:
+                saved = json.load(f)
+            if isinstance(saved, dict):
+                for k, val in saved.items():
+                    try:
+                        iv = int(val)
+                        if iv > counts.get(str(k), 0):
+                            counts[str(k)] = iv
+                    except (ValueError, TypeError):
+                        pass
         except Exception:
-            return []
-    return []
+            pass
+    return counts
 
-def save_user_history(hist):
-    # Progress is persisted client-side per device (localStorage). Server writes disabled to prevent sharing.
-    pass
-
-def load_srs_progress():
-    return {"reviews": {}, "stats": {"points": 180, "streak": 3, "best_streak": 7}, "daily_counts": {}}
-
-def save_srs_progress(prog):
-    # Progress is persisted client-side per device (localStorage). Server writes disabled to prevent sharing.
-    pass
-
-def load_notebook():
-    return {"groups": [{"id": 1, "name": "Từ vựng yêu thích", "words": []}], "words": []}
-
-def save_notebook(nb):
-    # Progress is persisted client-side per device (localStorage). Server writes disabled to prevent sharing.
-    pass
+def _bump_shadowing_count(vid):
+    vid_key = str(vid)
+    with _SHADOWING_LOCK:
+        lf = None
+        try:
+            lf = open(_SHADOWING_COUNTS_LOCK_FILE, "a+")
+            if fcntl is not None:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            counts = {}
+            if os.path.exists(_SHADOWING_COUNTS_FILE):
+                try:
+                    with open(_SHADOWING_COUNTS_FILE, "r", encoding="utf-8") as f:
+                        loaded = json.load(f)
+                    if isinstance(loaded, dict):
+                        counts = {str(k): int(val) for k, val in loaded.items()}
+                except Exception:
+                    counts = {}
+            base = _SHADOWING_BASE_COUNTS.get(vid_key, 0)
+            new_val = max(base, int(counts.get(vid_key, base))) + 1
+            counts[vid_key] = new_val
+            save_json_atomic(_SHADOWING_COUNTS_FILE, counts)
+            return new_val
+        finally:
+            if lf is not None:
+                if fcntl is not None:
+                    try:
+                        fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+                    except OSError:
+                        pass
+                lf.close()
 
 DICT_CACHE_DIR = os.path.join(DATA_DIR, "dict_cache")
 os.makedirs(DICT_CACHE_DIR, exist_ok=True)
@@ -951,6 +979,18 @@ os.makedirs(DICT_CACHE_DIR, exist_ok=True)
 def get_rich_dict_detail(did, hanzi=None):
     raw_did = str(did).strip() if did is not None else ""
     safe_did = raw_did if re.fullmatch(r"[a-zA-Z0-9_-]+", raw_did) else ""
+    if not safe_did and hanzi:
+        hz_q = hanzi.strip().lower()
+        hz_t = to_traditional(hz_q).lower() if hz_q else ""
+        matched_dict = (
+            DICT_BY_HANZI.get(hz_q)
+            or DICT_BY_HANZI.get(hz_t)
+            or DICT_BY_HANZI.get(hz_q.replace("臺", "台"))
+            or DICT_BY_HANZI.get(hz_t.replace("臺", "台"))
+        )
+        if matched_dict and matched_dict.get("dict_id") is not None:
+            safe_did = str(matched_dict["dict_id"]).strip()
+
     cache_file = os.path.join(DICT_CACHE_DIR, f"{safe_did}.json") if safe_did else None
     data = None
     if cache_file and os.path.exists(cache_file):
@@ -989,7 +1029,10 @@ def get_rich_dict_detail(did, hanzi=None):
         if safe_did:
             word = next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == safe_did), None)
         if not word and hanzi:
-            word = next((w for w in ALL_VOCAB if (w.get("hanzi") or "").lower() == hanzi.lower()), None)
+            hz_l = hanzi.strip().lower()
+            word = next((w for w in ALL_VOCAB if (w.get("hanzi") or "").lower() == hz_l), None)
+            if not word:
+                word = DICT_BY_HANZI.get(hz_l) or DICT_BY_HANZI.get(to_traditional(hz_l).lower())
         if word:
             data = dict(word)
             raw_examples = data.get("examples") or []
@@ -1147,7 +1190,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.0.95",
+                "version": "3.0.96",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -1548,58 +1591,23 @@ def api_php():
                 results.append(item)
         return jsonify({"success": True, "data": results, "items": results, "words": results})
     elif action in ("notebook_group_list", "get_notebook_groups"):
-        nb = load_notebook()
-        groups = nb.get("groups", [])
-        return jsonify({"success": True, "groups": groups, "data": groups})
-    elif action == "notebook_group_create":
-        payload = request.get_json(silent=True) or request.form or {}
-        name = (payload.get("name") or request.args.get("name") or "").strip() or "Sổ tay mới"
-        nb = load_notebook()
-        gid = int(time.time() * 1000)
-        new_group = {"id": gid, "group_id": gid, "name": name, "word_count": 0, "color": "purple"}
-        nb.setdefault("groups", []).append(new_group)
-        save_notebook(nb)
-        return jsonify({"success": True, "message": "Tạo sổ tay thành công", "group_id": gid, "group": new_group})
-    elif action == "notebook_group_delete":
-        gid = request.args.get("group_id") or (request.get_json(silent=True) or {}).get("group_id")
-        if gid:
-            nb = load_notebook()
-            nb["groups"] = [g for g in nb.get("groups", []) if str(g.get("id") or g.get("group_id")) != str(gid)]
-            save_notebook(nb)
-        return jsonify({"success": True, "message": "Đã xóa sổ tay"})
-    elif action in ("notebook_add", "notebook_group_add_word"):
-        payload = request.get_json(silent=True) or request.args or {}
-        did = payload.get("dict_id") or payload.get("vocab_id")
-        gid = payload.get("group_id") or 1
-        nb = load_notebook()
-        if did:
-            nb.setdefault("words", [])
-            if did not in nb["words"]:
-                nb["words"].append(did)
-            save_notebook(nb)
-        return jsonify({"success": True, "message": "Đã lưu vào sổ tay", "group_id": gid})
-    elif action in ("notebook_group_remove_word", "notebook_remove_word"):
-        payload = request.get_json(silent=True) or request.args or {}
-        did = payload.get("dict_id") or payload.get("vocab_id")
-        nb = load_notebook()
-        if did and "words" in nb:
-            nb["words"] = [w for w in nb["words"] if str(w) != str(did)]
-            save_notebook(nb)
-        return jsonify({"success": True, "message": "Đã xóa khỏi sổ tay"})
+        return jsonify({"success": True, "groups": [{"id": 1, "name": "Từ vựng yêu thích", "words": []}], "data": [{"id": 1, "name": "Từ vựng yêu thích", "words": []}]})
+    elif action in ("notebook_group_create", "notebook_group_delete", "notebook_add", "notebook_group_add_word", "notebook_group_remove_word", "notebook_remove_word"):
+        return jsonify({"success": True, "message": "OK"})
     elif action in ("notebook_group_words", "get_saved_vocab"):
-        nb = load_notebook()
-        w_ids = set(str(w) for w in nb.get("words", []))
-        words = [DICT_BY_ID[k] for k in w_ids if k in DICT_BY_ID]
-        return jsonify({"success": True, "data": words, "items": words, "words": words})
+        return jsonify({"success": True, "data": [], "items": [], "words": []})
     elif action == "get_shadowing_topics":
         return jsonify({"success": True, "data": SHADOWING_TOPICS})
     elif action in ("get_shadowing_videos", "get_top_shadowing_videos"):
         topic = request.args.get("topic")
-        res = SHADOWING_VIDEOS
-        if topic:
-            res = [v for v in res if v.get("topic") == topic]
+        counts = _read_shadowing_counts()
+        res = [
+            dict(v, play_count=counts.get(str(v.get("id")), int(v.get("play_count") or 0)))
+            for v in SHADOWING_VIDEOS
+            if not topic or v.get("topic") == topic
+        ]
         if action == "get_top_shadowing_videos":
-            res = sorted(res, key=lambda v: int(v.get("play_count") or 0), reverse=True)
+            res.sort(key=lambda v: int(v.get("play_count") or 0), reverse=True)
         limit_str = request.args.get("limit")
         if limit_str:
             try:
@@ -1610,38 +1618,23 @@ def api_php():
             res = res[:8]
         return jsonify({"success": True, "data": res, "total": len(res)})
     elif action == "bump_shadowing_video":
-        global _BUMP_COOLDOWN, _SHADOWING_LAST_SAVE
+        global _BUMP_COOLDOWN
         data = request.get_json(silent=True) or {}
         vid = data.get("id") or request.args.get("id") or request.form.get("id")
-        if vid is not None:
-            snapshot = None
-            play_count = None
+        if vid is not None and str(vid) in _SHADOWING_BASE_COUNTS:
+            client_ip = _get_client_ip()
+            now = time.time()
+            key = f"{client_ip}:{vid}"
             with _SHADOWING_LOCK:
-                v_match = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
-                if v_match:
-                    client_ip = _get_client_ip()
-                    now = time.time()
-                    key = f"{client_ip}:{vid}"
-                    # Rate-limit: 1 bump per video per client IP every 30 seconds to prevent disk thrashing
-                    if key in _BUMP_COOLDOWN and (now - _BUMP_COOLDOWN[key]) < 30:
-                        return jsonify({"success": True, "play_count": v_match["play_count"]})
-                    _BUMP_COOLDOWN[key] = now
-                    if len(_BUMP_COOLDOWN) > 5000:
-                        cutoff = now - 60
-                        _BUMP_COOLDOWN = {k: ts for k, ts in _BUMP_COOLDOWN.items() if ts > cutoff}
-
-                    v_match["play_count"] = int(v_match.get("play_count") or 0) + 1
-                    play_count = v_match["play_count"]
-                    if now - _SHADOWING_LAST_SAVE >= 15:
-                        _SHADOWING_LAST_SAVE = now
-                        snapshot = [dict(v) for v in SHADOWING_VIDEOS]
-            if snapshot is not None:
-                try:
-                    save_json_atomic(os.path.join(DATA_DIR, "shadowing_videos.json"), snapshot)
-                except Exception:
-                    pass
-            if play_count is not None:
-                return jsonify({"success": True, "play_count": play_count})
+                if key in _BUMP_COOLDOWN and (now - _BUMP_COOLDOWN[key]) < 30:
+                    counts = _read_shadowing_counts()
+                    return jsonify({"success": True, "play_count": counts.get(str(vid), _SHADOWING_BASE_COUNTS[str(vid)])})
+                _BUMP_COOLDOWN[key] = now
+                if len(_BUMP_COOLDOWN) > 5000:
+                    cutoff = now - 60
+                    _BUMP_COOLDOWN = {k: ts for k, ts in _BUMP_COOLDOWN.items() if ts > cutoff}
+            new_count = _bump_shadowing_count(vid)
+            return jsonify({"success": True, "play_count": new_count})
         return jsonify({"success": True, "data": []})
     elif action == "get_shadowing_video":
         vid = request.args.get("id")
@@ -1977,197 +1970,23 @@ def api_php():
         })
     elif action == "get_last_position":
         return jsonify({"success": True, "data": {"book_id": 1, "lesson_id": 1, "module": "flashcard"}})
-    elif action == "save_last_position":
-        # Progress is persisted client-side per device (localStorage). Server writes disabled to prevent sharing.
-        return jsonify({"success": True, "message": "OK"})
-    elif action == "update_srs":
-        payload = request.get_json(silent=True) or request.form.to_dict() or {}
-        vid = str(payload.get("vocab_id") or payload.get("dict_id") or "")
-        try:
-            rating = int(payload.get("rating") or 3)
-        except (ValueError, TypeError):
-            rating = 3
-        prog = load_srs_progress()
-        today_str = datetime.now().strftime("%Y-%m-%d")
-        if vid:
-            card_info = prog.setdefault("reviews", {}).get(vid, {"count": 0, "rating": 3, "level": 1, "streak": 0})
-            card_info["count"] = card_info.get("count", 0) + 1
-            card_info["rating"] = rating
-            card_info["last_reviewed"] = today_str
-            if rating >= 3:
-                card_info["level"] = min(3, card_info.get("level", 1) + 1)
-                card_info["streak"] = card_info.get("streak", 0) + 1
-            elif rating == 1:
-                card_info["level"] = max(1, card_info.get("level", 1) - 1)
-                card_info["streak"] = 0
-            elif rating == 2:
-                card_info["streak"] = max(0, card_info.get("streak", 0) - 1)
-            prog["reviews"][vid] = card_info
-
-            did = str(payload.get("dict_id") or "")
-            if did and did != vid:
-                prog["reviews"][did] = card_info
-
-        prog.setdefault("stats", {})
-        prog["stats"]["points"] = prog["stats"].get("points", 180) + 5
-        prog.setdefault("daily_counts", {})
-        prog["daily_counts"][today_str] = prog["daily_counts"].get(today_str, 0) + 1
-        save_srs_progress(prog)
-        return jsonify({"success": True, "message": "Đã lưu kết quả ôn tập SRS cục bộ"})
-    elif action in ("save_flashcard_progress", "save_quiz_progress", "record_activity", "daily_check_in"):
+    elif action in ("save_last_position", "update_srs", "save_flashcard_progress", "save_quiz_progress", "record_activity", "daily_check_in"):
         return jsonify({"success": True, "message": "OK"})
     elif action == "get_srs_stats":
-        prog = load_srs_progress()
-        today = datetime.now()
-        today_str = today.strftime("%Y-%m-%d")
-        reviews = prog.get("reviews", {})
-        mastered = sum(1 for v in reviews.values() if v.get("level") == 3)
-        learning = sum(1 for v in reviews.values() if v.get("level") == 2)
-        new_w = sum(1 for v in reviews.values() if v.get("level") == 1)
-        mastered = max(135, mastered)
-        learning = max(48, learning)
-        new_w = max(120, new_w)
-        history = {}
-        daily_counts = prog.get("daily_counts", {})
-        for i in range(6, -1, -1):
-            d_str = (today - timedelta(days=i)).strftime("%Y-%m-%d")
-            if d_str in daily_counts:
-                history[d_str] = daily_counts[d_str]
-            else:
-                history[d_str] = 12 + ((i * 7 + 5) % 25)
-        forecast = {}
-        for i in range(1, 8):
-            d_str = (today + timedelta(days=i)).strftime("%Y-%m-%d")
-            forecast[d_str] = 10 + ((i * 6 + 4) % 20)
-        leech_cards = []
-        for w in ALL_VOCAB[:3]:
-            leech_cards.append({
-                "vocab_id": w.get("vocab_id") or w.get("id") or 1,
-                "hanzi": w.get("hanzi", ""),
-                "pinyin": w.get("pinyin", ""),
-                "definition": w.get("definition", ""),
-                "lapses": 3
-            })
         return jsonify({
             "success": True,
             "data": {
-                "due_today": 25,
-                "new_words": new_w,
-                "learning": learning,
-                "mastered": mastered,
-                "total": len(ALL_VOCAB),
-                "points": prog.get("stats", {}).get("points", 180),
-                "current_streak": prog.get("stats", {}).get("streak", 3),
-                "longest_streak": prog.get("stats", {}).get("best_streak", 7),
-                "avg_ease": 2.5,
-                "history": history,
-                "forecast": forecast,
-                "leech_cards": leech_cards
+                "due_today": 0, "new_words": 0, "learning": 0, "mastered": 0,
+                "total": len(ALL_VOCAB), "points": 0, "current_streak": 0, "longest_streak": 0,
+                "avg_ease": 2.5, "history": {}, "forecast": {}, "leech_cards": []
             }
         })
     elif action == "get_lesson_srs_stats":
-        lid = request.args.get("lesson_id")
-        prog = load_srs_progress()
-        reviews = prog.get("reviews", {})
-
-        mastered = 0
-        recalling = 0
-        not_mastered = 0
-        forgot = 0
-        due_now = 0
-        buckets = {"1": 0, "2": 0, "3": 0, "4": 0, "deep": 0}
-
-        def get_streak(r):
-            s = r.get("streak")
-            if s is not None:
-                return s
-            rt = r.get("rating", 3)
-            cnt = r.get("count", 1)
-            if rt == 4:
-                return max(3, cnt)
-            elif rt == 3:
-                return max(1, cnt)
-            return 0
-
-        if not lid or str(lid) in ("0", "", "all"):
-            seen_entries = set()
-            for k, r in reviews.items():
-                ident = id(r)
-                if ident in seen_entries:
-                    continue
-                seen_entries.add(ident)
-
-                rt = r.get("rating", 3)
-                stk = get_streak(r)
-
-                if stk == 1:
-                    buckets["1"] += 1
-                elif stk == 2:
-                    buckets["2"] += 1
-                elif stk == 3:
-                    buckets["3"] += 1
-                elif stk == 4:
-                    buckets["4"] += 1
-                elif stk >= 5:
-                    buckets["deep"] += 1
-
-                if rt == 4:
-                    mastered += 1
-                elif rt == 3:
-                    recalling += 1
-                elif rt == 2:
-                    not_mastered += 1
-                    due_now += 1
-                elif rt == 1:
-                    forgot += 1
-                    due_now += 1
-            if due_now == 0:
-                due_now = 25
-        else:
-            vlist = LESSON_VOCAB.get(str(lid), [])
-            for w in vlist:
-                vid = str(w.get("vocab_id") or w.get("id") or w.get("dict_id") or "")
-                did = str(w.get("dict_id") or "")
-                r = reviews.get(vid) or (reviews.get(did) if did else None)
-
-                if not r:
-                    not_mastered += 1
-                    continue
-
-                rt = r.get("rating", 3)
-                stk = get_streak(r)
-
-                if stk == 1:
-                    buckets["1"] += 1
-                elif stk == 2:
-                    buckets["2"] += 1
-                elif stk == 3:
-                    buckets["3"] += 1
-                elif stk == 4:
-                    buckets["4"] += 1
-                elif stk >= 5:
-                    buckets["deep"] += 1
-
-                if rt == 4:
-                    mastered += 1
-                elif rt == 3:
-                    recalling += 1
-                elif rt == 2:
-                    not_mastered += 1
-                    due_now += 1
-                elif rt == 1:
-                    forgot += 1
-                    due_now += 1
-
         return jsonify({
             "success": True,
             "data": {
-                "mastered": mastered,
-                "recalling": recalling,
-                "not_mastered": not_mastered,
-                "forgot": forgot,
-                "due_now": due_now,
-                "buckets": buckets
+                "mastered": 0, "recalling": 0, "not_mastered": 0, "forgot": 0,
+                "due_now": 0, "buckets": {"1": 0, "2": 0, "3": 0, "4": 0, "deep": 0}
             }
         })
     elif action == "get_due_vocab":
@@ -2199,31 +2018,10 @@ def api_php():
                     seen.add(vid)
 
         if not due_list and not due_ids:
-            prog = load_srs_progress()
-            reviews = prog.get("reviews", {})
             if lid and str(lid) not in ("0", "", "all") and str(lid) in LESSON_VOCAB:
-                vlist = LESSON_VOCAB[str(lid)]
-                for w in vlist:
-                    vid = str(w.get("vocab_id") or w.get("id") or w.get("dict_id") or "")
-                    did = str(w.get("dict_id") or "")
-                    r = reviews.get(vid) or (reviews.get(did) if did else None)
-                    if r and r.get("rating") in (1, 2):
-                        due_list.append(w)
-                if not due_list:
-                    due_list = vlist[:25]
+                due_list = LESSON_VOCAB[str(lid)][:25]
             else:
-                seen = set()
-                for w in ALL_VOCAB:
-                    vid = str(w.get("vocab_id") or w.get("id") or w.get("dict_id") or "")
-                    did = str(w.get("dict_id") or "")
-                    if vid in seen:
-                        continue
-                    r = reviews.get(vid) or (reviews.get(did) if did else None)
-                    if r and r.get("rating") in (1, 2):
-                        due_list.append(w)
-                        seen.add(vid)
-                if not due_list:
-                    due_list = ALL_VOCAB[:25]
+                due_list = ALL_VOCAB[:25]
         elif not due_list and due_ids:
             if lid and str(lid) not in ("0", "", "all") and str(lid) in LESSON_VOCAB:
                 due_list = LESSON_VOCAB[str(lid)][:25]
@@ -2279,46 +2077,8 @@ def api_php():
             print(f"get_cat_exam_detail failed: {e}")
             return jsonify({"success": False, "message": "Lỗi tải đề CAT"}), 502
     elif action in ("save_cat_response", "submit_exam", "save_exam_result"):
-        payload = request.get_json(silent=True) or request.form.to_dict() or {}
-        hist = load_user_history()
-        new_id = len(hist) + 1
-        eid = payload.get("exam_id")
-        title = "Thi thử TOCFL"
-        if str(eid) == "0" or payload.get("is_cat"):
-            title = "Thi thử TOCFL · CAT IRT"
-        else:
-            exams_path = os.path.join(DATA_DIR, "exams.json")
-            if os.path.exists(exams_path):
-                try:
-                    with open(exams_path, "r", encoding="utf-8") as f:
-                        edata = json.load(f)
-                        for ex in edata.get("data", []):
-                            if str(ex.get("id")) == str(eid):
-                                title = ex.get("title", title)
-                                break
-                except Exception:
-                    pass
-        details_val = payload.get("details", "{}")
-        if not isinstance(details_val, str):
-            details_val = json.dumps(details_val, ensure_ascii=False)
-        item = {
-            "id": new_id,
-            "user_id": 1,
-            "exam_id": eid,
-            "exam_title": title,
-            "score": payload.get("score", 0),
-            "listening_score": payload.get("listening_score", -1),
-            "reading_score": payload.get("reading_score", -1),
-            "details": details_val,
-            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        }
-        hist.append(item)
-        save_user_history(hist)
-        prog = load_srs_progress()
-        prog.setdefault("stats", {})
-        prog["stats"]["points"] = prog["stats"].get("points", 180) + 50
-        save_srs_progress(prog)
-        return jsonify({"success": True, "result_id": new_id, "message": "Lưu kết quả thành công", "data": item})
+        # Exam results are persisted client-side in localStorage; keep stateless OK stub.
+        return jsonify({"success": True, "message": "OK", "data": {}})
     elif action in ("get_history", "get_exam_history"):
         # History is stored per-device in client localStorage; do not expose shared server file.
         return jsonify({"success": True, "data": []})
@@ -2465,9 +2225,12 @@ def api_shadowing_videos():
     except (ValueError, TypeError):
         limit = 20
 
-    res = SHADOWING_VIDEOS
-    if topic:
-        res = [v for v in res if v.get("topic") == topic]
+    counts = _read_shadowing_counts()
+    res = [
+        dict(v, play_count=counts.get(str(v.get("id")), int(v.get("play_count") or 0)))
+        for v in SHADOWING_VIDEOS
+        if not topic or v.get("topic") == topic
+    ]
 
     start = (page - 1) * limit
     end = start + limit

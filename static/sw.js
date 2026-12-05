@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.99';
-const API_CACHE_NAME = 'hanzi-api-v3.0.99';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.99';
+const CACHE_NAME = 'hanzi-pwa-v3.0.100';
+const API_CACHE_NAME = 'hanzi-api-v3.0.100';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.100';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
   ? self.registration.scope

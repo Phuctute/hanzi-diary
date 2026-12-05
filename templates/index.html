@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.100 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.101 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.100';
+    const CURRENT_APP_VER = '3.0.101';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -3751,9 +3751,61 @@ window.addEventListener('error', function(e) {
             filter: brightness(1.08);
         }
         @media (prefers-reduced-motion: reduce) {
-            .global-theme-icon .tm-anim {
+            .global-theme-icon .tm-anim,
+            .global-charmode-label .cm-glyph {
                 transition: none !important;
+                filter: none !important;
             }
+        }
+
+        /* ===== Char Mode Toggle (繁 <-> 简) Vertical Tumbler Animation ===== */
+        .global-charmode-btn {
+            overflow: hidden;
+        }
+        .global-charmode-label {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.5rem;
+            height: 1.5rem;
+            line-height: 1;
+        }
+        .global-charmode-label .cm-glyph {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, filter 0.22s ease;
+            will-change: transform, opacity;
+        }
+        .global-charmode-label .cm-tc {
+            font-family: 'Noto Sans TC', sans-serif;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0px);
+        }
+        .global-charmode-label .cm-sc {
+            font-family: 'Noto Sans SC', sans-serif;
+            opacity: 0;
+            transform: translate3d(0, 14px, 0) scale(0.65);
+            filter: blur(2px);
+            pointer-events: none;
+        }
+        html[data-charmode="simplified"] .global-charmode-label .cm-tc,
+        .global-charmode-btn.is-simplified .global-charmode-label .cm-tc {
+            opacity: 0;
+            transform: translate3d(0, -14px, 0) scale(0.65);
+            filter: blur(2px);
+            pointer-events: none;
+        }
+        html[data-charmode="simplified"] .global-charmode-label .cm-sc,
+        .global-charmode-btn.is-simplified .global-charmode-label .cm-sc {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0px);
+            pointer-events: auto;
         }
 
         /* ===== Dark Mode — Tông Tím-Chàm (Midnight Indigo) dịu mắt, không chói ===== */
@@ -5526,7 +5578,7 @@ window.addEventListener('error', function(e) {
 
                 <button type="button" onclick="toggleGlobalCharMode()" aria-label="Đổi Phồn thể / Giản thể"
                     class="global-charmode-btn shrink-0 w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-primary active:scale-95 active:bg-slate-200 transition-all outline-none flex items-center justify-center shadow-sm font-tc font-black text-base">
-                    <span class="global-charmode-label">繁</span>
+                    <span class="global-charmode-label" aria-hidden="true"><span class="cm-glyph cm-tc">繁</span><span class="cm-glyph cm-sc">简</span></span>
                 </button>
 
                 <button type="button" onclick="toggleGlobalTheme(this)" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối"
@@ -5589,7 +5641,7 @@ window.addEventListener('error', function(e) {
 
             <button type="button" onclick="toggleGlobalCharMode()" aria-label="Đổi Phồn thể / Giản thể"
                 class="global-charmode-btn shrink-0 w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-primary hover:bg-primary hover:text-white hover:border-primary active:scale-95 transition-all outline-none flex items-center justify-center shadow-sm font-tc font-black text-base">
-                <span class="global-charmode-label">繁</span>
+                <span class="global-charmode-label" aria-hidden="true"><span class="cm-glyph cm-tc">繁</span><span class="cm-glyph cm-sc">简</span></span>
             </button>
 
             <button type="button" onclick="toggleGlobalTheme(this)" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối"
@@ -12398,9 +12450,11 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
             setCharMode(charMode === 'simplified' ? 'traditional' : 'simplified');
         }
         function syncGlobalCharModeBtn() {
+            const isSimp = charMode === 'simplified';
             document.querySelectorAll('.global-charmode-btn').forEach(btn => {
-                btn.querySelector('.global-charmode-label').innerText = charMode === 'simplified' ? '简' : '繁';
-                btn.title = charMode === 'simplified' ? 'Đang dùng Giản thể — bấm để đổi sang Phồn thể' : 'Đang dùng Phồn thể — bấm để đổi sang Giản thể';
+                btn.classList.toggle('is-simplified', isSimp);
+                btn.setAttribute('aria-pressed', isSimp ? 'true' : 'false');
+                btn.title = isSimp ? 'Đang dùng Giản thể — bấm để đổi sang Phồn thể' : 'Đang dùng Phồn thể — bấm để đổi sang Giản thể';
             });
             ['select-book', 'select-lesson'].forEach(selId => {
                 const sel = document.getElementById(selId);

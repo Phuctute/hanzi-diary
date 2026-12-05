@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.105';
-const API_CACHE_NAME = 'hanzi-api-v3.0.105';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.105';
+const CACHE_NAME = 'hanzi-pwa-v3.0.106';
+const API_CACHE_NAME = 'hanzi-api-v3.0.106';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.106';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
   ? self.registration.scope
@@ -25,7 +25,7 @@ const PRECACHE_ASSETS = [
   new URL('static/js/pinyin-pro.js?v=3.0.105', BASE_SCOPE).href,
   new URL('static/js/pinyin-overrides.js?v=3.0.105', BASE_SCOPE).href,
   new URL('static/js/chart.min.js?v=3.0.105', BASE_SCOPE).href,
-  new URL('static/js/offline-store.js?v=3.0.105', BASE_SCOPE).href,
+  new URL('static/js/offline-store.js?v=3.0.106', BASE_SCOPE).href,
   new URL('static/js/opencc-full.js?v=3.0.105', BASE_SCOPE).href,
   new URL('static/js/modules/vocab-notebook.js?v=3.0.105', BASE_SCOPE).href,
   new URL('static/js/modules/grammar-hub.js?v=3.0.105', BASE_SCOPE).href,

@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.101 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.102 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.101';
+    const CURRENT_APP_VER = '3.0.102';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -188,10 +188,6 @@
             '@keyframes vt-wave-in{' +
                 '0%{-webkit-mask-size:2px 2px;mask-size:2px 2px;-webkit-mask-position:' + (x0 - 1) + 'px ' + (y0 - 1) + 'px;mask-position:' + (x0 - 1) + 'px ' + (y0 - 1) + 'px;}' +
                 '100%{-webkit-mask-size:' + d + 'px ' + d + 'px;mask-size:' + d + 'px ' + d + 'px;-webkit-mask-position:' + (x0 - halfD) + 'px ' + (y0 - halfD) + 'px;mask-position:' + (x0 - halfD) + 'px ' + (y0 - halfD) + 'px;}' +
-            '}' +
-            '@keyframes vt-wave-out{' +
-                '0%{-webkit-mask-size:' + d + 'px ' + d + 'px;mask-size:' + d + 'px ' + d + 'px;-webkit-mask-position:' + (x0 - halfD) + 'px ' + (y0 - halfD) + 'px;mask-position:' + (x0 - halfD) + 'px ' + (y0 - halfD) + 'px;}' +
-                '100%{-webkit-mask-size:2px 2px;mask-size:2px 2px;-webkit-mask-position:' + (x0 - 1) + 'px ' + (y0 - 1) + 'px;mask-position:' + (x0 - 1) + 'px ' + (y0 - 1) + 'px;}' +
             '}';
         var seq = ++__themeVtSeq;
         document.querySelectorAll('.global-theme-icon').forEach(function(ic) {
@@ -199,15 +195,14 @@
         });
         var iconEl = btn ? btn.querySelector('.global-theme-icon') : null;
         if (iconEl) iconEl.style.viewTransitionName = 'theme-toggle-icon';
-        root.classList.remove('theme-vt-to-dark', 'theme-vt-to-light');
-        root.classList.add('theme-vt-active', isNextDark ? 'theme-vt-to-dark' : 'theme-vt-to-light');
+        root.classList.add('theme-vt-active');
 
         var vt = document.startViewTransition(function() {
             window.applyGlobalTheme(nextMode);
         });
         vt.finished.finally(function() {
             if (seq !== __themeVtSeq) return;
-            root.classList.remove('theme-vt-active', 'theme-vt-to-dark', 'theme-vt-to-light');
+            root.classList.remove('theme-vt-active');
             document.querySelectorAll('.global-theme-icon').forEach(function(ic) {
                 ic.style.viewTransitionName = '';
             });
@@ -3639,23 +3634,16 @@ window.addEventListener('error', function(e) {
             animation: none;
             mix-blend-mode: normal;
         }
-        html.theme-vt-to-dark::view-transition-old(root) { z-index: 1; }
-        html.theme-vt-to-dark::view-transition-new(root) {
-            z-index: 2;
-            -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, #000 95%, rgba(0, 0, 0, 0.72) 97%, rgba(0, 0, 0, 0.28) 98.8%, transparent 100%);
-            mask-image: radial-gradient(circle closest-side, #000 0%, #000 95%, rgba(0, 0, 0, 0.72) 97%, rgba(0, 0, 0, 0.28) 98.8%, transparent 100%);
-            -webkit-mask-repeat: no-repeat;
-            mask-repeat: no-repeat;
-            animation: vt-wave-in 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) both;
+        ::view-transition-old(root) {
+            z-index: 1;
         }
-        html.theme-vt-to-light::view-transition-new(root) { z-index: 1; }
-        html.theme-vt-to-light::view-transition-old(root) {
+        ::view-transition-new(root) {
             z-index: 2;
             -webkit-mask-image: radial-gradient(circle closest-side, #000 0%, #000 95%, rgba(0, 0, 0, 0.72) 97%, rgba(0, 0, 0, 0.28) 98.8%, transparent 100%);
             mask-image: radial-gradient(circle closest-side, #000 0%, #000 95%, rgba(0, 0, 0, 0.72) 97%, rgba(0, 0, 0, 0.28) 98.8%, transparent 100%);
             -webkit-mask-repeat: no-repeat;
             mask-repeat: no-repeat;
-            animation: vt-wave-out 0.54s cubic-bezier(0.32, 0.08, 0.24, 1) both;
+            animation: vt-wave-in 0.54s cubic-bezier(0.4, 0, 0.2, 1) both;
         }
 
         ::view-transition-group(theme-toggle-icon) {
@@ -3676,11 +3664,8 @@ window.addEventListener('error', function(e) {
         html.theme-vt-active *::after {
             transition: none !important;
         }
-        html.theme-vt-to-light .global-theme-icon.tm-anim {
-            transition: color 0.14s ease 0.34s !important;
-        }
-        html.theme-vt-to-dark .global-theme-icon.tm-anim {
-            transition: color 0.08s ease !important;
+        html.theme-vt-active .global-theme-icon.tm-anim {
+            transition: color 0.1s ease !important;
         }
 
         /* ===== Telegram-style Eclipse Moon <-> Sun SVG Morph ===== */

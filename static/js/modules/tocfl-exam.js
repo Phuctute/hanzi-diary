@@ -584,9 +584,8 @@ window.addEventListener('beforeunload', function (e) {
         // cập nhật trạng thái tab (cả sidebar lẫn modal mobile)
         document.querySelectorAll('.honor-tab').forEach(btn => {
             const on = btn.dataset.band === band;
-            btn.style.background = on ? '#ffffff' : 'transparent';
+            btn.classList.toggle('is-active', on);
             btn.style.color = on ? (HONOR_META[band] ? HONOR_META[band].color : '#334155') : 'rgba(255,255,255,0.9)';
-            btn.style.boxShadow = on ? '0 2px 6px rgba(0,0,0,0.12)' : 'none';
         });
         if (!window.tocflHonorsData) return;
         const html = buildHonorHTML(band);

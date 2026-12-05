@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.0.94 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.0.95 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.0.94';
+    const CURRENT_APP_VER = '3.0.95';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -517,7 +517,7 @@ html[data-theme="dark"] .splash-logo-img:not([data-dark-ready]) {
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <script>(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var l=document.createElement('link');l.rel='preload';l.as='image';l.href='static/img/'+(d?'icon-splash-dark.webp':'icon-splash.webp')+'?v=3.0.94';document.head.appendChild(l);})();</script>
+    <script>(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var l=document.createElement('link');l.rel='preload';l.as='image';l.href='static/img/'+(d?'icon-splash-dark.webp':'icon-splash.webp')+'?v=3.0.95';document.head.appendChild(l);})();</script>
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -1234,14 +1234,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.94">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.94">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.94">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.94">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.94">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.94">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.94">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.94">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.0.95">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.0.95">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.0.95">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.0.95">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.0.95">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.0.95">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.0.95">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.0.95">
 
 
     <!-- Dark mode đã bỏ: dọn cờ cũ trong localStorage và gỡ class .dark nếu
@@ -1429,22 +1429,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.0.94">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.0.95">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.94" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.0.95" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.0.94" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.0.95" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.0.94" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.0.95" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.0.94" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.0.95" onload="if(typeof window.syncChartsTheme==='function')window.syncChartsTheme(document.documentElement.getAttribute('data-theme')==='dark')" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.0.94" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.0.95" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.0.94" defer></script>
+    <script src="static/js/offline-store.js?v=3.0.95" defer></script>
 
     
 
@@ -4697,7 +4697,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.94" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.94'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.0.95" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.0.95'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <script>(function(){if(document.documentElement.getAttribute('data-theme')==='dark'){var si=document.getElementById('splash-logo-img');if(si){si.src=si.src.replace('icon-splash.webp','icon-splash-dark.webp');si.setAttribute('data-dark-ready','1');}}})();</script>
                 <div class="splash-shimmer"></div>
             </div>
@@ -5088,7 +5088,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.94" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png';}else if(this.dataset.retried==='1'){this.dataset.retried='2';this.src='static/img/icon-512.png';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.0.95" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png';}else if(this.dataset.retried==='1'){this.dataset.retried='2';this.src='static/img/icon-512.png';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -5268,7 +5268,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.94</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.0.95</span>
             </div>
 
             </nav>
@@ -6167,7 +6167,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.0.95" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -6327,7 +6327,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.0.95" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -6976,7 +6976,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.0.95" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -7049,7 +7049,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/writing.js?v=3.0.95" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -7216,7 +7216,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.0.95" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -8215,7 +8215,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.94') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.95') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -8867,7 +8867,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.94') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.0.95') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -9697,9 +9697,11 @@ window.addEventListener('error', function(e) {
 
 <style>@keyframes honorSlideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes examBlankPulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 6px rgba(234,88,12,0)}}
-.exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}</style>
+.exam-active-blank{background:#fed7aa;color:#9a3412;border-radius:6px;padding:1px 4px;font-weight:900;animation:examBlankPulse 1.6s ease-in-out infinite}
+.honor-tab.is-active{background:#ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.12)}
+html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:#f8fafc!important;box-shadow:0 2px 8px rgba(0,0,0,0.4)!important}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.0.95" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -10080,7 +10082,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.0.95" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -10190,7 +10192,7 @@ window.addEventListener('error', function(e) {
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.0.95" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -10261,7 +10263,7 @@ window.addEventListener('error', function(e) {
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.0.95" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -10633,7 +10635,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.0.95" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -10867,7 +10869,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.0.94" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.0.95" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -12385,7 +12387,7 @@ window.addEventListener('error', function(e) {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.0.94';
+            sc.src = 'static/js/opencc-full.js?v=3.0.95';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -15604,7 +15606,7 @@ window.addEventListener('error', function(e) {
     <!-- PWA Install Banner (Bottom Floating) -->
     <div id="pwa-install-banner" style="bottom: calc(72px + env(safe-area-inset-bottom, 12px)); right: 16px; left: auto; width: min(350px, calc(100vw - 32px)); z-index: 60;" class="hidden fixed bg-white border border-slate-200/90 rounded-2xl shadow-2xl p-3 transition-all duration-300">
         <div class="flex items-center gap-3">
-            <img src="static/img/icon-192.png?v=20261023_v4" alt="Hanzi Diary" class="w-11 h-11 rounded-xl shadow-sm shrink-0 border border-slate-100">
+            <img src="static/img/icon-192.png?v=3.0.95" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-11 h-11 rounded-xl shadow-sm shrink-0 border border-slate-100">
             <div class="flex-1 min-w-0">
                 <div class="text-xs font-black text-slate-800 truncate">Cài đặt Hanzi Diary</div>
                 <div class="text-[11px] text-slate-500 truncate">Mở nhanh trên màn hình chính như App</div>
@@ -15625,7 +15627,7 @@ window.addEventListener('error', function(e) {
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
             <div class="flex items-center gap-3 mb-3 pr-6">
-                <img src="static/img/icon-192.png?v=20261023_v4" alt="Hanzi Diary" class="w-12 h-12 rounded-xl shadow border border-slate-100">
+                <img src="static/img/icon-192.png?v=3.0.95" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-12 h-12 rounded-xl shadow border border-slate-100">
                 <div>
                     <h4 class="font-bold text-slate-800 text-sm">Cài đặt Hanzi Diary</h4>
                     <p class="text-xs text-slate-500">Màn hình chính (Home Screen)</p>
@@ -15731,7 +15733,7 @@ window.addEventListener('error', function(e) {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.0.94' : '/sw.js?v=3.0.94';
+                const swUrl = isGh ? 'sw.js?v=3.0.95' : '/sw.js?v=3.0.95';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

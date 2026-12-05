@@ -416,8 +416,7 @@ let radData = null;          // full array
         document.body.style.overflow = 'hidden';
         
 
-        const isDarkRad = document.documentElement.getAttribute('data-theme') === 'dark';
-        radWriter = drawWriter('rad-detail-writer', disp, { width: 190, height: 190, padding: 42, showCharacter: false, strokeColor: isDarkRad ? '#a5b4fc' : '#027AB3', radicalColor: '#e8794b', outlineColor: isDarkRad ? 'rgba(148,163,184,0.3)' : '#e2e8f0', showOutline: true, delayBetweenStrokes: 300 });
+        radWriter = drawWriter('rad-detail-writer', disp, { width: 190, height: 190, padding: 42, showCharacter: false, showOutline: true, delayBetweenStrokes: 300 });
         if (radWriter) radWriter.loopCharacterAnimation();
 
         // đánh dấu đã xem

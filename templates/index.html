@@ -5,9 +5,9 @@
 <head>
 
 <script>
-// Cập nhật phiên bản ứng dụng lên v3.1.10 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
+// Cập nhật phiên bản ứng dụng lên v3.1.11 (SW activate tự dọn cache cũ, không xóa cache ngang khi đang mở trang)
 (function() {
-    const CURRENT_APP_VER = '3.1.10';
+    const CURRENT_APP_VER = '3.1.11';
     window.CURRENT_APP_VER = CURRENT_APP_VER;
     document.addEventListener('DOMContentLoaded', function() {
         var b = document.getElementById('app-version-badge');
@@ -579,7 +579,7 @@ html[data-theme="dark"] .splash-logo-img:not([data-dark-ready]) {
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Hanzi Diary">
     <link rel="manifest" href="manifest.json">
-    <script>(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var l=document.createElement('link');l.rel='preload';l.as='image';l.href='static/img/'+(d?'icon-splash-dark.webp':'icon-splash.webp')+'?v=3.1.10';document.head.appendChild(l);})();</script>
+    <script>(function(){var d=document.documentElement.getAttribute('data-theme')==='dark';var l=document.createElement('link');l.rel='preload';l.as='image';l.href='static/img/'+(d?'icon-splash-dark.webp':'icon-splash.webp')+'?v=3.1.11';document.head.appendChild(l);})();</script>
     <script>
         window.deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function(e) {
@@ -1350,14 +1350,14 @@ window.addEventListener('error', function(e) {
 
     <link rel="canonical" href="https://p.vql.vn/" />
 
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.1.10">
-    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.1.10">
-    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.1.10">
-    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.1.10">
-    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.1.10">
-    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.1.10">
-    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.1.10">
-    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.1.10">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3.1.11">
+    <link rel="icon" type="image/png" sizes="192x192" href="static/img/icon-512.png?v=3.1.11">
+    <link rel="icon" type="image/png" sizes="512x512" href="static/img/icon-512.png?v=3.1.11">
+    <link rel="icon" type="image/png" href="static/img/favicon-blue.png?v=3.1.11">
+    <link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=3.1.11">
+    <link rel="apple-touch-icon" sizes="180x180" href="static/img/apple-touch-icon.png?v=3.1.11">
+    <link rel="apple-touch-icon" sizes="192x192" href="static/img/icon-maskable-192.png?v=3.1.11">
+    <link rel="apple-touch-icon" sizes="512x512" href="static/img/icon-maskable-512.png?v=3.1.11">
 
     <meta property="og:type" content="website">
 
@@ -1533,22 +1533,22 @@ window.addEventListener('error', function(e) {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap"></noscript>
 
     <!-- Tailwind CSS – build tĩnh từ CLI (thay thế CDN runtime). Rebuild: npm run build:css -->
-    <link rel="stylesheet" href="static/css/tw.css?v=3.1.10">
+    <link rel="stylesheet" href="static/css/tw.css?v=3.1.11">
 
     <!-- FontAwesome 6.4.0 (Offline self-hosted) -->
-    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.1.10" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
+    <link rel="stylesheet" href="static/vendor/fontawesome/css/all.min.css?v=3.1.11" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css';">
 
 
 
-    <script src="static/js/pinyin-pro.js?v=3.1.10" defer></script>
+    <script src="static/js/pinyin-pro.js?v=3.1.11" defer></script>
 
-    <script src="static/js/pinyin-overrides.js?v=3.1.10" defer></script>
+    <script src="static/js/pinyin-overrides.js?v=3.1.11" defer></script>
 
-    <script src="static/js/chart.min.js?v=3.1.10" onload="if(typeof window.syncChartsTheme==='function')window.syncChartsTheme(document.documentElement.getAttribute('data-theme')==='dark')" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
+    <script src="static/js/chart.min.js?v=3.1.11" onload="if(typeof window.syncChartsTheme==='function')window.syncChartsTheme(document.documentElement.getAttribute('data-theme')==='dark')" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';" defer></script>
 
-    <script src="static/js/hanzi-writer.min.js?v=3.1.10" defer></script>
+    <script src="static/js/hanzi-writer.min.js?v=3.1.11" defer></script>
 
-    <script src="static/js/offline-store.js?v=3.1.10" defer></script>
+    <script src="static/js/offline-store.js?v=3.1.11" defer></script>
 
     
 
@@ -2044,6 +2044,191 @@ window.addEventListener('error', function(e) {
             background-color: #f1f5f9;
         }
 
+        /* Custom đồng bộ dropdown Giáo trình / Bài học trên thanh tiêu đề */
+        .hdr-select-enhanced > select,
+        .hdr-select-enhanced > .hdr-native-caret {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        .hdr-select-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            width: 100%;
+            height: 2.25rem;
+            padding: 0 0.5rem 0 0.65rem;
+            border-radius: 0.65rem;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+        }
+        @media (min-width: 768px) {
+            .hdr-select-btn {
+                height: 2.75rem;
+                padding: 0 0.625rem 0 1rem;
+                border-radius: 0.75rem;
+                font-size: 0.875rem;
+            }
+        }
+        .hdr-select-btn:hover {
+            border-color: #7dd3fc;
+            background: #ffffff;
+        }
+        .hdr-select-btn.is-open,
+        .hdr-select-btn:focus-visible {
+            background: #ffffff;
+            border-color: #1b5e91;
+            box-shadow: 0 0 0 3px rgba(27, 94, 145, 0.12);
+            color: #0f172a;
+        }
+        .hdr-select-btn-label {
+            min-width: 0;
+            flex: 1 1 auto;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .hdr-select-caret-box {
+            width: 1.15rem;
+            height: 1.15rem;
+            border-radius: 0.375rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #94a3b8;
+            transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+        }
+        @media (min-width: 768px) {
+            .hdr-select-caret-box {
+                width: 1.5rem;
+                height: 1.5rem;
+                border-radius: 0.45rem;
+            }
+        }
+        .hdr-select-btn.is-open .hdr-select-caret-box {
+            background: rgba(27, 94, 145, 0.10);
+            border-color: rgba(27, 94, 145, 0.22);
+            color: #1b5e91;
+        }
+        .hdr-select-btn.is-open .hdr-select-caret-box i {
+            transform: rotate(180deg);
+        }
+        .hdr-select-caret-box i {
+            transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .hdr-select-panel {
+            position: absolute;
+            top: calc(100% + 8px);
+            z-index: 165;
+            min-width: max(100%, 290px);
+            max-width: min(calc(100vw - 24px), 380px);
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 16px;
+            padding: 6px;
+            box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 4px 14px -2px rgba(15, 23, 42, 0.06);
+            transform-origin: top left;
+        }
+        .hdr-select-panel:not(.hidden) {
+            animation: headerDictPanelIn 0.2s cubic-bezier(0.32, 0.72, 0, 1) both;
+        }
+        .hdr-select-panel.is-closing {
+            animation: headerDictPanelOut 0.14s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+            pointer-events: none;
+        }
+        .hdr-select-list {
+            max-height: min(60vh, 410px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+            padding-right: 2px;
+        }
+        .hdr-select-list::-webkit-scrollbar { width: 5px; }
+        .hdr-select-list::-webkit-scrollbar-track { background: transparent; }
+        .hdr-select-list::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+        .hdr-select-group {
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            padding: 8px 10px 4px;
+            user-select: none;
+        }
+        .hdr-select-group.has-divider {
+            margin-top: 4px;
+            padding-top: 9px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .hdr-select-opt {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: left;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 0;
+            background: transparent;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.38;
+            cursor: pointer;
+            transition: background-color 0.13s ease, color 0.13s ease, transform 0.1s ease;
+        }
+        .hdr-select-opt:hover,
+        .hdr-select-opt.is-focused {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        .hdr-select-opt:active {
+            transform: scale(0.99);
+        }
+        .hdr-select-opt.is-selected {
+            background: rgba(27, 94, 145, 0.10);
+            color: #1b5e91;
+            font-weight: 700;
+        }
+        .hdr-select-opt-text {
+            min-width: 0;
+            flex: 1 1 auto;
+            word-break: break-word;
+        }
+        .hdr-select-sub {
+            color: #64748b;
+            font-weight: 500;
+        }
+        .hdr-select-opt.is-selected .hdr-select-sub {
+            color: #1b5e91;
+            opacity: 0.88;
+        }
+        .hdr-select-sep {
+            margin: 0 5px;
+            opacity: 0.45;
+        }
+
         button[id$="-clear"]:not(.hidden) {
             animation: dictClearPopIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
@@ -2270,10 +2455,11 @@ window.addEventListener('error', function(e) {
 
         /* Tinh chỉnh màn hình siêu nhỏ (< 360px: iPhone SE, Galaxy Fold cover) */
         @media (max-width: 359px) {
-            #lesson-selectors select {
+            #lesson-selectors select,
+            #lesson-selectors .hdr-select-btn {
                 font-size: 11px !important;
                 padding-left: 6px !important;
-                padding-right: 20px !important;
+                padding-right: 6px !important;
             }
             .mnav-item span {
                 font-size: 8.5px !important;
@@ -4477,10 +4663,58 @@ window.addEventListener('error', function(e) {
         html[data-theme="dark"] .vnh-word-row,
         html[data-theme="dark"] .tw-post-card,
         html[data-theme="dark"] .header-dict-panel,
-        html[data-theme="dark"] .dict-dd-item {
+        html[data-theme="dark"] .dict-dd-item,
+        html[data-theme="dark"] .hdr-select-panel {
             background-color: var(--bg-surface) !important;
             border-color: var(--border-color) !important;
             color: var(--text-primary) !important;
+        }
+        html[data-theme="dark"] .hdr-select-btn {
+            background-color: var(--bg-subtle) !important;
+            border-color: var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+        html[data-theme="dark"] .hdr-select-btn:hover,
+        html[data-theme="dark"] .hdr-select-btn.is-open,
+        html[data-theme="dark"] .hdr-select-btn:focus-visible {
+            background-color: var(--bg-surface) !important;
+            border-color: #818cf8 !important;
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.22) !important;
+        }
+        html[data-theme="dark"] .hdr-select-caret-box {
+            background-color: var(--bg-surface) !important;
+            border-color: var(--border-color) !important;
+            color: var(--text-muted) !important;
+        }
+        html[data-theme="dark"] .hdr-select-btn.is-open .hdr-select-caret-box {
+            background-color: rgba(129, 140, 248, 0.18) !important;
+            border-color: rgba(129, 140, 248, 0.35) !important;
+            color: #a5b4fc !important;
+        }
+        html[data-theme="dark"] .hdr-select-panel {
+            box-shadow: 0 22px 46px -10px rgba(0, 0, 0, 0.62) !important;
+        }
+        html[data-theme="dark"] .hdr-select-group {
+            color: var(--text-muted) !important;
+            border-top-color: var(--border-subtle) !important;
+        }
+        html[data-theme="dark"] .hdr-select-opt {
+            color: var(--text-secondary) !important;
+        }
+        html[data-theme="dark"] .hdr-select-opt:hover,
+        html[data-theme="dark"] .hdr-select-opt.is-focused {
+            background: var(--bg-elevated) !important;
+            color: var(--text-primary) !important;
+        }
+        html[data-theme="dark"] .hdr-select-opt.is-selected {
+            background: rgba(99, 102, 241, 0.22) !important;
+            color: #c7d2fe !important;
+        }
+        html[data-theme="dark"] .hdr-select-sub {
+            color: var(--text-muted) !important;
+        }
+        html[data-theme="dark"] .hdr-select-opt.is-selected .hdr-select-sub {
+            color: #a5b4fc !important;
         }
         html[data-theme="dark"] .gmh-tab,
         html[data-theme="dark"] .gmh-item,
@@ -4942,7 +5176,7 @@ window.addEventListener('error', function(e) {
         <div class="splash-shockwave"></div>
         <div class="splash-logo-wrap">
             <div class="splash-logo-box">
-                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.1.10" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.1.10'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
+                <img class="splash-logo-img" id="splash-logo-img" src="static/img/icon-splash.webp?v=3.1.11" onerror="this.onerror=null;this.src='static/img/icon-512.png?v=3.1.11'" width="256" height="256" decoding="sync" fetchpriority="high" alt="Hanzi Diary">
                 <script>(function(){if(document.documentElement.getAttribute('data-theme')==='dark'){var si=document.getElementById('splash-logo-img');if(si){si.src=si.src.replace('icon-splash.webp','icon-splash-dark.webp');si.setAttribute('data-dark-ready','1');}}})();</script>
                 <div class="splash-shimmer"></div>
             </div>
@@ -5279,8 +5513,11 @@ window.addEventListener('error', function(e) {
             overflow: hidden !important;
             touch-action: none !important;
         }
-        #main-app-header.header-search-active {
+        #main-app-header.header-search-active,
+        #main-app-header.header-select-open {
             z-index: 150 !important;
+        }
+        #main-app-header.header-search-active {
             background-color: #ffffff !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
@@ -5333,7 +5570,7 @@ window.addEventListener('error', function(e) {
             </button>
             <div id="sidebar-logo-wrap" class="relative inline-flex flex-col items-center select-none cursor-pointer mt-2" title="Chạm để về Trang chủ · Giữ 0.7s để làm mới (F5)">
                 <div id="sidebar-logo-ripple"></div>
-                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.1.10" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png';}else if(this.dataset.retried==='1'){this.dataset.retried='2';this.src='static/img/icon-512.png';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
+                <img id="sidebar-logo-img" src="static/img/mainlogo.png?v=3.1.11" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=(window.location.hostname.includes('github.io')?'/hanzi-diary/':'/')+'static/img/mainlogo.png';}else if(this.dataset.retried==='1'){this.dataset.retried='2';this.src='static/img/icon-512.png';}" alt="Hanzi Diary Logo - Nền tảng học tiếng Trung" style="width: 165px !important; max-width: 170px !important; height: auto !important;" class="w-[165px] h-auto object-contain drop-shadow-lg select-none">
                 <div id="sidebar-logo-progress"></div>
             </div>
 
@@ -5513,7 +5750,7 @@ window.addEventListener('error', function(e) {
 
             <!-- Phiên bản ứng dụng -->
             <div class="px-5 mb-4 pt-2 border-t border-white/10 text-center select-none">
-                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.1.10</span>
+                <span id="app-version-badge" class="text-[11px] font-semibold text-white/50 tracking-wide">v3.1.11</span>
             </div>
 
             </nav>
@@ -5697,8 +5934,7 @@ window.addEventListener('error', function(e) {
                     </select>
 
                     <div
-
-                        class="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 w-4 md:w-6 h-4 md:h-6 bg-white rounded flex items-center justify-center pointer-events-none group-hover:text-primary transition-colors border border-slate-100">
+                        class="hdr-native-caret absolute right-2 md:right-3 top-1/2 -translate-y-1/2 w-4 md:w-6 h-4 md:h-6 bg-white rounded flex items-center justify-center pointer-events-none group-hover:text-primary transition-colors border border-slate-100">
 
                         <i class="fa-solid fa-chevron-down text-[8px] md:text-[10px] text-slate-400"></i>
 
@@ -5715,8 +5951,7 @@ window.addEventListener('error', function(e) {
                     </select>
 
                     <div
-
-                        class="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 w-4 md:w-6 h-4 md:h-6 bg-white rounded flex items-center justify-center pointer-events-none group-hover:text-primary transition-colors border border-slate-100">
+                        class="hdr-native-caret absolute right-2 md:right-3 top-1/2 -translate-y-1/2 w-4 md:w-6 h-4 md:h-6 bg-white rounded flex items-center justify-center pointer-events-none group-hover:text-primary transition-colors border border-slate-100">
 
                         <i class="fa-solid fa-chevron-down text-[8px] md:text-[10px] text-slate-400"></i>
 
@@ -6446,7 +6681,7 @@ window.addEventListener('error', function(e) {
 .vnh-word-hanzi { font-family: var(--font-chinese-tc), sans-serif; font-weight:500; font-size:1.1rem; color:#1e293b; }
 </style>
 
-    <script src="static/js/modules/vocab-notebook.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/vocab-notebook.js?v=3.1.11" defer></script>
 <div id="view-grammar-hub" class="hidden max-w-6xl mx-auto w-full pb-32">
 
     <div class="mb-6 flex items-start justify-between gap-3 flex-wrap">
@@ -6606,7 +6841,7 @@ window.addEventListener('error', function(e) {
 .gmh-fc-hint { margin-top:16px; font-size:11px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 
-    <script src="static/js/modules/grammar-hub.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/grammar-hub.js?v=3.1.11" defer></script>
 
             <div id="view-vocab" class="hidden max-w-5xl mx-auto w-full pb-32">
     
@@ -7264,7 +7499,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/srs-engine.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/srs-engine.js?v=3.1.11" defer></script>
             <div id="view-listening" class="hidden max-w-xl mx-auto flex-col items-center pt-1 sm:pt-6 pb-6 sm:pb-32 px-2 sm:px-0">
     <div class="w-full max-w-xl mx-auto flex justify-between items-center px-1 sm:px-0 mb-2 sm:mb-4 flex-nowrap gap-1">
         <div class="bg-white rounded-[20px] px-2 py-1 sm:px-6 sm:py-2.5 shadow-sm font-bold text-[11px] sm:text-sm text-slate-500 border border-slate-100 flex items-center justify-center tracking-wide shrink-0 whitespace-nowrap">
@@ -7337,7 +7572,7 @@ window.addEventListener('error', function(e) {
     </div>
 </div>
 
-    <script src="static/js/modules/writing.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/writing.js?v=3.1.11" defer></script>
 
             <!-- ========================================== -->
             <!-- VIEW: LUYỆN VIẾT CHỮ HÁN (STROKE WRITING STUDIO) -->
@@ -7505,7 +7740,7 @@ window.addEventListener('error', function(e) {
 
             </div>
 
-    <script src="static/js/modules/stroke-writer.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/stroke-writer.js?v=3.1.11" defer></script>
 
             <div id="view-quiz" class="hidden max-w-3xl mx-auto pt-0 sm:pt-2 pb-32">
     <div class="w-full flex justify-between items-center px-1 sm:px-0 mb-3.5 sm:mb-4 flex-nowrap" id="quiz-header">
@@ -8504,7 +8739,7 @@ window.addEventListener('error', function(e) {
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.10') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.11') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -9156,7 +9391,7 @@ window.addEventListener('error', function(e) {
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.10') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.11') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -9990,7 +10225,7 @@ window.addEventListener('error', function(e) {
 .honor-tab.is-active{background:#ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.12)}
 html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:#f8fafc!important;box-shadow:0 2px 8px rgba(0,0,0,0.4)!important}</style>
 
-    <script src="static/js/modules/tocfl-exam.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/tocfl-exam.js?v=3.1.11" defer></script>
             <div id="view-calculator" class="hidden max-w-7xl mx-auto pb-32">
     <div class="mb-6 sm:mb-8">
         <h2 class="text-xl sm:text-2xl md:text-[28px] font-black text-brandNavy tracking-tight">Công Cụ Tính Điểm TOCFL</h2>
@@ -10371,7 +10606,7 @@ html[data-theme="dark"] .honor-tab.is-active{background:#141928!important;color:
     </div>
 </div>
 
-    <script src="static/js/modules/radicals.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/radicals.js?v=3.1.11" defer></script>
 
             <div id="view-dict-lookup" class="hidden max-w-7xl mx-auto w-full pb-32">
     <div class="mb-5">
@@ -10485,7 +10720,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
 /* Mobile: cột trái/phải gộp thành nút mở drawer */
 </style>
 
-    <script src="static/js/modules/dict-lookup.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/dict-lookup.js?v=3.1.11" defer></script>
 
             <div id="view-luong-tu" class="hidden max-w-6xl mx-auto w-full pb-32">
 
@@ -10556,7 +10791,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
 
 </div>
 
-    <script src="static/js/modules/measure-words.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/measure-words.js?v=3.1.11" defer></script>
 
             <div id="view-shadowing" class="hidden w-full">
     <style>
@@ -10928,7 +11163,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
     </div>
 </div>
 
-    <script src="static/js/modules/shadowing.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/shadowing.js?v=3.1.11" defer></script>
 <div id="view-dictation" class="hidden w-full">
     <style>
         .dt-cue { flex: 0 0 auto; }
@@ -11162,7 +11397,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
     </div>
 </div>
 
-    <script src="static/js/modules/dictation.js?v=3.1.10" defer></script>
+    <script src="static/js/modules/dictation.js?v=3.1.11" defer></script>
 
             <style>
   /* Hộp highlight cụm chữ được chọn */
@@ -12403,6 +12638,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
 
             const appHeader = document.getElementById('main-app-header');
             if (willOpen) {
+                if (typeof window.closeAllHeaderSelects === 'function') window.closeAllHeaderSelects();
                 if (panel._closeTimer) {
                     clearTimeout(panel._closeTimer);
                     panel._closeTimer = null;
@@ -12732,7 +12968,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.10';
+            sc.src = 'static/js/opencc-full.js?v=3.1.11';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -14883,6 +15119,231 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
             }).catch(() => {});
         }
 
+        // Custom đồng bộ dropdown Giáo trình / Bài học (giữ nguyên <select> gốc để tương thích mọi caller)
+        (function initHeaderCustomSelects() {
+            const instances = [];
+            const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+            const idxDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+            const escH = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const formatOptHtml = (txt) => {
+                const raw = String(txt || '').trim();
+                const bar = raw.indexOf(' | ');
+                if (bar > 0) {
+                    const left = raw.slice(0, bar).trim();
+                    const right = raw.slice(bar + 3).trim();
+                    return `<span class="hdr-select-main">${escH(left)}</span><span class="hdr-select-sep">·</span><span class="hdr-select-sub font-tc">${escH(right)}</span>`;
+                }
+                return escH(raw);
+            };
+            const closeAll = (except) => {
+                let anyOpen = false;
+                instances.forEach(inst => {
+                    if (inst !== except && inst.isOpen()) inst.close();
+                    if (inst.isOpen()) anyOpen = true;
+                });
+                const hdr = document.getElementById('main-app-header');
+                if (hdr && !anyOpen) hdr.classList.remove('header-select-open');
+            };
+            window.closeAllHeaderSelects = () => closeAll(null);
+
+            function enhanceSelect(selId) {
+                const sel = document.getElementById(selId);
+                if (!sel || sel._hdrEnhanced) return;
+                sel._hdrEnhanced = true;
+                const wrap = sel.parentElement;
+                if (!wrap) return;
+                wrap.classList.add('hdr-select-enhanced');
+                sel.tabIndex = -1;
+                sel.setAttribute('aria-hidden', 'true');
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'hdr-select-btn';
+                btn.setAttribute('aria-haspopup', 'listbox');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.setAttribute('aria-label', sel.getAttribute('aria-label') || 'Chọn mục');
+                btn.innerHTML = `<span class="hdr-select-btn-label"></span><span class="hdr-select-caret-box"><i class="fa-solid fa-chevron-down text-[8px] md:text-[10px]"></i></span>`;
+                const labelEl = btn.querySelector('.hdr-select-btn-label');
+
+                const panel = document.createElement('div');
+                panel.className = 'hdr-select-panel hidden';
+                panel.setAttribute('role', 'listbox');
+                panel.innerHTML = `<div class="hdr-select-list"></div>`;
+                const listEl = panel.querySelector('.hdr-select-list');
+
+                wrap.appendChild(btn);
+                wrap.appendChild(panel);
+
+                let closeTimer = null;
+                let syncQueued = false;
+                let focusIdx = -1;
+
+                const getSelectedText = () => {
+                    const opt = sel.options[sel.selectedIndex] || sel.options[0];
+                    return opt ? opt.textContent : '';
+                };
+                const syncLabel = () => {
+                    labelEl.textContent = getSelectedText();
+                    const curVal = valDesc.get.call(sel);
+                    listEl.querySelectorAll('.hdr-select-opt').forEach(el => {
+                        const active = el.dataset.value === curVal;
+                        el.classList.toggle('is-selected', active);
+                        el.setAttribute('aria-selected', active ? 'true' : 'false');
+                        const chk = el.querySelector('.hdr-select-chk');
+                        if (chk) chk.style.opacity = active ? '1' : '0';
+                    });
+                };
+                const rebuildList = () => {
+                    const hasNonEmpty = Array.from(sel.options).some(o => o.value !== '');
+                    let html = '';
+                    let groupCount = 0;
+                    const appendOpt = (opt) => {
+                        if (hasNonEmpty && opt.value === '') return;
+                        const active = opt.selected;
+                        html += `<button type="button" role="option" class="hdr-select-opt${active ? ' is-selected' : ''}" data-value="${escH(opt.value).replace(/"/g, '&quot;')}" aria-selected="${active ? 'true' : 'false'}"><span class="hdr-select-opt-text">${formatOptHtml(opt.textContent)}</span><i class="hdr-select-chk fa-solid fa-check text-[11px] shrink-0 transition-opacity" style="opacity:${active ? 1 : 0}"></i></button>`;
+                    };
+                    Array.from(sel.children).forEach(child => {
+                        if (child.tagName === 'OPTGROUP') {
+                            const opts = Array.from(child.children).filter(c => c.tagName === 'OPTION');
+                            if (!opts.length) return;
+                            html += `<div class="hdr-select-group${groupCount > 0 ? ' has-divider' : ''}">${escH(child.label || '')}</div>`;
+                            groupCount++;
+                            opts.forEach(appendOpt);
+                        } else if (child.tagName === 'OPTION') {
+                            appendOpt(child);
+                        }
+                    });
+                    listEl.innerHTML = html;
+                    syncLabel();
+                };
+                const scheduleSync = () => {
+                    if (syncQueued) return;
+                    syncQueued = true;
+                    queueMicrotask(() => {
+                        syncQueued = false;
+                        rebuildList();
+                    });
+                };
+                const isOpen = () => !panel.classList.contains('hidden') && !panel.classList.contains('is-closing');
+                const positionPanel = () => {
+                    panel.style.left = '';
+                    panel.style.right = '';
+                    panel.style.transformOrigin = 'top left';
+                    const rect = wrap.getBoundingClientRect();
+                    const estW = Math.min(Math.max(rect.width, 300), window.innerWidth - 24);
+                    if (rect.left + estW > window.innerWidth - 12) {
+                        if (rect.right - estW < 12) {
+                            panel.style.left = Math.round(12 - rect.left) + 'px';
+                        } else {
+                            panel.style.right = '0px';
+                            panel.style.transformOrigin = 'top right';
+                        }
+                    } else {
+                        panel.style.left = '0px';
+                    }
+                };
+                const open = () => {
+                    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+                    closeAll(inst);
+                    rebuildList();
+                    panel.classList.remove('is-closing', 'hidden');
+                    btn.classList.add('is-open');
+                    btn.setAttribute('aria-expanded', 'true');
+                    const hdr = document.getElementById('main-app-header');
+                    if (hdr) hdr.classList.add('header-select-open');
+                    positionPanel();
+                    const opts = Array.from(listEl.querySelectorAll('.hdr-select-opt'));
+                    focusIdx = opts.findIndex(el => el.classList.contains('is-selected'));
+                    const selOptEl = opts[focusIdx >= 0 ? focusIdx : 0];
+                    if (selOptEl) selOptEl.scrollIntoView({ block: 'nearest' });
+                };
+                const close = (restoreFocus) => {
+                    if (panel.classList.contains('hidden')) return;
+                    btn.classList.remove('is-open');
+                    btn.setAttribute('aria-expanded', 'false');
+                    panel.classList.add('is-closing');
+                    if (closeTimer) clearTimeout(closeTimer);
+                    closeTimer = setTimeout(() => {
+                        panel.classList.add('hidden');
+                        panel.classList.remove('is-closing');
+                        closeTimer = null;
+                        if (!instances.some(i => i.isOpen())) {
+                            const hdr = document.getElementById('main-app-header');
+                            if (hdr) hdr.classList.remove('header-select-open');
+                        }
+                    }, 145);
+                    if (restoreFocus) btn.focus({ preventScroll: true });
+                };
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (isOpen()) close(false);
+                    else open();
+                });
+                btn.addEventListener('keydown', (e) => {
+                    const opts = Array.from(listEl.querySelectorAll('.hdr-select-opt'));
+                    if (e.key === 'Escape' && isOpen()) {
+                        e.preventDefault();
+                        close(true);
+                    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (!isOpen()) { open(); return; }
+                        if (!opts.length) return;
+                        opts.forEach(o => o.classList.remove('is-focused'));
+                        focusIdx = e.key === 'ArrowDown'
+                            ? (focusIdx + 1) % opts.length
+                            : (focusIdx - 1 + opts.length) % opts.length;
+                        opts[focusIdx].classList.add('is-focused');
+                        opts[focusIdx].scrollIntoView({ block: 'nearest' });
+                    } else if ((e.key === 'Enter' || e.key === ' ') && isOpen()) {
+                        const target = opts[focusIdx];
+                        if (target) {
+                            e.preventDefault();
+                            target.click();
+                        }
+                    } else if (e.key === 'Tab' && isOpen()) {
+                        close(false);
+                    }
+                });
+                listEl.addEventListener('click', (e) => {
+                    const optEl = e.target.closest('.hdr-select-opt');
+                    if (!optEl) return;
+                    const newVal = optEl.dataset.value;
+                    const changed = valDesc.get.call(sel) !== newVal;
+                    valDesc.set.call(sel, newVal);
+                    syncLabel();
+                    close(true);
+                    if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+
+                Object.defineProperty(sel, 'value', {
+                    configurable: true,
+                    get() { return valDesc.get.call(this); },
+                    set(v) { valDesc.set.call(this, v); syncLabel(); }
+                });
+                Object.defineProperty(sel, 'selectedIndex', {
+                    configurable: true,
+                    get() { return idxDesc.get.call(this); },
+                    set(i) { idxDesc.set.call(this, i); syncLabel(); }
+                });
+                sel.addEventListener('change', syncLabel);
+                new MutationObserver(scheduleSync).observe(sel, { childList: true, subtree: true, characterData: true });
+                rebuildList();
+
+                const inst = { isOpen, close, wrap };
+                instances.push(inst);
+            }
+
+            ['select-book', 'select-lesson'].forEach(enhanceSelect);
+            document.addEventListener('click', (e) => {
+                if (!instances.some(i => i.isOpen())) return;
+                if (!instances.some(i => i.wrap.contains(e.target))) closeAll(null);
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && instances.some(i => i.isOpen())) closeAll(null);
+            });
+        })();
+
         // Gộp "loại giáo trình" + "giáo trình" thành 1 dropdown duy nhất (nhóm theo optgroup).
         async function loadBooksAll() {
             if (window.__resumeLoading || window.__loadingBooksAll) return;
@@ -15640,7 +16101,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
     <!-- PWA Install Banner (Bottom Floating) -->
     <div id="pwa-install-banner" style="bottom: calc(72px + env(safe-area-inset-bottom, 12px)); right: 16px; left: auto; width: min(350px, calc(100vw - 32px)); z-index: 60;" class="hidden fixed bg-white border border-slate-200/90 rounded-2xl shadow-2xl p-3 transition-all duration-300">
         <div class="flex items-center gap-3">
-            <img src="static/img/icon-192.png?v=3.1.10" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-11 h-11 rounded-xl shadow-sm shrink-0 border border-slate-100">
+            <img src="static/img/icon-192.png?v=3.1.11" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-11 h-11 rounded-xl shadow-sm shrink-0 border border-slate-100">
             <div class="flex-1 min-w-0">
                 <div class="text-xs font-black text-slate-800 truncate">Cài đặt Hanzi Diary</div>
                 <div class="text-[11px] text-slate-500 truncate">Mở nhanh trên màn hình chính như App</div>
@@ -15661,7 +16122,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
             <div class="flex items-center gap-3 mb-3 pr-6">
-                <img src="static/img/icon-192.png?v=3.1.10" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-12 h-12 rounded-xl shadow border border-slate-100">
+                <img src="static/img/icon-192.png?v=3.1.11" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='static/img/icon-192.png';}" alt="Hanzi Diary" class="w-12 h-12 rounded-xl shadow border border-slate-100">
                 <div>
                     <h4 class="font-bold text-slate-800 text-sm">Cài đặt Hanzi Diary</h4>
                     <p class="text-xs text-slate-500">Màn hình chính (Home Screen)</p>
@@ -15767,7 +16228,7 @@ html[data-theme="dark"] .ex-kw-hl { color:#fbbf24 !important; background:transpa
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.10' : '/sw.js?v=3.1.10';
+                const swUrl = isGh ? 'sw.js?v=3.1.11' : '/sw.js?v=3.1.11';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

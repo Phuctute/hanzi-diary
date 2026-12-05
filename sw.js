@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.108';
-const API_CACHE_NAME = 'hanzi-api-v3.0.108';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.108';
+const CACHE_NAME = 'hanzi-pwa-v3.1.8';
+const API_CACHE_NAME = 'hanzi-api-v3.1.8';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.1.8';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
   ? self.registration.scope
@@ -9,35 +9,35 @@ const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.reg
     : '/');
 const PRECACHE_ASSETS = [
   BASE_SCOPE,
-  new URL('static/img/mainlogo.png?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/img/icon-splash.webp?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/img/icon-splash-dark.webp?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/img/icon-512.png?v=3.0.108', BASE_SCOPE).href,
+  new URL('static/img/mainlogo.png?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/img/icon-splash.webp?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/img/icon-splash-dark.webp?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/img/icon-512.png?v=3.1.8', BASE_SCOPE).href,
   new URL('static/img/icon-192.png', BASE_SCOPE).href,
   new URL('manifest.json', BASE_SCOPE).href,
   new URL('static/fonts/DFKai-SB.woff2', BASE_SCOPE).href,
-  new URL('static/css/tw.css?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/vendor/fontawesome/css/all.min.css?v=3.0.108', BASE_SCOPE).href,
+  new URL('static/css/tw.css?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/css/all.min.css?v=3.1.8', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-solid-900.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-regular-400.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-brands-400.woff2', BASE_SCOPE).href,
-  new URL('static/js/hanzi-writer.min.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/pinyin-pro.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/pinyin-overrides.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/chart.min.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/offline-store.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/opencc-full.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/vocab-notebook.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/grammar-hub.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/srs-engine.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/writing.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/stroke-writer.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/tocfl-exam.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/radicals.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/dict-lookup.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/measure-words.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/shadowing.js?v=3.0.108', BASE_SCOPE).href,
-  new URL('static/js/modules/dictation.js?v=3.0.108', BASE_SCOPE).href,
+  new URL('static/js/hanzi-writer.min.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/pinyin-pro.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/pinyin-overrides.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/chart.min.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/offline-store.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/opencc-full.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/vocab-notebook.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/grammar-hub.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/srs-engine.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/writing.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/stroke-writer.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/tocfl-exam.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/radicals.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/dict-lookup.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/measure-words.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/shadowing.js?v=3.1.8', BASE_SCOPE).href,
+  new URL('static/js/modules/dictation.js?v=3.1.8', BASE_SCOPE).href,
   new URL('dict/radicals.json', BASE_SCOPE).href,
   new URL('dict/char_decomp.json', BASE_SCOPE).href,
   new URL('dict/measure_words.json', BASE_SCOPE).href,

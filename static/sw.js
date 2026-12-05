@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.0.104';
-const API_CACHE_NAME = 'hanzi-api-v3.0.104';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.104';
+const CACHE_NAME = 'hanzi-pwa-v3.0.105';
+const API_CACHE_NAME = 'hanzi-api-v3.0.105';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.0.105';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
   ? self.registration.scope
@@ -34,7 +34,7 @@ const PRECACHE_ASSETS = [
   new URL('static/js/modules/stroke-writer.js?v=3.0.104', BASE_SCOPE).href,
   new URL('static/js/modules/tocfl-exam.js?v=3.0.104', BASE_SCOPE).href,
   new URL('static/js/modules/radicals.js?v=3.0.104', BASE_SCOPE).href,
-  new URL('static/js/modules/dict-lookup.js?v=3.0.104', BASE_SCOPE).href,
+  new URL('static/js/modules/dict-lookup.js?v=3.0.105', BASE_SCOPE).href,
   new URL('static/js/modules/measure-words.js?v=3.0.104', BASE_SCOPE).href,
   new URL('static/js/modules/shadowing.js?v=3.0.104', BASE_SCOPE).href,
   new URL('static/js/modules/dictation.js?v=3.0.104', BASE_SCOPE).href,

@@ -3,13 +3,34 @@ let dictDebounceTimer = null;
 let dictDropdownEntries = [];
 let dictDropdownActiveIdx = -1;
 
+const DICT_SEARCH_DEBOUNCE_MS = 140;
+const _dictSearchCache = new Map();
+const _dictDetailCache = new Map();
+const _dictDetailInflight = new Map();
+function _dictLruGet(map, key) {
+    if (!map.has(key)) return undefined;
+    const val = map.get(key);
+    map.delete(key);
+    map.set(key, val);
+    return val;
+}
+function _dictLruSet(map, key, val, limit) {
+    if (map.has(key)) map.delete(key);
+    map.set(key, val);
+    if (map.size > limit) map.delete(map.keys().next().value);
+}
+
 function dictLookupDebounced() {
     const inp = document.getElementById('dict-search-input');
     const btn = document.getElementById('dict-lookup-clear');
-    if (btn && inp) btn.classList.toggle('hidden', !inp.value.trim());
+    const q = inp ? inp.value.trim() : '';
+    if (btn && inp) btn.classList.toggle('hidden', !q);
     clearTimeout(dictDebounceTimer);
-    // 280ms: đủ nhanh cho tra cứu tức thì nhưng giảm request thừa khi gõ Telex tiếng Việt
-    dictDebounceTimer = setTimeout(dictSearchDropdownRun, 280);
+    if (q && _dictSearchCache.has(q.toLowerCase())) {
+        dictSearchDropdownRun();
+        return;
+    }
+    dictDebounceTimer = setTimeout(dictSearchDropdownRun, DICT_SEARCH_DEBOUNCE_MS);
 }
 
 function dictLookupClearInput() {
@@ -249,36 +270,37 @@ function dictOfflineDetailByHanzi(hanzi) {
     return dictOfflineBuildDetail(byHanzi.get(String(hanzi || '').trim()));
 }
 
-// Token ngắn hạn cho các request tra cứu từ điển (chống cào). Cache lại và chỉ xin token
-// mới khi hết hạn (server TTL 120s, xin lại sau mỗi 100s để có biên an toàn).
-let _dictToken = null, _dictTokenAt = 0;
-async function dictGetToken() {
-    if (_dictToken && (Date.now() - _dictTokenAt) < 100000) return _dictToken;
-    try {
-        const res = await fetch('/api.php?action=dict_search_token');
-        if (res.ok) {
-            const json = await res.json();
-            if (json && json.token) {
-                _dictToken = { ts: json.ts, token: json.token };
-                _dictTokenAt = Date.now();
-                return _dictToken;
-            }
-        }
-        return { ts: Math.floor(Date.now() / 1000), token: '' };
-    } catch (e) {
-        return { ts: Math.floor(Date.now() / 1000), token: '' };
-    }
-}
-async function dictAuthedFetch(url, signal) {
+// Gọi thẳng endpoint tra cứu (server không yêu cầu token riêng, bỏ 1 round-trip thừa)
+function dictAuthedFetch(url, signal) {
     const opts = signal ? { referrerPolicy: 'same-origin', signal } : { referrerPolicy: 'same-origin' };
-    try {
-        const t = await dictGetToken();
-        const sep = url.includes('?') ? '&' : '?';
-        return fetch(`${url}${sep}ts=${t?.ts || ''}&token=${t?.token || ''}`, opts);
-    } catch (e) {
-        if (e && e.name === 'AbortError') throw e;
-        return fetch(url, opts);
-    }
+    return fetch(url, opts);
+}
+
+function dictFetchDetailCached(dictId) {
+    const key = `id:${dictId}`;
+    const hit = _dictLruGet(_dictDetailCache, key);
+    if (hit) return Promise.resolve(hit);
+    if (_dictDetailInflight.has(key)) return _dictDetailInflight.get(key);
+    const req = dictAuthedFetch(`/api.php?action=dict_lookup_detail&dict_id=${encodeURIComponent(dictId)}`)
+        .then(res => (res.ok ? res.json() : null))
+        .then(json => {
+            const d = (json && json.data) ? json.data : null;
+            if (d) {
+                _dictLruSet(_dictDetailCache, key, d, 80);
+                if (d.hanzi) _dictLruSet(_dictDetailCache, `hz:${String(d.hanzi).trim().toLowerCase()}`, d, 80);
+            }
+            return d;
+        })
+        .catch(() => null)
+        .finally(() => _dictDetailInflight.delete(key));
+    _dictDetailInflight.set(key, req);
+    return req;
+}
+
+function dictPrefetchDetail(dictId) {
+    const id = Number(dictId);
+    if (!id || id <= 0 || dictIsOffline()) return;
+    dictFetchDetailCached(id);
 }
 
 let _dictSearchCtrl = null;
@@ -290,27 +312,33 @@ async function dictSearchDropdownRun(forceOpenFirst) {
         dictCloseDropdown();
         return;
     }
-    if (_dictSearchCtrl) _dictSearchCtrl.abort();
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    _dictSearchCtrl = ctrl;
+    const qKey = q.toLowerCase();
     let json = null;
-    try {
-        if (dictIsOffline()) {
-            json = dictOfflineSearch(q);
-        } else {
+    if (dictIsOffline()) {
+        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
+        json = dictOfflineSearch(q);
+    } else if (_dictSearchCache.has(qKey)) {
+        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
+        json = _dictLruGet(_dictSearchCache, qKey);
+    } else {
+        if (_dictSearchCtrl) _dictSearchCtrl.abort();
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        _dictSearchCtrl = ctrl;
+        try {
             const res = await dictAuthedFetch(`/api.php?action=dict_lookup_search&q=${encodeURIComponent(q)}`, ctrl ? ctrl.signal : undefined);
             if (!res.ok) {
                 json = dictOfflineSearch(q);
             } else {
                 json = await res.json();
                 if (json && json.error === 'offline') json = dictOfflineSearch(q);
+                else if (json && json.success) _dictLruSet(_dictSearchCache, qKey, json, 120);
             }
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+            json = dictOfflineSearch(q);
         }
-    } catch (e) {
-        if (e && e.name === 'AbortError') return;
-        json = dictOfflineSearch(q);
+        if (_dictSearchCtrl !== ctrl) return;
     }
-    if (_dictSearchCtrl !== ctrl) return;
     if (!json) { dictCloseDropdown(); return; }
     const entries = (json.data || []).slice(0, 10);
     dictDropdownEntries = entries;
@@ -324,7 +352,7 @@ async function dictSearchDropdownRun(forceOpenFirst) {
     }
     dd.innerHTML = entries.map((e, i) => {
         const firstVi = e.first_meaning_vi || '';
-        return `<div class="dict-dd-item" data-idx="${i}" onclick="dictLookupOpenDetail(${e.dict_id})">
+        return `<div class="dict-dd-item" data-idx="${i}" onmouseenter="dictPrefetchDetail(${e.dict_id})" onpointerdown="dictPrefetchDetail(${e.dict_id})" onclick="dictLookupOpenDetail(${e.dict_id})">
             <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
             <span class="min-w-0 flex-1">
                 <span class="block text-xs font-bold text-slate-500">${dictHighlightQuery(e.pinyin || '', q)}</span>
@@ -349,22 +377,12 @@ async function dictLookupOpenDetail(dictId, updateUrl) {
     document.getElementById('dict-lookup-empty').classList.add('hidden');
     const box = document.getElementById('dict-lookup-detail');
     box.classList.remove('hidden');
-    box.innerHTML = '<div class="text-center text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>';
-    let entryData = null;
-    try {
-        if (dictIsOffline()) {
-            entryData = dictOfflineDetailById(Number(dictId));
-        } else {
-            const res = await dictAuthedFetch(`/api.php?action=dict_lookup_detail&dict_id=${dictId}`);
-            if (res.ok) {
-                const json = await res.json();
-                entryData = (json && json.data) ? json.data : dictOfflineDetailById(Number(dictId));
-            } else {
-                entryData = dictOfflineDetailById(Number(dictId));
-            }
-        }
-    } catch (e) {
-        entryData = dictOfflineDetailById(Number(dictId));
+    let entryData = dictIsOffline()
+        ? dictOfflineDetailById(Number(dictId))
+        : _dictLruGet(_dictDetailCache, `id:${dictId}`);
+    if (!entryData) {
+        box.innerHTML = '<div class="text-center text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>';
+        entryData = await dictFetchDetailCached(dictId) || dictOfflineDetailById(Number(dictId));
     }
     if (mySeq !== _dictDetailSeq) return;
     if (entryData) {
@@ -843,26 +861,32 @@ async function dictLookupOpenByHanzi(hanzi) {
     dictCloseDropdown();
     const emptyBox = document.getElementById('dict-lookup-empty');
     if (emptyBox) emptyBox.classList.add('hidden');
-    const box = document.getElementById('dict-lookup-detail');
-    if (box) {
-        box.classList.remove('hidden');
-        box.innerHTML = '<div class="text-center text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>';
-    }
-    let entryData = null;
-    try {
-        if (dictIsOffline()) {
-            entryData = dictOfflineDetailByHanzi(hanzi);
-        } else {
+    const hzKey = `hz:${String(hanzi || '').trim().toLowerCase()}`;
+    let entryData = dictIsOffline()
+        ? dictOfflineDetailByHanzi(hanzi)
+        : _dictLruGet(_dictDetailCache, hzKey);
+    if (!entryData) {
+        if (box) {
+            box.classList.remove('hidden');
+            box.innerHTML = '<div class="text-center text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>';
+        }
+        try {
             const res = await dictAuthedFetch(`/api.php?action=dict_lookup_detail&hanzi=${encodeURIComponent(hanzi)}`);
             if (res.ok) {
                 const json = await res.json();
                 entryData = (json && json.success && json.data) ? json.data : dictOfflineDetailByHanzi(hanzi);
+                if (json && json.success && json.data) {
+                    _dictLruSet(_dictDetailCache, hzKey, entryData, 80);
+                    if (entryData.dict_id) _dictLruSet(_dictDetailCache, `id:${entryData.dict_id}`, entryData, 80);
+                }
             } else {
                 entryData = dictOfflineDetailByHanzi(hanzi);
             }
+        } catch (e) {
+            entryData = dictOfflineDetailByHanzi(hanzi);
         }
-    } catch (e) {
-        entryData = dictOfflineDetailByHanzi(hanzi);
+    } else if (box) {
+        box.classList.remove('hidden');
     }
     if (mySeq !== _dictDetailSeq) return;
     if (entryData) {
@@ -974,13 +998,18 @@ function dashDictSearchDebounced(inputId, dropdownId, clearBtnId) {
     inputId = inputId || 'dash-dict-search'; dropdownId = dropdownId || 'dash-dict-dropdown';
     const inp = document.getElementById(inputId);
     const btn = clearBtnId ? document.getElementById(clearBtnId) : (inp ? inp.parentElement?.querySelector('[id$="-clear"]') : null);
+    const q = inp && inp.value ? inp.value.trim() : '';
     if (btn && inp) {
-        const hasVal = Boolean(inp.value && inp.value.trim().length > 0);
+        const hasVal = q.length > 0;
         btn.classList.toggle('hidden', !hasVal);
         btn.style.display = hasVal ? 'flex' : 'none';
     }
     clearTimeout(dictQuickSearchTimers[inputId]);
-    dictQuickSearchTimers[inputId] = setTimeout(() => dashDictSearchRun(inputId, dropdownId), 280);
+    if (q && _dictSearchCache.has(q.toLowerCase())) {
+        dashDictSearchRun(inputId, dropdownId);
+        return;
+    }
+    dictQuickSearchTimers[inputId] = setTimeout(() => dashDictSearchRun(inputId, dropdownId), DICT_SEARCH_DEBOUNCE_MS);
 }
 function dashDictClearInput(inputId, dropdownId, clearBtnId) {
     const inp = document.getElementById(inputId);
@@ -1019,8 +1048,6 @@ function dashDictSearchEnter(inputId, dropdownId) {
     const firstBtn = dd.querySelector('button');
     if (firstBtn) firstBtn.click();
 }
-const _dashDictCache = new Map();
-
 async function dashDictSearchRun(inputId, dropdownId) {
     inputId = inputId || 'dash-dict-search'; dropdownId = dropdownId || 'dash-dict-dropdown';
     const input = document.getElementById(inputId);
@@ -1031,6 +1058,7 @@ async function dashDictSearchRun(inputId, dropdownId) {
         if (_dashDictCtrls[inputId]) { _dashDictCtrls[inputId].abort(); delete _dashDictCtrls[inputId]; }
         dd.classList.add('hidden'); dd.innerHTML = ''; return;
     }
+    const qKey = q.toLowerCase();
 
     function renderDashResults(json) {
         const entries = (json.data || []).slice(0, 10);
@@ -1041,7 +1069,7 @@ async function dashDictSearchRun(inputId, dropdownId) {
         } else {
             dd.innerHTML = entries.map(e => {
                 const firstVi = e.first_meaning_vi || '';
-                return `<button type="button" onclick="dashDictSearchPick(${e.dict_id},'${dropdownId}')"
+                return `<button type="button" onmouseenter="dictPrefetchDetail(${e.dict_id})" onpointerdown="dictPrefetchDetail(${e.dict_id})" onclick="dashDictSearchPick(${e.dict_id},'${dropdownId}')"
                     class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 border-b border-slate-100 last:border-b-0">
                     <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
                     <span class="min-w-0 flex-1">
@@ -1060,9 +1088,9 @@ async function dashDictSearchRun(inputId, dropdownId) {
         return;
     }
 
-    if (_dashDictCache.has(q)) {
+    if (_dictSearchCache.has(qKey)) {
         if (_dashDictCtrls[inputId]) { _dashDictCtrls[inputId].abort(); delete _dashDictCtrls[inputId]; }
-        renderDashResults(_dashDictCache.get(q));
+        renderDashResults(_dictLruGet(_dictSearchCache, qKey));
         return;
     }
 
@@ -1083,11 +1111,7 @@ async function dashDictSearchRun(inputId, dropdownId) {
             renderDashResults(dictOfflineSearch(q));
             return;
         }
-        _dashDictCache.set(q, json);
-        if (_dashDictCache.size > 80) {
-            const firstK = _dashDictCache.keys().next().value;
-            _dashDictCache.delete(firstK);
-        }
+        if (json && json.success) _dictLruSet(_dictSearchCache, qKey, json, 120);
         renderDashResults(json);
     } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -1095,10 +1119,11 @@ async function dashDictSearchRun(inputId, dropdownId) {
     }
 }
 function dashDictSearchPick(dictId, dropdownId) {
+    dictPrefetchDetail(dictId);
     dashDictSearchClose(dropdownId);
     if (typeof closeAllSearch === 'function') closeAllSearch();
     if (typeof switchTab === 'function') switchTab('dict-lookup');
-    setTimeout(() => window.dispatchEvent(new CustomEvent('dict-lookup-open', { detail: { dict_id: dictId } })), 150);
+    dictLookupOpenDetail(dictId);
 }
 
 // Ô search Header: gọi hàm toàn cục hoặc đồng bộ nếu chưa định nghĩa

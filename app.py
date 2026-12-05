@@ -11,6 +11,7 @@ import subprocess
 import gzip
 import mimetypes
 import threading
+from collections import OrderedDict
 try:
     import fcntl
 except ImportError:
@@ -321,24 +322,34 @@ for w in ALL_VOCAB:
     core_meanings_clean = [remove_vn_tones(m) for m in core_meanings]
     first_core_clean = remove_vn_tones(first_core)
 
+    hz_l = hz.lower()
+    simp_l = (simp or hz).lower()
     item = {
         "dict_id": did,
         "vocab_id": w.get("vocab_id") or did,
         "hanzi": hz,
         "hanzi_simplified": simp if simp != hz else None,
+        "hz_l": hz_l,
+        "simp_l": simp_l,
+        "norm_hz_l": norm_hz(hz_l),
+        "norm_base": hz_l.split("/")[0].strip(),
+        "hz_len": len(hz_l),
         "variants": hz_vars,
         "simp_variants": [to_simplified(v).lower() for v in hz_vars],
         "norm_variants": [norm_hz(v).lower() for v in hz_vars],
         "pinyin": py,
+        "py_l": py.lower(),
         "pinyin_clean": clean_pinyin_search(py),
         "pinyin_syllables": [clean_pinyin_search(s) for s in re.split(r'[\s\-]+', py) if s],
         "definition": defn,
+        "defn_l": defn.lower(),
         "first_meaning_vi": first_vi,
         "first_meaning_vi_clean": remove_vn_tones(first_vi).lower(),
         "core_meanings": core_meanings,
         "core_meanings_clean": core_meanings_clean,
         "first_core": first_core,
         "first_core_clean": first_core_clean,
+        "first_core_len": len(first_core or hz_l),
         "vn_clean": remove_vn_tones(defn),
         "radical": cm.get("radical") if len(hz) == 1 else None,
         "stroke_count": cm.get("stroke_count") if len(hz) == 1 else None,
@@ -976,6 +987,41 @@ def _bump_shadowing_count(vid):
 DICT_CACHE_DIR = os.path.join(DATA_DIR, "dict_cache")
 os.makedirs(DICT_CACHE_DIR, exist_ok=True)
 
+_DICT_MEM_LOCK = threading.Lock()
+_DICT_SEARCH_CACHE = OrderedDict()
+_DICT_DETAIL_MEMO = OrderedDict()
+_REMOTE_DICT_TOKEN = {"ts": 0, "token": "", "at": 0.0}
+
+def _dict_lru_get(cache, key):
+    with _DICT_MEM_LOCK:
+        val = cache.get(key)
+        if val is not None:
+            cache.move_to_end(key)
+        return val
+
+def _dict_lru_set(cache, key, val, limit=512):
+    with _DICT_MEM_LOCK:
+        cache[key] = val
+        cache.move_to_end(key)
+        while len(cache) > limit:
+            cache.popitem(last=False)
+
+def _get_remote_dict_token():
+    now = time.time()
+    with _DICT_MEM_LOCK:
+        if _REMOTE_DICT_TOKEN["token"] and (now - _REMOTE_DICT_TOKEN["at"]) < 90:
+            return _REMOTE_DICT_TOKEN["ts"], _REMOTE_DICT_TOKEN["token"]
+    req_t = urllib.request.Request("https://zh.taiwandiary.vn/api.php?action=dict_search_token", headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Referer": "https://zh.taiwandiary.vn/"
+    })
+    resp_t = urllib.request.urlopen(req_t, timeout=4)
+    t_json = json.loads(resp_t.read().decode("utf-8"))
+    ts, token = t_json["ts"], t_json["token"]
+    with _DICT_MEM_LOCK:
+        _REMOTE_DICT_TOKEN.update({"ts": ts, "token": token, "at": time.time()})
+    return ts, token
+
 def get_rich_dict_detail(did, hanzi=None):
     raw_did = str(did).strip() if did is not None else ""
     safe_did = raw_did if re.fullmatch(r"[a-zA-Z0-9_-]+", raw_did) else ""
@@ -991,6 +1037,12 @@ def get_rich_dict_detail(did, hanzi=None):
         if matched_dict and matched_dict.get("dict_id") is not None:
             safe_did = str(matched_dict["dict_id"]).strip()
 
+    memo_key = f"id:{safe_did}" if safe_did else (f"hz:{hanzi.strip().lower()}" if hanzi else "")
+    if memo_key:
+        memo_hit = _dict_lru_get(_DICT_DETAIL_MEMO, memo_key)
+        if memo_hit is not None:
+            return memo_hit
+
     cache_file = os.path.join(DICT_CACHE_DIR, f"{safe_did}.json") if safe_did else None
     data = None
     if cache_file and os.path.exists(cache_file):
@@ -1002,13 +1054,7 @@ def get_rich_dict_detail(did, hanzi=None):
 
     if not data and safe_did and _check_proxy_rate_limit("dict_detail", limit=60, window=60):
         try:
-            req_t = urllib.request.Request("https://zh.taiwandiary.vn/api.php?action=dict_search_token", headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Referer": "https://zh.taiwandiary.vn/"
-            })
-            resp_t = urllib.request.urlopen(req_t, timeout=4)
-            t_json = json.loads(resp_t.read().decode("utf-8"))
-            ts, token = t_json["ts"], t_json["token"]
+            ts, token = _get_remote_dict_token()
 
             url = f"https://zh.taiwandiary.vn/api.php?action=dict_lookup_detail&dict_id={safe_did}&ts={ts}&token={token}"
             req = urllib.request.Request(url, headers={
@@ -1027,12 +1073,10 @@ def get_rich_dict_detail(did, hanzi=None):
     if not data:
         word = None
         if safe_did:
-            word = next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == safe_did), None)
+            word = DICT_BY_ID.get(safe_did) or next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == safe_did), None)
         if not word and hanzi:
             hz_l = hanzi.strip().lower()
-            word = next((w for w in ALL_VOCAB if (w.get("hanzi") or "").lower() == hz_l), None)
-            if not word:
-                word = DICT_BY_HANZI.get(hz_l) or DICT_BY_HANZI.get(to_traditional(hz_l).lower())
+            word = DICT_BY_HANZI.get(hz_l) or DICT_BY_HANZI.get(to_traditional(hz_l).lower()) or next((w for w in ALL_VOCAB if (w.get("hanzi") or "").lower() == hz_l), None)
         if word:
             data = dict(word)
             raw_examples = data.get("examples") or []
@@ -1142,6 +1186,8 @@ def get_rich_dict_detail(did, hanzi=None):
                         })
                 related_words.sort(key=lambda r: (len(r["hanzi"]), r["hanzi"]))
             data["related"] = related_words[:30]
+        if memo_key:
+            _dict_lru_set(_DICT_DETAIL_MEMO, memo_key, data, limit=512)
 
     return data
 
@@ -1795,6 +1841,10 @@ def api_php():
             return jsonify({"success": False, "data": [], "message": "Query too long (max 500 chars)"}), 400
         
         q_raw = q.lower()
+        cached_search = _dict_lru_get(_DICT_SEARCH_CACHE, q_raw)
+        if cached_search is not None:
+            return jsonify(cached_search)
+
         is_vn = bool(VN_DIACRITICS_RE.search(q_raw))
         q_trad = to_traditional(q_raw)
         q_simp = to_simplified(q_raw)
@@ -1803,94 +1853,82 @@ def api_php():
         q_norm = norm_hz(q_raw)
         q_raw_word_re = re.compile(r"\b" + re.escape(q_raw) + r"\b") if is_vn else None
         q_vn_word_re = re.compile(r"\b" + re.escape(q_vn) + r"\b") if not is_vn else None
-        
+
         matches = []
         for item in DICT_INDEX:
             score = 999
-            hz = item["hanzi"].lower()
-            simp = (item["hanzi_simplified"] or hz).lower()
-            py = item["pinyin"].lower()
+            hz = item["hz_l"]
+            simp = item["simp_l"]
+            py = item["py_l"]
             py_c = item["pinyin_clean"]
-            defn = item["definition"].lower()
+            defn = item["defn_l"]
             defn_c = item["vn_clean"]
-            first_vi = (item.get("first_meaning_vi") or "").lower()
-            first_vi_c = item.get("first_meaning_vi_clean") or remove_vn_tones(first_vi)
-            variants = item.get("variants") or [hz]
-            simp_variants = item.get("simp_variants") or [simp]
-            norm_variants = item.get("norm_variants") or [norm_hz(hz)]
-            
+            variants = item["variants"] or [hz]
+            simp_variants = item["simp_variants"] or [simp]
+            norm_variants = item["norm_variants"] or [item["norm_hz_l"]]
+
             # 1. Exact Hanzi match (Traditional, Simplified, variants, normalized 台/臺)
             if (q_raw in variants or q_trad in variants or q_simp in simp_variants or
                 q_norm in norm_variants or hz == q_raw or simp == q_raw or hz == q_trad or
-                norm_hz(hz) == q_norm):
+                item["norm_hz_l"] == q_norm):
                 score = 0
             # 2. Hanzi starts with
             elif (hz.startswith(q_raw) or simp.startswith(q_raw) or hz.startswith(q_trad) or
                   any(v.startswith(q_raw) or v.startswith(q_trad) for v in variants)):
-                score = 10 + len(hz)
+                score = 10 + item["hz_len"]
             # 3. Hanzi contains
             elif q_raw in hz or q_raw in simp or q_trad in hz or any(q_raw in v for v in variants):
-                score = 20 + len(hz)
+                score = 20 + item["hz_len"]
             else:
-                core_list = item.get("core_meanings", [])
-                first_c = item.get("first_core", "")
-                core_list_c = item.get("core_meanings_clean", [])
-                first_c_clean = item.get("first_core_clean", "")
-
                 if is_vn:
-                    # Explicit Vietnamese with diacritics: prioritize semantic definition match
-                    # Level 1: Nghĩa cốt lõi trùng khớp hoàn toàn (e.g. 'tuần' -> 禮拜, 星期, 週)
-                    if any(m == q_raw for m in core_list) or first_c == q_raw:
-                        score = 1
-                    # Level 2: Nghĩa cốt lõi bắt đầu bằng 'query ' (e.g. 'tuần sau', 'tuần lễ')
-                    elif any(m.startswith(q_raw + " ") for m in core_list):
-                        score = 4
-                    # Level 3: Nghĩa cốt lõi kết thúc bằng ' query' (e.g. 'cuối tuần')
-                    elif any(m.endswith(" " + q_raw) for m in core_list):
-                        score = 5
-                    # Level 4: Khớp từ trọn vẹn trong các nghĩa cốt lõi
-                    elif any(q_raw_word_re.search(m) for m in core_list):
-                        score = 8
-                    # Level 5: Khớp từ trọn vẹn trong toàn bộ phần dịch nghĩa
-                    elif q_raw_word_re.search(defn):
-                        score = 15
-                    elif q_raw in defn:
-                        score = 25
+                    # Bỏ qua sớm phần lớn mục từ bằng phép kiểm tra chuỗi C trước khi chạy regex/vòng lặp
+                    if q_raw in defn or "(" in defn or "[" in defn:
+                        core_list = item["core_meanings"]
+                        first_c = item["first_core"]
+                        if first_c == q_raw or any(m == q_raw for m in core_list):
+                            score = 1
+                        elif any(m.startswith(q_raw + " ") for m in core_list):
+                            score = 4
+                        elif any(m.endswith(" " + q_raw) for m in core_list):
+                            score = 5
+                        elif any(q_raw_word_re.search(m) for m in core_list):
+                            score = 8
+                        elif q_raw in defn and q_raw_word_re.search(defn):
+                            score = 15
+                        elif q_raw in defn:
+                            score = 25
                 else:
-                    # Unaccented or Pinyin: balanced scoring
-                    # Level 1: Pinyin trùng khớp hoàn toàn
-                    if py == q_raw or (q_py and py_c == q_py):
-                        score = 2
-                    # Level 2: Nghĩa không dấu trùng khớp hoàn toàn (e.g. 'tuan' -> 禮拜, 星期, 週)
-                    elif any(m == q_vn for m in core_list_c) or first_c_clean == q_vn:
-                        score = 3
-                    # Level 3: Pinyin bắt đầu bằng cụm tìm kiếm
-                    elif q_py and len(q_py) >= 2 and py_c.startswith(q_py):
-                        score = 6 + len(py_c)
-                    # Level 4: Nghĩa không dấu bắt đầu bằng 'tuan '
-                    elif any(m.startswith(q_vn + " ") for m in core_list_c):
-                        score = 7
-                    # Level 5: Nghĩa không dấu kết thúc bằng ' tuan'
-                    elif any(m.endswith(" " + q_vn) for m in core_list_c):
-                        score = 8
-                    # Level 6: Khớp từ trọn vẹn trong nghĩa không dấu
-                    elif any(q_vn_word_re.search(m) for m in core_list_c):
-                        score = 11
-                    elif q_py and len(q_py) >= 2 and any(s.startswith(q_py) for s in item.get("pinyin_syllables", [])):
-                        score = 16 + len(py_c)
-                    elif q_vn_word_re.search(defn_c):
-                        score = 20
-                    elif q_vn in defn_c:
-                        score = 30
-            
+                    has_py_sub = bool(q_py and q_py in py_c)
+                    has_vn_sub = bool(q_vn in defn_c or "(" in defn or "[" in defn)
+                    if has_py_sub or has_vn_sub:
+                        core_list_c = item["core_meanings_clean"]
+                        first_c_clean = item["first_core_clean"]
+                        if py == q_raw or (q_py and py_c == q_py):
+                            score = 2
+                        elif has_vn_sub and (first_c_clean == q_vn or any(m == q_vn for m in core_list_c)):
+                            score = 3
+                        elif has_py_sub and len(q_py) >= 2 and py_c.startswith(q_py):
+                            score = 6 + len(py_c)
+                        elif has_vn_sub and any(m.startswith(q_vn + " ") for m in core_list_c):
+                            score = 7
+                        elif has_vn_sub and any(m.endswith(" " + q_vn) for m in core_list_c):
+                            score = 8
+                        elif has_vn_sub and any(q_vn_word_re.search(m) for m in core_list_c):
+                            score = 11
+                        elif has_py_sub and len(q_py) >= 2 and any(s.startswith(q_py) for s in item["pinyin_syllables"]):
+                            score = 16 + len(py_c)
+                        elif q_vn in defn_c and q_vn_word_re.search(defn_c):
+                            score = 20
+                        elif q_vn in defn_c:
+                            score = 30
+
             if score < 999:
-                norm_base = hz.split("/")[0].strip()
                 band = item["tocfl_band"] or 99
                 # Ưu tiên: Điểm khớp (score) -> Cấp độ từ phổ biến (TOCFL Band 1-3 trước Band 5-6) -> Độ dài nghĩa ngắn gọn
-                matches.append((score, band, len(item.get("first_core") or hz), -item["ex_len"], len(hz), norm_base, item))
-                
+                matches.append((score, band, item["first_core_len"], -item["ex_len"], item["hz_len"], item["norm_base"], item))
+
         matches.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]))
-        
+
         # Deduplicate kết quả theo chữ Hán cơ bản (loại bỏ từ trùng lặp dạng 週末 và 週末/周末)
         dedup_items = []
         seen_base = set()
@@ -1902,7 +1940,7 @@ def api_php():
             dedup_items.append(m[6])
             if len(dedup_items) >= 20:
                 break
-        
+
         limit = 20
         top_items = dedup_items[:limit]
         res_data = []
@@ -1919,17 +1957,20 @@ def api_php():
                 "definition": it.get("definition") or it["first_meaning_vi"],
                 "hanzi_simplified": it["hanzi_simplified"]
             })
-            
+
         ai_trans = None
         if not res_data and (len(q) >= 2 or re.search(r'[\u4e00-\u9fff]', q)):
             if _check_proxy_rate_limit("dict_search_ai", limit=40, window=60):
                 ai_trans = auto_translate_bidirectional(q)
 
-        return jsonify({
+        payload = {
             "success": True,
             "data": res_data,
             "ai_translation": ai_trans
-        })
+        }
+        if res_data or ai_trans:
+            _dict_lru_set(_DICT_SEARCH_CACHE, q_raw, payload, limit=512)
+        return jsonify(payload)
     elif action in ("dict_lookup_detail", "get_vocab_detail"):
         did = request.args.get("dict_id") or request.args.get("vocab_id") or request.args.get("id")
         hanzi = (request.args.get("q") or request.args.get("hanzi") or "").strip()

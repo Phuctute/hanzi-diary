@@ -128,11 +128,14 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
                     const hlSentence = typeof window.highlightVocabInExample === 'function'
                         ? window.highlightVocabInExample(parsedEx.sentence, v.hanzi)
                         : parsedEx.sentence;
+                    const hlPinyin = typeof window.highlightPinyinInExample === 'function'
+                        ? window.highlightPinyinInExample(ex.examples_pinyin, v.pinyin)
+                        : ex.examples_pinyin;
                     return `<div class="flex items-start justify-between gap-3 sm:gap-4 bg-slate-50/60 p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-100 mb-2 sm:mb-3 last:mb-0">
                             <div class="min-w-0 flex-1">
                                 ${roleRow}
                                 <div class="text-lg sm:text-2xl font-black font-tc text-slate-800 mb-1.5 sm:mb-2 leading-snug tracking-wide">${hlSentence}</div>
-                                <div class="text-xs sm:text-sm text-primary mt-1 sm:mt-1.5 mb-1 font-bold tracking-wide text-pretty">${ex.examples_pinyin}</div>
+                                <div class="text-xs sm:text-sm text-primary mt-1 sm:mt-1.5 mb-1 font-bold tracking-wide text-pretty">${hlPinyin}</div>
                                 <div class="text-xs sm:text-sm text-slate-600 font-medium text-pretty">${ex.examples_translation}</div>
                             </div>
                             <button aria-label="Nghe câu ví dụ" class="bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white transition-colors w-8 h-8 sm:w-10 sm:h-10 rounded-full shrink-0 mt-0.5 sm:mt-1 flex items-center justify-center outline-none border-0 shadow-sm" data-text="${encodeURIComponent(safeTextEx)}" onpointerenter="if(typeof preloadAudio==='function')preloadAudio(ttsLocalPath(decodeURIComponent(this.getAttribute('data-text'))))" onclick="playTTS(this.getAttribute('data-text'), event)" title="Nghe câu ví dụ">
@@ -3305,6 +3308,101 @@ function calculateTOCFL() {
                 if (m.index === re.lastIndex) re.lastIndex++;
             }
             if (last < src.length) out += renderSeg(src.slice(last));
+            return out;
+        };
+
+        window.highlightPinyinInExample = function highlightPinyinInExample(exPinyin, targetPinyin) {
+            if (!exPinyin) return '';
+            const src = String(exPinyin);
+            const escHtml = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            if (!targetPinyin) return escHtml(src);
+            const V = 'aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ';
+            const sylRe = new RegExp(`(?:ch|sh|zh|[bpmfdtnlgkhjqxrzcsyw])?[${V}]+(?:ng(?![${V}])|n(?![${V}]|g)|r(?![${V}]))?`, 'gi');
+            const wordRe = new RegExp(`[a-zA-Z${V}]+`, 'g');
+            const stripTone = (s) => s.toLowerCase().replace(/ü/g, 'v').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const splitSyls = (s) => {
+                const out = [];
+                sylRe.lastIndex = 0;
+                let m, joined = '';
+                while ((m = sylRe.exec(s)) !== null) {
+                    out.push({ start: m.index, end: m.index + m[0].length, exact: m[0].toLowerCase().replace(/ü/g, 'v'), nt: stripTone(m[0]) });
+                    joined += m[0];
+                }
+                return joined === s && out.length ? out : null;
+            };
+            const variants = [];
+            String(targetPinyin).split(/[,/／|()（）\[\]….~～—]+/).forEach(part => {
+                const clean = part.trim();
+                if (!clean) return;
+                const syls = [];
+                let ok = true, wm;
+                wordRe.lastIndex = 0;
+                while ((wm = wordRe.exec(clean)) !== null) {
+                    const parts = splitSyls(wm[0]);
+                    if (!parts) { ok = false; break; }
+                    syls.push(...parts);
+                }
+                if (ok && syls.length) {
+                    variants.push({ exact: syls.map(x => x.exact), nt: syls.map(x => x.nt) });
+                }
+            });
+            variants.sort((a, b) => b.exact.length - a.exact.length);
+            if (!variants.length) return escHtml(src);
+
+            const toks = [];
+            wordRe.lastIndex = 0;
+            let wm;
+            while ((wm = wordRe.exec(src)) !== null) {
+                const w = wm[0], w0 = wm.index;
+                const subs = splitSyls(w);
+                if (!subs) {
+                    toks.push({ start: w0, end: w0 + w.length, exact: w.toLowerCase().replace(/ü/g, 'v'), nt: stripTone(w), ws: true, we: true });
+                } else {
+                    subs.forEach((s, idx) => {
+                        toks.push({ start: w0 + s.start, end: w0 + s.end, exact: s.exact, nt: s.nt, ws: idx === 0, we: idx === subs.length - 1 });
+                    });
+                }
+            }
+            if (!toks.length) return escHtml(src);
+
+            const findRanges = (key, requireWordBound) => {
+                const ranges = [];
+                const used = new Array(toks.length).fill(false);
+                for (const v of variants) {
+                    const arr = v[key], k = arr.length;
+                    if (key === 'nt' && k < 2 && arr[0] !== 'yi' && arr[0] !== 'bu') continue;
+                    for (let i = 0; i <= toks.length - k; i++) {
+                        if (used.slice(i, i + k).some(Boolean)) continue;
+                        if (requireWordBound && (!toks[i].ws || !toks[i + k - 1].we)) continue;
+                        let eq = true;
+                        for (let j = 0; j < k; j++) {
+                            if (toks[i + j][key] !== arr[j]) { eq = false; break; }
+                        }
+                        if (eq) {
+                            for (let j = 0; j < k; j++) used[i + j] = true;
+                            ranges.push([toks[i].start, toks[i + k - 1].end]);
+                            i += k - 1;
+                        }
+                    }
+                }
+                return ranges;
+            };
+
+            let ranges = findRanges('exact', true);
+            if (!ranges.length) ranges = findRanges('exact', false);
+            if (!ranges.length) ranges = findRanges('nt', true);
+            if (!ranges.length) ranges = findRanges('nt', false);
+            if (!ranges.length) return escHtml(src);
+
+            ranges.sort((a, b) => a[0] - b[0]);
+            let out = '', last = 0;
+            for (const [s, e] of ranges) {
+                if (s < last) continue;
+                if (s > last) out += escHtml(src.slice(last, s));
+                out += `<mark class="ex-kw-hl">${escHtml(src.slice(s, e))}</mark>`;
+                last = e;
+            }
+            if (last < src.length) out += escHtml(src.slice(last));
             return out;
         };
 

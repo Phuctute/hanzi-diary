@@ -967,6 +967,9 @@ let fcSrsScope = 'lesson';
                 const interactiveSentence = typeof window.highlightVocabInExample === 'function'
                     ? window.highlightVocabInExample(parsedEx.sentence, v.hanzi, { interactiveChars: true })
                     : renderInteractiveFcSentence(parsedEx.sentence);
+                const hlPinyin = typeof window.highlightPinyinInExample === 'function'
+                    ? window.highlightPinyinInExample(ex.examples_pinyin, v.pinyin)
+                    : ex.examples_pinyin;
                 let uiHanzi = parsedEx.role ? `<span class="inline-block bg-primary/10 text-primary font-sans text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-md mr-1 sm:mr-2 align-middle border border-primary/20 select-none">[${parsedEx.role}]</span>${interactiveSentence}` : interactiveSentence;
                 const safeTextEx = ctxEscHtml(parsedEx.sentence).replace(/"/g, '&quot;');
                 return `
@@ -982,7 +985,7 @@ let fcSrsScope = 'lesson';
                             </button>
                         </div>
                     </div>
-                    <div class="text-primary font-bold text-xs sm:text-sm mb-1 select-text" style="user-select: text; -webkit-user-select: text;">${ex.examples_pinyin}</div>
+                    <div class="text-primary font-bold text-xs sm:text-sm mb-1 select-text" style="user-select: text; -webkit-user-select: text;">${hlPinyin}</div>
                     <div class="text-xs sm:text-sm text-slate-600 font-medium select-text" style="user-select: text; -webkit-user-select: text;">${ex.examples_translation}</div>
                 </div>`;
             };

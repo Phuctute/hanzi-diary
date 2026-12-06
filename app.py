@@ -1298,7 +1298,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.19",
+                "version": "3.1.20",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -2124,7 +2124,7 @@ def api_php():
         })
     elif action == "get_last_position":
         return jsonify({"success": True, "data": {"book_id": 1, "lesson_id": 1, "module": "flashcard"}})
-    elif action in ("save_last_position", "update_srs", "save_flashcard_progress", "save_quiz_progress", "record_activity", "daily_check_in"):
+    elif action in ("save_last_position", "update_srs", "save_flashcard_progress", "save_quiz_progress", "record_activity", "daily_check_in", "logout", "update_profile", "clear_quiz_progress"):
         return jsonify({"success": True, "message": "OK"})
     elif action == "get_srs_stats":
         return jsonify({
@@ -2430,27 +2430,26 @@ def api_tts():
 
 AUDIO_CACHE_DIR = os.path.join(DATA_DIR, "audio_cache")
 os.makedirs(AUDIO_CACHE_DIR, exist_ok=True)
-_SAFE_AUDIO_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.mp3$", re.IGNORECASE)
+_SAFE_AUDIO_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.(?:mp3|m4a)$", re.IGNORECASE)
 _SAFE_IMAGE_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\.(?:webp|png|jpg|jpeg)$", re.IGNORECASE)
 
-@app.route("/audio/<path:filepath>")
-def proxy_audio(filepath):
+def _serve_proxied_audio(filepath, cache_relpath, upstream_url):
     if ".." in filepath or filepath.startswith(("/", "\\", ".")) or not _SAFE_AUDIO_PATH_RE.fullmatch(filepath):
         return "Invalid path", 400
     base_dir = os.path.abspath(AUDIO_CACHE_DIR)
-    cache_path = os.path.abspath(os.path.join(base_dir, filepath))
+    cache_path = os.path.abspath(os.path.join(base_dir, cache_relpath))
     if os.path.commonpath([base_dir, cache_path]) != base_dir:
         return "Invalid path", 400
+    mime = "audio/mp4" if filepath.lower().endswith(".m4a") else "audio/mpeg"
     if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
-        resp = send_file(cache_path, mimetype="audio/mpeg")
+        resp = send_file(cache_path, mimetype=mime)
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return resp
 
     if not _check_proxy_rate_limit("audio_proxy", limit=60, window=60):
         return "Too Many Requests", 429
-    url = f"https://zh.taiwandiary.vn/audio/{filepath}"
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Referer": "https://zh.taiwandiary.vn/"})
+        req = urllib.request.Request(upstream_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Referer": "https://zh.taiwandiary.vn/"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             ct = resp.headers.get("Content-Type", "").lower()
             if "audio" not in ct and "octet-stream" not in ct:
@@ -2459,12 +2458,20 @@ def proxy_audio(filepath):
             if len(content) > 15 * 1024 * 1024:
                 return "File too large", 413
             saved = save_bytes_atomic(cache_path, content)
-        resp = send_file(cache_path, mimetype="audio/mpeg") if saved else Response(content, mimetype="audio/mpeg")
+        resp = send_file(cache_path, mimetype=mime) if saved else Response(content, mimetype=mime)
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return resp
     except Exception as e:
-        print(f"proxy_audio failed for {filepath}: {e}")
+        print(f"proxy_audio failed for {upstream_url}: {e}")
         return "Audio not found", 404
+
+@app.route("/audio/<path:filepath>")
+def proxy_audio(filepath):
+    return _serve_proxied_audio(filepath, filepath, f"https://zh.taiwandiary.vn/audio/{filepath}")
+
+@app.route("/baikhoa/<path:filepath>")
+def proxy_baikhoa_audio(filepath):
+    return _serve_proxied_audio(filepath, os.path.join("baikhoa", filepath), f"https://zh.taiwandiary.vn/baikhoa/{filepath}")
 
 IMAGE_CACHE_DIR = os.path.join(DATA_DIR, "image_cache")
 os.makedirs(IMAGE_CACHE_DIR, exist_ok=True)

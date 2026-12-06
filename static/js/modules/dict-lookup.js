@@ -861,6 +861,7 @@ async function dictLookupOpenByHanzi(hanzi) {
     dictCloseDropdown();
     const emptyBox = document.getElementById('dict-lookup-empty');
     if (emptyBox) emptyBox.classList.add('hidden');
+    const box = document.getElementById('dict-lookup-detail');
     const hzKey = `hz:${String(hanzi || '').trim().toLowerCase()}`;
     let entryData = dictIsOffline()
         ? dictOfflineDetailByHanzi(hanzi)

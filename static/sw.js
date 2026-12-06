@@ -1,6 +1,6 @@
-const CACHE_NAME = 'hanzi-pwa-v3.1.15';
-const API_CACHE_NAME = 'hanzi-api-v3.1.15';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.1.15';
+const CACHE_NAME = 'hanzi-pwa-v3.1.16';
+const API_CACHE_NAME = 'hanzi-api-v3.1.16';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.1.16';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
   ? self.registration.scope
@@ -9,39 +9,38 @@ const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.reg
     : '/');
 const PRECACHE_ASSETS = [
   BASE_SCOPE,
-  new URL('static/img/mainlogo.png?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/img/icon-splash.webp?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/img/icon-splash-dark.webp?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/img/icon-512.png?v=3.1.15', BASE_SCOPE).href,
+  new URL('static/img/mainlogo.png?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/img/icon-splash.webp?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/img/icon-splash-dark.webp?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/img/icon-512.png?v=3.1.16', BASE_SCOPE).href,
   new URL('static/img/icon-192.png', BASE_SCOPE).href,
   new URL('manifest.json', BASE_SCOPE).href,
   new URL('static/fonts/DFKai-SB.woff2', BASE_SCOPE).href,
-  new URL('static/css/tw.css?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/vendor/fontawesome/css/all.min.css?v=3.1.15', BASE_SCOPE).href,
+  new URL('static/css/tw.css?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/css/all.min.css?v=3.1.16', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-solid-900.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-regular-400.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-brands-400.woff2', BASE_SCOPE).href,
-  new URL('static/js/hanzi-writer.min.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/pinyin-pro.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/pinyin-overrides.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/chart.min.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/offline-store.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/opencc-full.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/vocab-notebook.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/grammar-hub.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/srs-engine.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/writing.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/stroke-writer.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/tocfl-exam.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/radicals.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/dict-lookup.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/measure-words.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/shadowing.js?v=3.1.15', BASE_SCOPE).href,
-  new URL('static/js/modules/dictation.js?v=3.1.15', BASE_SCOPE).href,
+  new URL('static/js/app-core.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/hanzi-writer.min.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/pinyin-pro.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/pinyin-overrides.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/chart.min.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/offline-store.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/vocab-notebook.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/grammar-hub.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/srs-engine.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/writing.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/stroke-writer.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/tocfl-exam.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/radicals.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/dict-lookup.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/measure-words.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/shadowing.js?v=3.1.16', BASE_SCOPE).href,
+  new URL('static/js/modules/dictation.js?v=3.1.16', BASE_SCOPE).href,
   new URL('dict/radicals.json', BASE_SCOPE).href,
   new URL('dict/char_decomp.json', BASE_SCOPE).href,
-  new URL('dict/measure_words.json', BASE_SCOPE).href,
-  new URL('static/img/splash-artwork-full.webp', BASE_SCOPE).href
+  new URL('dict/measure_words.json', BASE_SCOPE).href
 ];
 
 self.addEventListener('install', (event) => {
@@ -238,6 +237,13 @@ self.addEventListener('fetch', (event) => {
     p { font-size: 13px; color: #64748b; line-height: 1.6; margin: 0 0 20px 0; }
     button { background: #027AB3; color: #fff; border: none; border-radius: 14px; padding: 12px 24px; font-size: 14px; font-weight: 700; width: 100%; cursor: pointer; transition: all .2s; }
     button:active { transform: scale(0.97); }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0c0f1a; color: #f1f5f9; color-scheme: dark; }
+      .card { background: #141928; border-color: rgba(148,163,184,0.22); box-shadow: 0 16px 36px -8px rgba(0,0,0,0.6); }
+      h1 { color: #a5b4fc; }
+      p { color: #98a6bd; }
+      button { background: #4f46e5; }
+    }
   </style>
 </head>
 <body>

@@ -57,6 +57,7 @@ def main() -> None:
 
     for rel in [
         "templates/index.html",
+        "static/js/app-core.js",
         "sw.js",
         "static/js/offline-store.js",
         "static/manifest.json",

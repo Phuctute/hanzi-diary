@@ -36,6 +36,7 @@ from datetime import datetime, timedelta
 from flask import Flask, request, jsonify, render_template, send_from_directory, send_file, Response, redirect, make_response
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 604800
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -734,6 +735,8 @@ def add_cors_and_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if response.status_code == 200 and request.path.startswith("/static/") and (request.args.get("v") or request.args.get("_v")):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return response
 
 ALLOWED_DATA_EXTS = {".json", ".gz", ".webp", ".png", ".jpg", ".jpeg", ".txt", ".mp3"}
@@ -1295,7 +1298,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.15",
+                "version": "3.1.16",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,

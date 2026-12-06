@@ -1168,7 +1168,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.17') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.19') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1820,7 +1820,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.17') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.19') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -3971,7 +3971,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.17';
+            sc.src = 'static/js/opencc-full.js?v=3.1.19';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -5881,18 +5881,33 @@ function calculateTOCFL() {
             }
             return window.__curriculumsPromise.then(d => Array.isArray(d) ? d.slice() : d);
         };
+        // Cache 1 Promise duy nhất cho danh sách giáo trình (tránh gọi trùng khi tải trang)
+        window.getBooksCached = function () {
+            if (!window.__booksPromise) {
+                window.__booksPromise = fetch('/api.php?action=get_books')
+                    .then(r => {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.json();
+                    })
+                    .catch(err => {
+                        window.__booksPromise = null;
+                        throw err;
+                    });
+            }
+            return window.__booksPromise.then(d => Array.isArray(d) ? d.slice() : d);
+        };
         async function loadDashRoadmap() {
             const box = document.getElementById('dash-roadmap');
             if (!box) return;
             try {
                 let types = null, books = null;
                 try {
-                    const [typesData, bR] = await Promise.all([
+                    const [typesData, booksData] = await Promise.all([
                         window.getCurriculumsCached(),
-                        fetch('/api.php?action=get_books')
+                        window.getBooksCached()
                     ]);
                     types = typesData;
-                    books = await bR.json();
+                    books = booksData;
                 } catch (e1) {
                     const [tR2, bR2] = await Promise.all([
                         fetch('/api/curriculums'),
@@ -6370,12 +6385,10 @@ function calculateTOCFL() {
 
             try {
 
-                const [types, booksRes] = await Promise.all([
+                const [types, books] = await Promise.all([
                     window.getCurriculumsCached(),
-                    fetch('/api.php?action=get_books')
+                    window.getBooksCached()
                 ]);
-
-                const books = await booksRes.json();
 
                 const select = document.getElementById('select-book');
 
@@ -7199,7 +7212,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.17' : '/sw.js?v=3.1.17';
+                const swUrl = isGh ? 'sw.js?v=3.1.19' : '/sw.js?v=3.1.19';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

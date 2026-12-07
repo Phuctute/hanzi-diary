@@ -886,6 +886,12 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             '角色': 'jiǎo sè',
             '期待': 'qí dài',
             '期望': 'qí wàng',
+            '微妙': 'wéi miào',
+            '亞軍': 'yǎ jūn',
+            '情誼': 'qíng yí',
+            '發酵': 'fā jiào',
+            '高麗菜': 'gāo lì cài',
+            '下載': 'xià zǎi',
             '血淋淋': 'xiě līn līn',
             '混血': 'hùn xiě',
             '熟了': 'shóu le',
@@ -1175,7 +1181,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.22') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.23') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1827,7 +1833,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.22') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.23') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -3978,7 +3984,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.22';
+            sc.src = 'static/js/opencc-full.js?v=3.1.23';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -7219,7 +7225,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.22' : '/sw.js?v=3.1.22';
+                const swUrl = isGh ? 'sw.js?v=3.1.23' : '/sw.js?v=3.1.23';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

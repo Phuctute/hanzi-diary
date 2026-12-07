@@ -872,12 +872,22 @@ def serve_pwa_sounds(filename):
 _TTS_INFLIGHT_GUARD = threading.Lock()
 _TTS_INFLIGHT_LOCKS = {}
 
+_TTS_PRONUNCIATION_MAP = (
+    ("蚵仔煎", "鵝紫煎"),
+    ("蚵仔麵線", "鵝紫麵線"),
+    ("蚵仔", "鵝紫"),
+)
+
 def generate_tts_mp3(text):
     clean_text = text.strip()[:200]
     if not clean_text:
         return None
+    spoken_text = clean_text
+    for src, dst in _TTS_PRONUNCIATION_MAP:
+        if src in spoken_text:
+            spoken_text = spoken_text.replace(src, dst)
     import hashlib
-    h = hashlib.md5(clean_text.encode("utf-8")).hexdigest()
+    h = hashlib.md5(spoken_text.encode("utf-8")).hexdigest()
     cache_path = os.path.join(TTS_CACHE_DIR, f"{h}.mp3")
     if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0:
         return cache_path
@@ -903,7 +913,7 @@ def generate_tts_mp3(text):
                 if edge_tts is not None:
                     try:
                         async def _gen():
-                            comm = edge_tts.Communicate(clean_text, voice)
+                            comm = edge_tts.Communicate(spoken_text, voice)
                             await asyncio.wait_for(comm.save(tmp_path), timeout=8)
                         asyncio.run(_gen())
                         if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
@@ -915,7 +925,7 @@ def generate_tts_mp3(text):
 
                 # Fallback qua CLI subprocess nếu môi trường cần
                 try:
-                    cmd = ["edge-tts", "--voice", voice, "--text", clean_text, "--write-media", tmp_path]
+                    cmd = ["edge-tts", "--voice", voice, "--text", spoken_text, "--write-media", tmp_path]
                     res = subprocess.run(cmd, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     if res.returncode == 0 and os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
                         os.replace(tmp_path, cache_path)
@@ -1298,7 +1308,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.23",
+                "version": "3.1.24",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,

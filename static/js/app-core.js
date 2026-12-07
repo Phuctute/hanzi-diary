@@ -1181,7 +1181,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.25') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.26') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1833,7 +1833,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.25') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.26') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -2186,8 +2186,12 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             scrollArea.addEventListener('wheel', onUserScroll, {passive: true});
             scrollArea.addEventListener('touchstart', onUserScroll, {passive: true});
             scrollArea.addEventListener('touchmove', onUserScroll, {passive: true});
-            // Video ẩn khi phát chỉ hiện lại lúc cuộn lên tối đa -> theo dõi cuộn để cập nhật.
-            scrollArea.addEventListener('scroll', krUpdateVideoVisibility, {passive: true});
+            // Video ẩn khi phát chỉ hiện lại lúc cuộn lên tối đa -> theo dõi cuộn để cập nhật (rAF-throttled).
+            let krScrollRaf = 0;
+            scrollArea.addEventListener('scroll', () => {
+                if (!krVideoHiddenByPlay || krScrollRaf) return;
+                krScrollRaf = requestAnimationFrame(() => { krScrollRaf = 0; krUpdateVideoVisibility(); });
+            }, {passive: true});
         }
 
         let ptrStartX = 0, ptrStartY = 0, isScrolling = false;
@@ -3984,7 +3988,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.25';
+            sc.src = 'static/js/opencc-full.js?v=3.1.26';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -6087,7 +6091,12 @@ function calculateTOCFL() {
             if (!track) return;
             const n = track.children.length;
             if (__dashBannerTimer) clearInterval(__dashBannerTimer);
-            __dashBannerTimer = setInterval(() => goDashBanner((__dashBannerIdx + 1) % n), 5500);
+            __dashBannerTimer = setInterval(() => {
+                if (document.hidden) return;
+                const dashView = document.getElementById('view-dashboard');
+                if (dashView && dashView.classList.contains('hidden')) return;
+                goDashBanner((__dashBannerIdx + 1) % n);
+            }, 5500);
         }
         function goDashBanner(i) {
             const track = document.getElementById('dash-banner-track');
@@ -6095,7 +6104,7 @@ function calculateTOCFL() {
             __dashBannerIdx = i;
             track.style.transform = `translateX(-${i * 100}%)`;
             document.querySelectorAll('#dash-banner-dots .dash-dot').forEach((d, idx) => {
-                d.className = 'dash-dot h-2 rounded-full transition-all ' + (idx === i ? 'w-5 bg-white' : 'w-2 bg-white/50');
+                d.className = 'dash-dot h-2 rounded-full transition-[width,background-color] ' + (idx === i ? 'w-5 bg-white' : 'w-2 bg-white/50');
             });
         }
 
@@ -7226,7 +7235,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.25' : '/sw.js?v=3.1.25';
+                const swUrl = isGh ? 'sw.js?v=3.1.26' : '/sw.js?v=3.1.26';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def check_static_parity() -> None:
+    assert (ROOT / "index.html").read_bytes() == (ROOT / "templates/index.html").read_bytes(), "index.html != templates/index.html"
     assert (ROOT / "sw.js").read_bytes() == (ROOT / "static/sw.js").read_bytes(), "sw.js != static/sw.js"
     assert (ROOT / "manifest.json").read_bytes() == (ROOT / "static/manifest.json").read_bytes(), "manifest.json != static/manifest.json"
 

@@ -67,6 +67,8 @@ def main() -> None:
     ]:
         replace_ver(rel, new_ver)
 
+    shutil.copy2(ROOT / "templates/index.html", ROOT / "index.html")
+    print("Synced index.html == templates/index.html")
     shutil.copy2(ROOT / "sw.js", ROOT / "static/sw.js")
     print("Synced static/sw.js == sw.js")
     shutil.copy2(ROOT / "static/manifest.json", ROOT / "manifest.json")

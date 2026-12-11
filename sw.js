@@ -1,43 +1,48 @@
-const CACHE_NAME = 'hanzi-pwa-v3.1.27';
-const API_CACHE_NAME = 'hanzi-api-v3.1.27';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.1.27';
+const CACHE_NAME = 'hanzi-pwa-v3.1.28';
+const API_CACHE_NAME = 'hanzi-api-v3.1.28';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v3.1.28';
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
   ? self.registration.scope
   : ((typeof self !== 'undefined' && self.location && self.location.origin)
     ? (self.location.origin + '/')
     : '/');
+const FALLBACK_MIRROR_URL = 'https://phuctute.github.io/hanzi-diary/';
+const BASE_PATH = (() => {
+  try { return new URL(BASE_SCOPE).pathname || '/'; } catch (_) { return '/'; }
+})();
+const stripBase = (p) => (BASE_PATH !== '/' && p.startsWith(BASE_PATH)) ? '/' + p.slice(BASE_PATH.length) : p;
 const PRECACHE_ASSETS = [
   BASE_SCOPE,
-  new URL('static/img/mainlogo.png?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/img/icon-splash.webp?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/img/icon-splash-dark.webp?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/img/icon-512.png?v=3.1.27', BASE_SCOPE).href,
+  new URL('static/img/mainlogo.png?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/img/icon-splash.webp?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/img/icon-splash-dark.webp?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/img/icon-512.png?v=3.1.28', BASE_SCOPE).href,
   new URL('static/img/icon-192.png', BASE_SCOPE).href,
   new URL('manifest.json', BASE_SCOPE).href,
   new URL('static/fonts/DFKai-SB.woff2', BASE_SCOPE).href,
-  new URL('static/css/tw.css?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/vendor/fontawesome/css/all.min.css?v=3.1.27', BASE_SCOPE).href,
+  new URL('static/css/tw.css?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/css/all.min.css?v=3.1.28', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-solid-900.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-regular-400.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-brands-400.woff2', BASE_SCOPE).href,
-  new URL('static/js/app-core.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/hanzi-writer.min.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/pinyin-pro.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/pinyin-overrides.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/chart.min.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/offline-store.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/vocab-notebook.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/grammar-hub.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/srs-engine.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/writing.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/stroke-writer.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/tocfl-exam.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/radicals.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/dict-lookup.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/measure-words.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/shadowing.js?v=3.1.27', BASE_SCOPE).href,
-  new URL('static/js/modules/dictation.js?v=3.1.27', BASE_SCOPE).href,
+  new URL('static/js/app-core.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/hanzi-writer.min.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/pinyin-pro.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/pinyin-overrides.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/chart.min.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/offline-store.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/vocab-notebook.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/grammar-hub.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/srs-engine.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/writing.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/stroke-writer.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/tocfl-exam.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/radicals.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/dict-lookup.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/measure-words.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/shadowing.js?v=3.1.28', BASE_SCOPE).href,
+  new URL('static/js/modules/dictation.js?v=3.1.28', BASE_SCOPE).href,
   new URL('dict/radicals.json', BASE_SCOPE).href,
   new URL('dict/char_decomp.json', BASE_SCOPE).href,
   new URL('dict/measure_words.json', BASE_SCOPE).href
@@ -89,13 +94,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
+  const relPath = stripBase(url.pathname);
 
   // Chỉ cache GET; bỏ qua file tải xuống (.exe / downloads)
   if (req.method !== 'GET') return;
   if (url.pathname.endsWith('.exe') || url.pathname.includes('/downloads/')) return;
 
   // 1. Audio TTS: Cache-First with Range Support and Sudden Network Drop Timeout
-  if (url.pathname.startsWith('/audio/') || url.pathname.startsWith('/api/tts') || url.pathname.startsWith('/pwa/sounds/') || url.pathname.startsWith('/static/sounds/')) {
+  if (relPath.startsWith('/audio/') || relPath.startsWith('/api/tts') || relPath.startsWith('/pwa/sounds/') || relPath.startsWith('/static/sounds/')) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(AUDIO_CACHE_NAME);
@@ -160,7 +166,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 2. Dict JSON / Hanzi Writer Data (MOE TW + fallback CDN): Cache-First (1ms local hit)
-  if (url.pathname.startsWith('/dict/') || url.pathname.startsWith('/hanzi-tw/') || url.pathname.includes('hanzi-writer-data')) {
+  if (relPath.startsWith('/dict/') || relPath.startsWith('/hanzi-tw/') || url.pathname.includes('hanzi-writer-data')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true }));
@@ -197,11 +203,13 @@ self.addEventListener('fetch', (event) => {
         // B. Thử tải từ mạng với Timeout 1.8s (tránh treo khi Wi-Fi bắt được sóng nhưng không có Internet)
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timeoutId = controller ? setTimeout(() => controller.abort(), 1800) : null;
+        let serverStatus = 0;
 
         try {
           const fetchOptions = controller ? { signal: controller.signal } : {};
           const netRes = await fetch(req, fetchOptions);
           if (timeoutId) clearTimeout(timeoutId);
+          serverStatus = netRes ? netRes.status : 0;
 
           if (netRes && (netRes.status === 200 || netRes.status === 304)) {
             cache.put(req, netRes.clone()).catch(() => {});
@@ -219,6 +227,32 @@ self.addEventListener('fetch', (event) => {
                                (await caches.match(BASE_SCOPE));
         if (fallbackCached) {
           return fallbackCached;
+        }
+
+        // C2. Chưa có cache offline nhưng server chính lỗi 5xx / timeout lúc vẫn có mạng -> chuyển sang GitHub Pages dự phòng
+        const canMirrorFailover = !url.hostname.includes('github.io') && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1';
+        if (canMirrorFailover && (serverStatus >= 500 || (serverStatus === 0 && (typeof navigator === 'undefined' || navigator.onLine !== false)))) {
+          let mirrorAlive = serverStatus >= 500;
+          if (!mirrorAlive) {
+            const pCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const pTimer = pCtrl ? setTimeout(() => pCtrl.abort(), 1500) : null;
+            try {
+              await fetch(FALLBACK_MIRROR_URL, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', ...(pCtrl ? { signal: pCtrl.signal } : {}) });
+              mirrorAlive = true;
+            } catch (_) {
+            } finally {
+              if (pTimer) clearTimeout(pTimer);
+            }
+          }
+          if (mirrorAlive) {
+            const routeSlug = relPath.replace(/^\/+|\/+$/g, '');
+            const safeHash = /^[a-zA-Z0-9_-]+$/.test(routeSlug) ? '#' + routeSlug : '';
+            const targetUrl = FALLBACK_MIRROR_URL + safeHash;
+            return new Response(
+              `<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${targetUrl}"><script>location.replace(${JSON.stringify(targetUrl)});</script>`,
+              { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+            );
+          }
         }
 
         // D. Phòng ngừa tối thượng: không bao giờ để Chrome nhận undefined dẫn đến ERR_FAILED
@@ -269,7 +303,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 4. Static assets (CSS, JS, Fonts, Images): Cache-First for versioned (?v=), SWR for unversioned
-  if (url.pathname.startsWith('/static/')) {
+  if (relPath.startsWith('/static/')) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
@@ -278,7 +312,7 @@ self.addEventListener('fetch', (event) => {
         if (cached) {
           return cached;
         }
-        const isStaticImg = url.pathname.startsWith('/static/img/');
+        const isStaticImg = relPath.startsWith('/static/img/');
         // URL không gắn ?v= hoặc ảnh logo/icon tĩnh: trả cache cũ ngay lập tức (1ms) để không bao giờ mất logo khi đổi ver, đồng thời cập nhật nền
         if (!hasVerParam || isStaticImg) {
           const looseCached = (await cache.match(url.pathname, { ignoreSearch: true })) ||
@@ -331,9 +365,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 5. Read-only APIs: Cache-First cho dữ liệu học cố định, SWR cho feed động, Network-First cho còn lại
-  const isReadOnlyApi = (url.pathname.includes('api.php') || url.pathname.startsWith('/api/')) && (
+  const isReadOnlyApi = (relPath.includes('api.php') || relPath.startsWith('/api/')) && (
     !url.search.includes('action=logout') &&
-    !url.pathname.includes('/api/tts')
+    !relPath.includes('/api/tts')
   );
 
   if (isReadOnlyApi) {
@@ -352,7 +386,7 @@ self.addEventListener('fetch', (event) => {
       'get_tocfl_honors', 'get_shadowing_topics', 'get_shadowing_videos', 'get_top_shadowing_videos'
     ]);
     const action = url.searchParams.get('action') || '';
-    const isStaticApi = STATIC_API_ACTIONS.has(action) || (url.pathname.startsWith('/api/') && !url.pathname.includes('/api/tts'));
+    const isStaticApi = STATIC_API_ACTIONS.has(action) || (relPath.startsWith('/api/') && !relPath.includes('/api/tts'));
     const offline503 = () => new Response(JSON.stringify({ success: false, error: 'offline', data: [] }), {
       status: 503,
       statusText: 'Offline',

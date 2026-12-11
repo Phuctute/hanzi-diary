@@ -149,9 +149,10 @@
         var n = numMatch ? numMatch[0] : '';
         var t = (typeLabel || '') + ' ' + ((book && book.book) || '');
         if (!n) return null;
-        if (/TOCFL/i.test(t)) return { src: '/image/tocfl-' + n + '.webp?v=3', alts: [] };
-        if (/Đương\s*Đại|當代/i.test(t)) return { src: '/image/Daidai' + n + '.webp?v=3', alts: ['/image/Dangdai' + n + '.webp?v=3'] };
-        if (/Thời\s*Đại|時代/i.test(t)) return { src: '/image/Shidai' + n + '.webp?v=3', alts: [] };
+        var imgBase = window.location.hostname.includes('github.io') ? 'data/image_cache/' : '/image/';
+        if (/TOCFL/i.test(t)) return { src: imgBase + 'tocfl-' + n + '.webp?v=3', alts: [] };
+        if (/Đương\s*Đại|當代/i.test(t)) return { src: imgBase + 'Daidai' + n + '.webp?v=3', alts: [imgBase + 'Dangdai' + n + '.webp?v=3'] };
+        if (/Thời\s*Đại|時代/i.test(t)) return { src: imgBase + 'Shidai' + n + '.webp?v=3', alts: [] };
         return null;
     }
 

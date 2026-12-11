@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.1.28)
+ * Hanzi Diary Offline Data Engine (v3.1.29)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.1.28';
+    const CURRENT_VERSION = '3.1.29';
     const DATA_VERSION = '3.1.25';
     const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
 
@@ -451,27 +451,67 @@
         }
     }
 
-    // Intercept native fetch (Chỉ can thiệp khi ngoại tuyến / mất mạng hoặc 503/504 cho API)
+    const isGhHost = typeof window !== 'undefined' && window.location && window.location.hostname.includes('github.io');
+
+    async function ensureOfflineDataForUrl(urlStr) {
+        if (!cachedBundle) {
+            try { await whenReady(); } catch (e) {}
+        }
+        if (isGhHost && (!cachedBundle || !cachedBundle.books || !cachedBundle.books.length)) {
+            try { await syncCore(); } catch (e) {}
+        }
+        if (isGhHost && cachedBundle && cachedBundle.lessons && cachedBundle.books) {
+            try {
+                const u = new URL(urlStr, window.location.origin);
+                const action = u.searchParams.get('action') || '';
+                if (
+                    action === 'get_vocabularies' || action === 'get_lesson_contents' || action === 'get_lesson_review' ||
+                    u.pathname.endsWith('/api/vocabularies') || u.pathname.endsWith('/api/lesson_contents')
+                ) {
+                    const lid = u.searchParams.get('lesson_id');
+                    const needVocab = !(cachedBundle.lesson_vocab && cachedBundle.lesson_vocab[String(lid)]);
+                    const needContent = !(cachedBundle.lesson_contents && cachedBundle.lesson_contents[String(lid)]);
+                    if (lid && (needVocab || needContent)) {
+                        const lesson = cachedBundle.lessons.find(l => String(l.lesson_id) === String(lid));
+                        const book = lesson && cachedBundle.books.find(b => String(b.book_id) === String(lesson.book_id));
+                        const cid = book && parseInt(book.curriculum_type_id, 10);
+                        if (cid && !isCurriculumDownloaded(cid)) {
+                            await syncCurriculum(cid);
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+        return handleOfflineApi(urlStr);
+    }
+
+    function staticMirrorUnavailableJson() {
+        return new Response(JSON.stringify({ success: false, offline: true, data: [] }), {
+            status: 503,
+            statusText: 'Static Mirror Offline Fallback',
+            headers: { 'Content-Type': 'application/json', 'X-Client-Offline': '1' }
+        });
+    }
+
+    // Intercept native fetch (GitHub Pages chạy trực tiếp offline bundle; server chính fallback khi mất mạng hoặc 5xx)
     const _origFetch = window.fetch;
     window.fetch = async function(input, init) {
         const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-        const isApi = Boolean(urlStr && (urlStr.includes('/api.php') || urlStr.includes('/api/')));
+        const isApi = Boolean(urlStr && !urlStr.includes('offline_bundle') && (urlStr.includes('api.php') || urlStr.includes('/api/')));
+        if (isGhHost && isApi) {
+            const fb = await ensureOfflineDataForUrl(urlStr);
+            return fb || staticMirrorUnavailableJson();
+        }
         try {
             const res = await _origFetch.apply(this, arguments);
-            if (isApi && res && (res.status === 503 || res.status === 504)) {
-                if (!cachedBundle) {
-                    try { await whenReady(); } catch (e) {}
-                }
-                const fb = handleOfflineApi(urlStr);
+            if (isApi && res && res.status >= 500) {
+                const fb = await ensureOfflineDataForUrl(urlStr);
                 if (fb) return fb;
             }
             return res;
         } catch (err) {
             if (isApi) {
-                if (!cachedBundle) {
-                    try { await whenReady(); } catch (e) {}
-                }
-                const fb = handleOfflineApi(urlStr);
+                const fb = await ensureOfflineDataForUrl(urlStr);
                 if (fb) return fb;
             }
             throw err;

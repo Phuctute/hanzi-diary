@@ -1181,7 +1181,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.28') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.29') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1833,7 +1833,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.28') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.29') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -3988,7 +3988,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.28';
+            sc.src = 'static/js/opencc-full.js?v=3.1.29';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -5855,9 +5855,10 @@ function calculateTOCFL() {
             const n = numMatch ? numMatch[0] : '';
             const t = (typeName || '') + ' ' + (book.book || '');
             if (!n) return null;
-            if (/TOCFL/i.test(t)) return { src: `/image/tocfl-${n}.webp?v=3`, alts: [] };
-            if (/Đương\s*Đại|當代/i.test(t)) return { src: `/image/Dangdai${n}.webp?v=3`, alts: [`/image/Daidai${n}.webp?v=3`] };
-            if (/Thời\s*Đại|時代/i.test(t)) return { src: `/image/Shidai${n}.webp?v=3`, alts: [] };
+            const imgBase = window.location.hostname.includes('github.io') ? 'data/image_cache/' : '/image/';
+            if (/TOCFL/i.test(t)) return { src: `${imgBase}tocfl-${n}.webp?v=3`, alts: [] };
+            if (/Đương\s*Đại|當代/i.test(t)) return { src: `${imgBase}Dangdai${n}.webp?v=3`, alts: [`${imgBase}Daidai${n}.webp?v=3`] };
+            if (/Thời\s*Đại|時代/i.test(t)) return { src: `${imgBase}Shidai${n}.webp?v=3`, alts: [] };
             return null;
         }
         function dashBookShortName(book) {
@@ -7235,7 +7236,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.28' : '/sw.js?v=3.1.28';
+                const swUrl = isGh ? 'sw.js?v=3.1.29' : '/sw.js?v=3.1.29';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

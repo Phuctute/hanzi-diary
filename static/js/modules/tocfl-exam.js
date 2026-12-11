@@ -408,20 +408,21 @@ window.addEventListener('beforeunload', function (e) {
                     return;
                 }
 
+                const bandImgBase = window.location.hostname.includes('github.io') ? 'data/image_cache/' : '/image/';
                 // Nhóm đề theo Band, giữ thứ tự xuất hiện (static classes để CSS compile đầy đủ)
                 const bandMeta = {
                     'Band A': {
-                        color: 'rose', grad: 'from-rose-500 to-rose-600', img: '/image/bandA.jpg', desc: 'Cơ bản · Sơ cấp (A1–A2)',
+                        color: 'rose', grad: 'from-rose-500 to-rose-600', img: `${bandImgBase}bandA.jpg`, desc: 'Cơ bản · Sơ cấp (A1–A2)',
                         imgGrad: 'from-rose-400 to-rose-600', cardHover: 'md:hover:border-rose-200', badgeBg: 'bg-rose-50 text-rose-600',
                         titleHover: 'group-hover:text-rose-600', playBtn: 'bg-rose-50 text-rose-400', playHover: 'md:group-hover:bg-rose-500', accentBg: 'bg-rose-500'
                     },
                     'Band B': {
-                        color: 'amber', grad: 'from-amber-500 to-amber-600', img: '/image/bandB.jpg', desc: 'Trung cấp (B1–B2)',
+                        color: 'amber', grad: 'from-amber-500 to-amber-600', img: `${bandImgBase}bandB.jpg`, desc: 'Trung cấp (B1–B2)',
                         imgGrad: 'from-amber-400 to-amber-600', cardHover: 'md:hover:border-amber-200', badgeBg: 'bg-amber-50 text-amber-600',
                         titleHover: 'group-hover:text-amber-600', playBtn: 'bg-amber-50 text-amber-400', playHover: 'md:group-hover:bg-amber-500', accentBg: 'bg-amber-500'
                     },
                     'Band C': {
-                        color: 'teal', grad: 'from-teal-500 to-teal-600', img: '/image/bandC.jpg', desc: 'Cao cấp (C1–C2)',
+                        color: 'teal', grad: 'from-teal-500 to-teal-600', img: `${bandImgBase}bandC.jpg`, desc: 'Cao cấp (C1–C2)',
                         imgGrad: 'from-teal-400 to-teal-600', cardHover: 'md:hover:border-teal-200', badgeBg: 'bg-teal-50 text-teal-600',
                         titleHover: 'group-hover:text-teal-600', playBtn: 'bg-teal-50 text-teal-400', playHover: 'md:group-hover:bg-teal-500', accentBg: 'bg-teal-500'
                     }

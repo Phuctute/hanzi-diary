@@ -1181,7 +1181,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.26') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.27') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1833,7 +1833,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.26') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.27') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -3988,7 +3988,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.26';
+            sc.src = 'static/js/opencc-full.js?v=3.1.27';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -7235,7 +7235,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.26' : '/sw.js?v=3.1.26';
+                const swUrl = isGh ? 'sw.js?v=3.1.27' : '/sw.js?v=3.1.27';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {
@@ -8017,4 +8017,111 @@ function calculateTOCFL() {
             });
             observer.observe(document.body, { childList: true, subtree: true });
         }
+
+        // 3. Global Modal Focus Management, Escape-to-Close & Keyboard Button Activation
+        function initModalAndKeyboardA11y() {
+            const modalClosers = {
+                'lesson-completion-modal': () => typeof closeCompletionModal === 'function' && closeCompletionModal(),
+                'srs-notify-modal': () => typeof closeSrsNotifyModal === 'function' && closeSrsNotifyModal(),
+                'quiz-restart-modal': () => typeof closeRestartQuizModal === 'function' && closeRestartQuizModal(),
+                'typing-stroke-modal': () => typeof closeTypingStrokeModal === 'function' && closeTypingStrokeModal(),
+                'test-setup-modal': (m) => m.classList.add('hidden'),
+                'vnh-save-modal-backdrop': () => typeof vnhCloseSaveModal === 'function' && vnhCloseSaveModal(),
+                'rad-detail-modal': () => typeof closeRadDetail === 'function' && closeRadDetail(),
+                'exam-result-modal': () => typeof closeExamResult === 'function' && closeExamResult(),
+                'exam-review-list-modal': () => typeof closeExamReviewList === 'function' && closeExamReviewList(),
+                'pwa-guide-modal': (m) => (typeof window.uiCloseModal === 'function' ? window.uiCloseModal(m) : m.classList.add('hidden'))
+            };
+            const focusableSel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+            const getVisibleFocusables = (root) => Array.from(root.querySelectorAll(focusableSel)).filter((el) => el.offsetParent !== null);
+            const getTopModal = () => {
+                const open = Array.from(document.querySelectorAll('[role="dialog"]:not(.hidden):not(.ui-modal-closing)'))
+                    .filter((el) => getComputedStyle(el).display !== 'none');
+                if (!open.length) return null;
+                open.sort((a, b) => (parseInt(getComputedStyle(a).zIndex, 10) || 0) - (parseInt(getComputedStyle(b).zIndex, 10) || 0));
+                return open[open.length - 1];
+            };
+
+            const openerMap = new WeakMap();
+            const wasOpenMap = new WeakMap();
+            const modalObserver = new MutationObserver((mutations) => {
+                mutations.forEach((mut) => {
+                    const el = mut.target;
+                    const isOpen = !el.classList.contains('hidden');
+                    const prev = !!wasOpenMap.get(el);
+                    if (isOpen === prev) return;
+                    wasOpenMap.set(el, isOpen);
+                    if (isOpen) {
+                        const active = document.activeElement;
+                        if (active && active !== document.body && !el.contains(active)) openerMap.set(el, active);
+                        requestAnimationFrame(() => {
+                            if (el.classList.contains('hidden') || el.contains(document.activeElement)) return;
+                            const first = getVisibleFocusables(el)[0];
+                            if (first) first.focus({ preventScroll: true });
+                            else {
+                                if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+                                el.focus({ preventScroll: true });
+                            }
+                        });
+                    } else {
+                        const opener = openerMap.get(el);
+                        openerMap.delete(el);
+                        if (opener && opener.isConnected && opener.offsetParent !== null && (!document.activeElement || document.activeElement === document.body || el.contains(document.activeElement))) {
+                            opener.focus({ preventScroll: true });
+                        }
+                    }
+                });
+            });
+            document.querySelectorAll('[role="dialog"]').forEach((m) => {
+                wasOpenMap.set(m, !m.classList.contains('hidden'));
+                modalObserver.observe(m, { attributes: true, attributeFilter: ['class'] });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !e.defaultPrevented) {
+                    const topModal = getTopModal();
+                    if (topModal) {
+                        const closer = modalClosers[topModal.id];
+                        if (closer) {
+                            e.preventDefault();
+                            closer(topModal);
+                            return;
+                        }
+                    }
+                }
+                if (e.key === 'Tab') {
+                    const topModal = getTopModal();
+                    if (topModal) {
+                        const focusables = getVisibleFocusables(topModal);
+                        if (focusables.length) {
+                            const first = focusables[0];
+                            const last = focusables[focusables.length - 1];
+                            if (e.shiftKey && (document.activeElement === first || !topModal.contains(document.activeElement))) {
+                                e.preventDefault();
+                                last.focus({ preventScroll: true });
+                            } else if (!e.shiftKey && document.activeElement === last) {
+                                e.preventDefault();
+                                first.focus({ preventScroll: true });
+                            }
+                        }
+                    }
+                }
+                const target = e.target && e.target.nodeType === 1 ? e.target : null;
+                if (!target) return;
+                if (e.key === ' ' && target.closest('#sidebar-nav-container .nav-item')) {
+                    e.preventDefault();
+                    target.closest('#sidebar-nav-container .nav-item').click();
+                    return;
+                }
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const roleBtn = target.closest('[role="button"][tabindex="0"]');
+                    if (roleBtn && roleBtn.id !== 'fc-card-wrapper') {
+                        e.preventDefault();
+                        roleBtn.click();
+                    }
+                }
+            });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initModalAndKeyboardA11y);
+        else initModalAndKeyboardA11y();
     })();

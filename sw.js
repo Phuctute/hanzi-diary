@@ -1,6 +1,14 @@
-const CACHE_NAME = 'hanzi-pwa-v3.1.29';
-const API_CACHE_NAME = 'hanzi-api-v3.1.29';
-const AUDIO_CACHE_NAME = 'hanzi-audio-v3.1.29';
+const CACHE_NAME = 'hanzi-pwa-v3.1.30';
+const API_CACHE_NAME = 'hanzi-api-v1';
+const AUDIO_CACHE_NAME = 'hanzi-audio-v1';
+
+// Fetch kèm timeout để mạng yếu/treo không làm xoay vô tận trước khi rơi về offline fallback
+function fetchWithTimeout(req, ms) {
+  if (typeof AbortController === 'undefined') return fetch(req);
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(tid));
+}
 
 const BASE_SCOPE = (typeof self !== 'undefined' && self.registration && self.registration.scope)
   ? self.registration.scope
@@ -14,35 +22,35 @@ const BASE_PATH = (() => {
 const stripBase = (p) => (BASE_PATH !== '/' && p.startsWith(BASE_PATH)) ? '/' + p.slice(BASE_PATH.length) : p;
 const PRECACHE_ASSETS = [
   BASE_SCOPE,
-  new URL('static/img/mainlogo.png?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/img/icon-splash.webp?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/img/icon-splash-dark.webp?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/img/icon-512.png?v=3.1.29', BASE_SCOPE).href,
+  new URL('static/img/mainlogo.png?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/img/icon-splash.webp?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/img/icon-splash-dark.webp?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/img/icon-512.png?v=3.1.30', BASE_SCOPE).href,
   new URL('static/img/icon-192.png', BASE_SCOPE).href,
   new URL('manifest.json', BASE_SCOPE).href,
   new URL('static/fonts/DFKai-SB.woff2', BASE_SCOPE).href,
-  new URL('static/css/tw.css?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/vendor/fontawesome/css/all.min.css?v=3.1.29', BASE_SCOPE).href,
+  new URL('static/css/tw.css?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/vendor/fontawesome/css/all.min.css?v=3.1.30', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-solid-900.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-regular-400.woff2', BASE_SCOPE).href,
   new URL('static/vendor/fontawesome/webfonts/fa-brands-400.woff2', BASE_SCOPE).href,
-  new URL('static/js/app-core.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/hanzi-writer.min.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/pinyin-pro.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/pinyin-overrides.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/chart.min.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/offline-store.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/vocab-notebook.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/grammar-hub.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/srs-engine.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/writing.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/stroke-writer.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/tocfl-exam.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/radicals.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/dict-lookup.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/measure-words.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/shadowing.js?v=3.1.29', BASE_SCOPE).href,
-  new URL('static/js/modules/dictation.js?v=3.1.29', BASE_SCOPE).href,
+  new URL('static/js/app-core.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/hanzi-writer.min.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/pinyin-pro.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/pinyin-overrides.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/chart.min.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/offline-store.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/vocab-notebook.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/grammar-hub.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/srs-engine.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/writing.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/stroke-writer.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/tocfl-exam.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/radicals.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/dict-lookup.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/measure-words.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/shadowing.js?v=3.1.30', BASE_SCOPE).href,
+  new URL('static/js/modules/dictation.js?v=3.1.30', BASE_SCOPE).href,
   new URL('dict/radicals.json', BASE_SCOPE).href,
   new URL('dict/char_decomp.json', BASE_SCOPE).href,
   new URL('dict/measure_words.json', BASE_SCOPE).href
@@ -172,7 +180,7 @@ self.addEventListener('fetch', (event) => {
         const cached = (await cache.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
         try {
-          const networkRes = await fetch(req);
+          const networkRes = await fetchWithTimeout(req, 5000);
           if (networkRes && networkRes.status === 200) {
             cache.put(req, networkRes.clone()).catch(() => {});
           }
@@ -330,7 +338,7 @@ self.addEventListener('fetch', (event) => {
           }
         }
         try {
-          const networkRes = await fetch(req);
+          const networkRes = await fetchWithTimeout(req, 5000);
           if (networkRes && networkRes.status === 200) {
             cache.put(req, networkRes.clone());
           }
@@ -400,8 +408,9 @@ self.addEventListener('fetch', (event) => {
         if (isStaticApi) {
           const cached = (await apiCache.match(req)) || (await caches.match(req));
           if (cached) return cached;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return offline503();
           try {
-            const networkRes = await fetch(req);
+            const networkRes = await fetchWithTimeout(req, 3500);
             if (networkRes && networkRes.status === 200) {
               apiCache.put(req, networkRes.clone()).catch(() => {});
             }
@@ -413,10 +422,10 @@ self.addEventListener('fetch', (event) => {
 
         if (SWR_API_ACTIONS.has(action)) {
           const cached = (await apiCache.match(req)) || (await caches.match(req));
-          if (typeof navigator !== 'undefined' && navigator.onLine === false && cached) {
-            return cached;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return cached || offline503();
           }
-          const fetchPromise = fetch(req).then((networkRes) => {
+          const fetchPromise = fetchWithTimeout(req, 4000).then((networkRes) => {
             if (networkRes && networkRes.status === 200) {
               apiCache.put(req, networkRes.clone()).catch(() => {});
             }
@@ -427,10 +436,10 @@ self.addEventListener('fetch', (event) => {
 
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           const offlineCached = (await apiCache.match(req)) || (await caches.match(req));
-          if (offlineCached) return offlineCached;
+          return offlineCached || offline503();
         }
         try {
-          const networkRes = await fetch(req);
+          const networkRes = await fetchWithTimeout(req, 3500);
           if (networkRes && networkRes.status === 200) {
             apiCache.put(req, networkRes.clone()).catch(() => {});
           }

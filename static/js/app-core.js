@@ -1181,7 +1181,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.29') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.30') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1578,9 +1578,12 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             return;
         }
 
-        // 3. Tức thì (0ms) từ gói dữ liệu ngoại tuyến HanziOffline
+        // 3. Tức thì (0ms) từ gói dữ liệu ngoại tuyến HanziOffline (chờ IDB hydrate xong nếu mới boot)
         try {
             if (!forceReload && window.HanziOffline && typeof window.HanziOffline.getBundle === 'function') {
+                if (!window.HanziOffline.getBundle() && typeof window.HanziOffline.whenReady === 'function') {
+                    await window.HanziOffline.whenReady();
+                }
                 const bundle = window.HanziOffline.getBundle();
                 if (bundle && bundle.lesson_contents && bundle.lesson_contents[targetLid] && bundle.lesson_contents[targetLid].length >= expectedCount) {
                     const offData = bundle.lesson_contents[targetLid];
@@ -1833,7 +1836,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.29') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.30') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -3988,7 +3991,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.29';
+            sc.src = 'static/js/opencc-full.js?v=3.1.30';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -5920,20 +5923,30 @@ function calculateTOCFL() {
             if (!box) return;
             try {
                 let types = null, books = null;
-                try {
-                    const [typesData, booksData] = await Promise.all([
-                        window.getCurriculumsCached(),
-                        window.getBooksCached()
-                    ]);
-                    types = typesData;
-                    books = booksData;
-                } catch (e1) {
-                    const [tR2, bR2] = await Promise.all([
-                        fetch('/api/curriculums'),
-                        fetch('/api/books')
-                    ]);
-                    types = await tR2.json();
-                    books = await bR2.json();
+                if (window.HanziOffline && typeof window.HanziOffline.whenReady === 'function') {
+                    await window.HanziOffline.whenReady();
+                    const b0 = typeof window.HanziOffline.getBundle === 'function' ? window.HanziOffline.getBundle() : null;
+                    if (b0 && Array.isArray(b0.curriculums) && b0.curriculums.length && Array.isArray(b0.books) && b0.books.length) {
+                        types = b0.curriculums;
+                        books = b0.books;
+                    }
+                }
+                if (!types || !books) {
+                    try {
+                        const [typesData, booksData] = await Promise.all([
+                            window.getCurriculumsCached(),
+                            window.getBooksCached()
+                        ]);
+                        types = typesData;
+                        books = booksData;
+                    } catch (e1) {
+                        const [tR2, bR2] = await Promise.all([
+                            fetch('/api/curriculums'),
+                            fetch('/api/books')
+                        ]);
+                        types = await tR2.json();
+                        books = await bR2.json();
+                    }
                 }
                 if (!Array.isArray(books) || !books.length) {
                     window.__dashRoadmapLoaded = false;
@@ -6742,6 +6755,10 @@ function calculateTOCFL() {
             if (!instantVocab || !instantDiag) {
                 try {
                     if (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function') {
+                        if (!window.HanziOffline.getBundle() && typeof window.HanziOffline.whenReady === 'function') {
+                            await window.HanziOffline.whenReady();
+                            if (mySeq !== window.__loadVocabSeq) return;
+                        }
                         const bundle = window.HanziOffline.getBundle();
                         if (bundle) {
                             if (!instantVocab && bundle.lesson_vocab && bundle.lesson_vocab[lessonId]) {
@@ -6808,6 +6825,10 @@ function calculateTOCFL() {
                         window._dictLoadedLessonId = String(lessonId);
                         dataChanged = true;
                     }
+                } else if (!instantVocab) {
+                    // Tránh giữ nhầm từ vựng bài cũ khi bài mới lỗi mạng/chưa có dữ liệu offline
+                    vocabData = [];
+                    filteredVocabData = [];
                 }
                 if (diagJson && diagJson.success) {
                     const nextDiag = (Array.isArray(diagJson.data) && diagJson.data.length > 0) ? diagJson.data : [];
@@ -7236,7 +7257,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.29' : '/sw.js?v=3.1.29';
+                const swUrl = isGh ? 'sw.js?v=3.1.30' : '/sw.js?v=3.1.30';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

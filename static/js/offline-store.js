@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.1.29)
+ * Hanzi Diary Offline Data Engine (v3.1.30)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,9 +10,9 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.1.29';
+    const CURRENT_VERSION = '3.1.30';
     const DATA_VERSION = '3.1.25';
-    const API_CACHE_NAME = 'hanzi-api-v' + CURRENT_VERSION;
+    const API_CACHE_NAME = 'hanzi-api-v1';
 
     let dbInstance = null;
     let cachedBundle = null;
@@ -101,12 +101,17 @@
 
     async function fetchBundleFile(candidates) {
         for (const url of candidates) {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const tid = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
             try {
                 const sep = url.includes('?') ? '&' : '?';
                 const bustUrl = `${url}${sep}_v=${DATA_VERSION}`;
-                const res = await fetch(bustUrl);
+                const res = await _origFetch(bustUrl, ctrl ? { signal: ctrl.signal } : undefined);
+                if (tid) clearTimeout(tid);
                 if (res && res.ok) return await res.json();
-            } catch(e) {}
+            } catch(e) {
+                if (tid) clearTimeout(tid);
+            }
         }
         return null;
     }
@@ -137,11 +142,11 @@
             Object.assign(cachedBundle, core);
             cachedBundle.lesson_vocab = cachedBundle.lesson_vocab || {};
             cachedBundle.lesson_contents = cachedBundle.lesson_contents || {};
+            cachedBundle.downloaded_curriculums = cachedBundle.downloaded_curriculums || [];
+            cachedBundle.curriculum_versions = cachedBundle.curriculum_versions || {};
             if (prevVer && prevVer !== DATA_VERSION) {
-                cachedBundle.downloaded_curriculums = [];
+                // Giữ nguyên dữ liệu bài học cũ trong IDB làm dự phòng nếu mất mạng giữa chừng trước khi đồng bộ xong
                 cachedBundle._staleCurriculums = true;
-            } else {
-                cachedBundle.downloaded_curriculums = cachedBundle.downloaded_curriculums || [];
             }
 
             if (!skipSave) {
@@ -204,12 +209,14 @@
                 cachedBundle.lesson_vocab = cachedBundle.lesson_vocab || {};
                 cachedBundle.lesson_contents = cachedBundle.lesson_contents || {};
                 cachedBundle.downloaded_curriculums = cachedBundle.downloaded_curriculums || [];
+                cachedBundle.curriculum_versions = cachedBundle.curriculum_versions || {};
 
                 if (cData.lesson_vocab) Object.assign(cachedBundle.lesson_vocab, cData.lesson_vocab);
                 if (cData.lesson_contents) Object.assign(cachedBundle.lesson_contents, cData.lesson_contents);
                 if (!cachedBundle.downloaded_curriculums.includes(cid)) {
                     cachedBundle.downloaded_curriculums.push(cid);
                 }
+                cachedBundle.curriculum_versions[cid] = DATA_VERSION;
 
                 await saveBundleToDB(cachedBundle);
                 localStorage.setItem(OFFLINE_VER_KEY, DATA_VERSION);
@@ -235,11 +242,15 @@
     function isCurriculumDownloaded(curriculumId) {
         const cid = parseInt(curriculumId, 10);
         if (!cachedBundle || !cachedBundle.books || !cachedBundle.lessons) return false;
-        if (typeof navigator !== 'undefined' && navigator.onLine !== false && cachedBundle.version && cachedBundle.version !== DATA_VERSION) {
+        const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+        const cVers = cachedBundle.curriculum_versions || {};
+        if (isOnline && cachedBundle.version && cachedBundle.version !== DATA_VERSION) {
+            return false;
+        }
+        if (isOnline && cachedBundle._staleCurriculums && cVers[cid] !== DATA_VERSION) {
             return false;
         }
         if (cachedBundle.downloaded_curriculums && cachedBundle.downloaded_curriculums.includes(cid)) return true;
-        if (cachedBundle._staleCurriculums) return false;
 
         const cBooks = cachedBundle.books.filter(b => parseInt(b.curriculum_type_id, 10) === cid);
         if (cBooks.length === 0) return false;
@@ -384,6 +395,50 @@
             if (action === 'get_shadowing_topics') {
                 return jsonResp({ success: true, data: cachedBundle.shadowing_topics || [] });
             }
+            if (action === 'get_top_shadowing_videos') {
+                return jsonResp({ success: true, data: [] });
+            }
+            if (action === 'get_all_dictation_contents') {
+                const items = [];
+                if (cachedBundle.lesson_contents) {
+                    const allowed = new Set(['dialogue', 'paragraph', 'passage', 'lesson_text']);
+                    for (const lid in cachedBundle.lesson_contents) {
+                        const arr = cachedBundle.lesson_contents[lid];
+                        if (!Array.isArray(arr)) continue;
+                        for (const it of arr) {
+                            if (it && allowed.has(it.type)) items.push(it);
+                        }
+                    }
+                }
+                return jsonResp({ success: true, data: items });
+            }
+            if (action === 'get_lesson_srs_stats') {
+                return jsonResp({
+                    success: true,
+                    data: { mastered: 0, recalling: 0, not_mastered: 0, forgot: 0, due_now: 0, buckets: { 1: 0, 2: 0, 3: 0, 4: 0, deep: 0 } }
+                });
+            }
+            if (action === 'get_srs_stats') {
+                return jsonResp({
+                    success: true,
+                    data: { due_today: 0, new_words: 0, learning: 0, mastered: 0, total: 0, points: 0, current_streak: 0, longest_streak: 0, avg_ease: 2.5, history: {}, forecast: {}, leech_cards: [] }
+                });
+            }
+            if (action === 'get_due_vocab') {
+                const idsRaw = u.searchParams.get('ids') || '';
+                const wanted = new Set(idsRaw.split(',').map(s => s.trim()).filter(Boolean));
+                const dueList = [];
+                if (wanted.size && cachedBundle.lesson_vocab) {
+                    const seen = new Set();
+                    for (const lid in cachedBundle.lesson_vocab) {
+                        for (const v of cachedBundle.lesson_vocab[lid]) {
+                            const vid = String(v.vocab_id || '');
+                            if (wanted.has(vid) && !seen.has(vid)) { seen.add(vid); dueList.push(v); }
+                        }
+                    }
+                }
+                return jsonResp({ success: true, data: dueList });
+            }
             if (action === 'get_radicals' || (u.pathname === '/api/radicals' || u.pathname.endsWith('/api/radicals'))) {
                 return jsonResp((u.pathname === '/api/radicals' || u.pathname.endsWith('/api/radicals')) ? (cachedBundle.radicals || []) : { success: true, data: cachedBundle.radicals || [] });
             }
@@ -493,17 +548,34 @@
         });
     }
 
-    // Intercept native fetch (GitHub Pages chạy trực tiếp offline bundle; server chính fallback khi mất mạng hoặc 5xx)
+    // Intercept native fetch (GitHub Pages chạy trực tiếp offline bundle; server chính fallback nhanh khi mất mạng/mạng yếu/5xx)
     const _origFetch = window.fetch;
+    function fetchWithClientTimeout(input, init, timeoutMs) {
+        if (typeof AbortController === 'undefined' || (init && init.signal)) {
+            return _origFetch.apply(window, [input, init]);
+        }
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+        const nextInit = Object.assign({}, init || {}, { signal: ctrl.signal });
+        return _origFetch.call(window, input, nextInit).finally(() => clearTimeout(tid));
+    }
+
     window.fetch = async function(input, init) {
         const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-        const isApi = Boolean(urlStr && !urlStr.includes('offline_bundle') && (urlStr.includes('api.php') || urlStr.includes('/api/')));
+        const method = init && init.method ? String(init.method).toUpperCase() : 'GET';
+        const isApi = Boolean(urlStr && !urlStr.includes('offline_bundle') && (urlStr.includes('api.php') || urlStr.includes('/api/')) && !urlStr.includes('/api/tts'));
         if (isGhHost && isApi) {
             const fb = await ensureOfflineDataForUrl(urlStr);
             return fb || staticMirrorUnavailableJson();
         }
+        if (isApi && method === 'GET' && typeof navigator !== 'undefined' && navigator.onLine === false) {
+            const fb = await ensureOfflineDataForUrl(urlStr);
+            if (fb) return fb;
+        }
         try {
-            const res = await _origFetch.apply(this, arguments);
+            const res = (isApi && method === 'GET')
+                ? await fetchWithClientTimeout(input, init, 4500)
+                : await _origFetch.apply(this, arguments);
             if (isApi && res && res.status >= 500) {
                 const fb = await ensureOfflineDataForUrl(urlStr);
                 if (fb) return fb;
@@ -532,34 +604,25 @@
         dataVersion: DATA_VERSION
     };
 
+    let _preloadStarted = false;
     function preloadActiveCurriculum() {
-        if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+        if (_preloadStarted || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+        _preloadStarted = true;
         try {
             let activeCid = parseInt(localStorage.getItem('hanzi_last_curriculum') || '1', 10);
             if (isNaN(activeCid) || activeCid < 1 || activeCid > 3) activeCid = 1;
-            
-            const scheduleSync = (cid, delayMs) => {
-                setTimeout(async () => {
-                    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-                    await whenReady();
-                    if (window.HanziOffline && !window.HanziOffline.isCurriculumDownloaded(cid)) {
-                        if ('requestIdleCallback' in window) {
-                            requestIdleCallback(() => {
-                                if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-                                window.HanziOffline.syncCurriculum(cid).catch(() => {});
-                            }, { timeout: 6000 });
-                        } else {
-                            window.HanziOffline.syncCurriculum(cid).catch(() => {});
-                        }
-                    }
-                }, delayMs);
-            };
+            const order = [activeCid, 1, 2, 3].filter((v, idx, a) => a.indexOf(v) === idx);
 
-            // Đợi app mở mượt xong hẳn rồi mới tải ngầm giáo trình (~8MB+) khi rảnh
-            scheduleSync(activeCid, 6000);
-            if (activeCid !== 2) {
-                scheduleSync(2, 14000);
-            }
+            setTimeout(async () => {
+                await whenReady();
+                for (const cid of order) {
+                    if (typeof navigator !== 'undefined' && !navigator.onLine) break;
+                    if (!isCurriculumDownloaded(cid)) {
+                        await syncCurriculum(cid).catch(() => {});
+                        await new Promise(r => setTimeout(r, 800));
+                    }
+                }
+            }, 2000);
         } catch(e) {}
     }
 
@@ -616,18 +679,18 @@
     }
 
     function scheduleInit() {
-        if (typeof navigator !== 'undefined' && !navigator.onLine) {
-            init();
+        if ((typeof navigator !== 'undefined' && !navigator.onLine) || !localStorage.getItem(OFFLINE_VER_KEY)) {
+            setTimeout(() => init(), 350);
             return;
         }
-        // Khi đang online, chờ trang load + splash kết thúc (~2.5s) để không tranh CPU/IO lúc mở app
+        // Khi đang online và đã có cache, chờ splash kết thúc (~1.2s) để không tranh CPU/IO lúc mở app
         setTimeout(() => {
             if ('requestIdleCallback' in window) {
-                requestIdleCallback(() => init(), { timeout: 3000 });
+                requestIdleCallback(() => init(), { timeout: 2500 });
             } else {
                 init();
             }
-        }, 2500);
+        }, 1200);
     }
 
     // Hydrate IndexedDB ngay lập tức (async non-blocking) để isCurriculumDownloaded / getBundle sẵn sàng sớm

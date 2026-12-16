@@ -7,6 +7,8 @@ import time
 import asyncio
 import urllib.request
 import urllib.parse
+import urllib.error
+import sqlite3
 import subprocess
 import gzip
 import mimetypes
@@ -417,6 +419,287 @@ for _k, _v in CN_VI_DICT.items():
     _cnvi_id -= 1
 print(f"Compiled optimized DICT_INDEX with {len(DICT_INDEX)} unique entries.")
 
+# --- CVDICT (122k+ Chinese-Vietnamese entries, CC BY-SA 4.0) via SQLite + FTS5 ---
+CVDICT_GZ_PATH = os.path.join(DATA_DIR, "cvdict.u8.gz")
+CVDICT_DB_PATH = os.path.join(DATA_DIR, "cvdict.sqlite")
+CVDICT_ID_OFFSET = -200000
+_CVDICT_TLS = threading.local()
+
+_PY_TONE_VOWELS = {
+    "a": ("ā", "á", "ǎ", "à", "a"),
+    "e": ("ē", "é", "ě", "è", "e"),
+    "i": ("ī", "í", "ǐ", "ì", "i"),
+    "o": ("ō", "ó", "ǒ", "ò", "o"),
+    "u": ("ū", "ú", "ǔ", "ù", "u"),
+    "ü": ("ǖ", "ǘ", "ǚ", "ǜ", "ü"),
+    "A": ("Ā", "Á", "Ǎ", "À", "A"),
+    "E": ("Ē", "É", "Ě", "È", "E"),
+    "I": ("Ī", "Í", "Ǐ", "Ì", "I"),
+    "O": ("Ō", "Ó", "Ǒ", "Ò", "O"),
+    "U": ("Ū", "Ú", "Ǔ", "Ù", "U"),
+    "Ü": ("Ǖ", "Ǘ", "Ǚ", "Ǜ", "Ü"),
+}
+
+def _numbered_pinyin_to_toned(py_raw):
+    """Convert CC-CEDICT numbered pinyin (e.g. 'li2 pu3', 'lu:4') to tone-marked pinyin."""
+    if not py_raw:
+        return ""
+    tokens = []
+    for tok in py_raw.strip().split():
+        t = tok.replace("u:", "ü").replace("U:", "Ü").replace("v", "ü").replace("V", "Ü")
+        m = re.match(r"^([A-Za-züÜ]+)([1-5])$", t)
+        if not m:
+            tokens.append(t)
+            continue
+        base, tone = m.group(1), int(m.group(2))
+        if tone == 5:
+            tokens.append(base)
+            continue
+        low = base.lower()
+        mark_idx = -1
+        for ch in ("a", "e"):
+            if ch in low:
+                mark_idx = low.index(ch)
+                break
+        if mark_idx < 0 and "ou" in low:
+            mark_idx = low.index("o")
+        if mark_idx < 0:
+            for idx in range(len(low) - 1, -1, -1):
+                if low[idx] in "aeiouü":
+                    mark_idx = idx
+                    break
+        if mark_idx >= 0 and base[mark_idx] in _PY_TONE_VOWELS:
+            repl = _PY_TONE_VOWELS[base[mark_idx]][tone - 1]
+            tokens.append(base[:mark_idx] + repl + base[mark_idx + 1:])
+        else:
+            tokens.append(base)
+    return " ".join(tokens)
+
+def _init_cvdict_db():
+    """Build SQLite+FTS5 index from data/cvdict.u8.gz atomically when missing or stale."""
+    if not os.path.exists(CVDICT_GZ_PATH):
+        return False
+    if os.path.exists(CVDICT_DB_PATH) and os.path.getmtime(CVDICT_DB_PATH) >= os.path.getmtime(CVDICT_GZ_PATH):
+        return True
+    tmp_path = f"{CVDICT_DB_PATH}.tmp.{os.getpid()}"
+    for p in (tmp_path, CVDICT_DB_PATH + "-wal", CVDICT_DB_PATH + "-shm"):
+        try:
+            if os.path.exists(p):
+                os.remove(p)
+        except OSError:
+            pass
+    line_re = re.compile(r"^(\S+)\s+(\S+)\s+\[([^\]]+)\]\s+/(.+)/\s*$")
+    rows = []
+    try:
+        with gzip.open(CVDICT_GZ_PATH, "rt", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if not line or line.startswith("#"):
+                    continue
+                m = line_re.match(line.rstrip("\r\n"))
+                if not m:
+                    continue
+                trad, simp, py_raw, def_raw = m.groups()
+                py_toned = _numbered_pinyin_to_toned(py_raw)
+                vi_parts = [p.strip() for p in def_raw.split("/") if p.strip()]
+                if not vi_parts:
+                    continue
+                vi = "; ".join(vi_parts)
+                rows.append((
+                    trad,
+                    simp,
+                    norm_hz(trad.lower()),
+                    py_toned,
+                    clean_pinyin_search(py_toned),
+                    vi,
+                    remove_vn_tones(vi.lower()),
+                ))
+        conn = sqlite3.connect(tmp_path)
+        conn.execute("PRAGMA journal_mode=OFF")
+        conn.execute("PRAGMA synchronous=OFF")
+        conn.execute(
+            "CREATE TABLE entries ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "trad TEXT NOT NULL, simp TEXT NOT NULL, trad_norm TEXT NOT NULL, "
+            "pinyin TEXT NOT NULL, py_clean TEXT NOT NULL, vi TEXT NOT NULL, vi_clean TEXT NOT NULL)"
+        )
+        conn.executemany(
+            "INSERT INTO entries (trad, simp, trad_norm, pinyin, py_clean, vi, vi_clean) VALUES (?,?,?,?,?,?,?)",
+            rows
+        )
+        conn.execute("CREATE INDEX idx_cv_trad ON entries(trad)")
+        conn.execute("CREATE INDEX idx_cv_simp ON entries(simp)")
+        conn.execute("CREATE INDEX idx_cv_trad_norm ON entries(trad_norm)")
+        conn.execute("CREATE INDEX idx_cv_py_clean ON entries(py_clean)")
+        try:
+            conn.execute("CREATE VIRTUAL TABLE entries_fts USING fts5(vi_clean, content='entries', content_rowid='id')")
+            conn.execute("INSERT INTO entries_fts(entries_fts) VALUES('rebuild')")
+        except sqlite3.Error as fts_err:
+            print(f"CVDICT FTS5 skipped: {fts_err}")
+        conn.commit()
+        conn.close()
+        os.replace(tmp_path, CVDICT_DB_PATH)
+        print(f"Built CVDICT SQLite index with {len(rows)} entries.")
+        return True
+    except Exception as e:
+        print(f"Error building CVDICT index: {e}")
+        try:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+        return False
+
+_init_cvdict_db()
+
+def _get_cvdict_conn():
+    conn = getattr(_CVDICT_TLS, "conn", None)
+    if conn is not None:
+        return conn
+    if not os.path.exists(CVDICT_DB_PATH):
+        return None
+    try:
+        conn = sqlite3.connect(f"file:{CVDICT_DB_PATH}?mode=ro", uri=True, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        _CVDICT_TLS.conn = conn
+        return conn
+    except sqlite3.Error:
+        return None
+
+def _cvdict_row_to_item(row, idx=0):
+    did = CVDICT_ID_OFFSET - int(row["id"])
+    vi = row["vi"] or ""
+    first_vi = vi.split(";")[0].strip() if vi else ""
+    hz = row["trad"] or ""
+    simp = row["simp"] or hz
+    first_c = hz[0] if hz else ""
+    cm = CHAR_META.get(first_c, {})
+    return {
+        "dict_id": did,
+        "hanzi": hz,
+        "hanzi_simplified": simp if simp != hz else None,
+        "pinyin": row["pinyin"] or "",
+        "tocfl_band": None,
+        "radical": cm.get("radical") or first_c,
+        "stroke_count": cm.get("stroke_count"),
+        "weight": idx,
+        "first_meaning_vi": first_vi,
+        "definition": vi,
+        "source": "cvdict",
+    }
+
+def _cvdict_get_by_id(did):
+    conn = _get_cvdict_conn()
+    if not conn or did > CVDICT_ID_OFFSET - 1:
+        return None
+    rowid = -(int(did) + abs(CVDICT_ID_OFFSET))
+    row = conn.execute("SELECT * FROM entries WHERE id = ?", (rowid,)).fetchone()
+    return _cvdict_row_to_item(row) if row else None
+
+def _cvdict_lookup_exact(hz):
+    conn = _get_cvdict_conn()
+    q = (hz or "").strip()
+    if not conn or not q:
+        return None
+    q_t = to_traditional(q) or q
+    q_s = to_simplified(q) or q
+    q_n = norm_hz(q_t.lower())
+    row = conn.execute(
+        "SELECT * FROM entries WHERE trad = ? OR trad = ? OR simp = ? OR simp = ? OR trad_norm = ? ORDER BY id LIMIT 1",
+        (q, q_t, q, q_s, q_n)
+    ).fetchone()
+    return _cvdict_row_to_item(row) if row else None
+
+def _cvdict_search(q_raw, q_trad, q_simp, q_norm, q_py, q_vn, is_vn, limit=20):
+    conn = _get_cvdict_conn()
+    if not conn or not q_raw:
+        return []
+    candidates = {}
+    has_cjk = bool(re.search(r"[\u4e00-\u9fff]", q_raw))
+
+    def _add(row, score):
+        rid = int(row["id"])
+        if rid not in candidates or score < candidates[rid][0]:
+            candidates[rid] = (score, row)
+
+    if has_cjk:
+        for r in conn.execute(
+            "SELECT * FROM entries WHERE trad IN (?,?) OR simp IN (?,?) OR trad_norm IN (?,?) LIMIT 20",
+            (q_raw, q_trad, q_raw, q_simp, q_norm, norm_hz(q_trad))
+        ):
+            _add(r, 0)
+        if len(candidates) < limit:
+            for r in conn.execute(
+                "SELECT * FROM entries WHERE trad LIKE ? OR trad LIKE ? OR simp LIKE ? ORDER BY LENGTH(trad) ASC LIMIT 30",
+                (q_raw + "%", q_trad + "%", q_simp + "%")
+            ):
+                _add(r, 12 + len(r["trad"]))
+    else:
+        if not is_vn and q_py:
+            for r in conn.execute("SELECT * FROM entries WHERE py_clean = ? ORDER BY LENGTH(trad) ASC LIMIT 15", (q_py,)):
+                _add(r, 4)
+        tokens = re.findall(r"[a-z0-9]+", q_vn or "")
+        if tokens:
+            fts_q = " ".join(f'"{t}"' for t in tokens[:6])
+            q_vn_word_re = re.compile(r"\b" + re.escape(q_vn.strip()) + r"\b") if q_vn.strip() else None
+            fts_rows = []
+            try:
+                fts_rows = conn.execute(
+                    "SELECT e.* FROM entries_fts f JOIN entries e ON e.id = f.rowid "
+                    "WHERE entries_fts MATCH ? ORDER BY LENGTH(e.vi) ASC LIMIT 50",
+                    (fts_q,)
+                ).fetchall()
+            except sqlite3.Error:
+                fts_rows = conn.execute(
+                    "SELECT * FROM entries WHERE vi_clean LIKE ? ORDER BY LENGTH(vi) ASC LIMIT 40",
+                    ("%" + q_vn.strip() + "%",)
+                ).fetchall()
+            for r in fts_rows:
+                vc = r["vi_clean"] or ""
+                cores = [m.strip() for m in re.split(r"[;,/]", vc) if m.strip()]
+                if any(c == q_vn for c in cores):
+                    sc = 5
+                elif any(c.startswith(q_vn + " ") for c in cores):
+                    sc = 9
+                elif q_vn_word_re and q_vn_word_re.search(vc):
+                    sc = 16
+                else:
+                    sc = 26
+                _add(r, sc)
+        if not is_vn and len(q_py) >= 2 and len(candidates) < limit:
+            for r in conn.execute(
+                "SELECT * FROM entries WHERE py_clean LIKE ? ORDER BY LENGTH(py_clean) ASC LIMIT 20",
+                (q_py + "%",)
+            ):
+                _add(r, 14 + len(r["py_clean"]))
+
+    ordered = sorted(candidates.values(), key=lambda x: (x[0], len(x[1]["trad"]), len(x[1]["vi"])))
+    return [_cvdict_row_to_item(r, idx) for idx, (_, r) in enumerate(ordered[:limit])]
+
+def _cvdict_related(hz_clean, seen_norm, limit=18):
+    conn = _get_cvdict_conn()
+    if not conn or not hz_clean:
+        return []
+    out = []
+    for r in conn.execute(
+        "SELECT * FROM entries WHERE trad LIKE ? AND trad != ? ORDER BY LENGTH(trad) ASC LIMIT 40",
+        (f"%{hz_clean}%", hz_clean)
+    ):
+        nb = norm_hz((r["trad"] or "").lower())
+        if not nb or nb in seen_norm:
+            continue
+        seen_norm.add(nb)
+        it = _cvdict_row_to_item(r)
+        out.append({
+            "dict_id": it["dict_id"],
+            "hanzi": it["hanzi"],
+            "hanzi_simplified": it["hanzi_simplified"],
+            "pinyin": it["pinyin"],
+            "definition": it["first_meaning_vi"],
+        })
+        if len(out) >= limit:
+            break
+    return out
+
 LESSON_INFO_BY_ID = {str(l.get("lesson_id")): l for l in LESSONS if l.get("lesson_id") is not None}
 _CTX_STOP_VI = {"biểu", "thị", "chỉ", "dùng", "làm", "có", "của", "và", "hoặc", "như", "một", "cách", "người", "vật", "thường", "trong", "cho", "với", "khi", "cái", "này", "đó", "từ", "để", "hay", "bị", "được", "nên", "vào", "ra", "lên", "xuống"}
 _CTX_COMP_DEFS = {"越來越": "càng ngày càng"}
@@ -709,13 +992,139 @@ _VI_NO_TONE_WORDS = {
     "co", "sach", "vo", "but", "may", "tinh", "dien", "thoai"
 }
 
+def _chunk_text_for_translate(text, max_len=450):
+    """Split long paragraphs on sentence boundaries so Google gtx handles up to 1500+ chars cleanly."""
+    if len(text) <= max_len:
+        return [text]
+    parts = re.split(r"(?<=[。！？!?.\n])\s*", text)
+    chunks, cur = [], ""
+    for p in parts:
+        if not p:
+            continue
+        if len(p) > max_len:
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            sub_parts = re.split(r"(?<=[，,;；:：])\s*", p)
+            sub_cur = ""
+            for sp in sub_parts:
+                if len(sp) > max_len:
+                    if sub_cur:
+                        chunks.append(sub_cur)
+                        sub_cur = ""
+                    for i in range(0, len(sp), max_len):
+                        chunks.append(sp[i:i + max_len])
+                elif sub_cur and len(sub_cur) + len(sp) + 1 > max_len:
+                    chunks.append(sub_cur)
+                    sub_cur = sp
+                else:
+                    sub_cur = f"{sub_cur} {sp}".strip() if sub_cur else sp
+            if sub_cur:
+                chunks.append(sub_cur)
+        elif cur and len(cur) + len(p) + 1 > max_len:
+            chunks.append(cur)
+            cur = p
+        else:
+            cur = f"{cur} {p}".strip() if cur else p
+    if cur:
+        chunks.append(cur)
+    return chunks or [text[:max_len]]
+
+def _fetch_machine_translation_chunked(text, source_lang, target_lang):
+    chunks = _chunk_text_for_translate(text, 450)[:4]
+    if len(chunks) == 1:
+        return _fetch_machine_translation(chunks[0], source_lang, target_lang)
+    trans_parts, rm_parts, detected_src, trans_source = [], [], source_lang, ""
+    for ch in chunks:
+        t, rm, det, src = _fetch_machine_translation(ch, source_lang, target_lang)
+        if not t:
+            return "", "", source_lang, ""
+        trans_parts.append(t)
+        if rm:
+            rm_parts.append(rm)
+        if det:
+            detected_src = det
+        if src:
+            trans_source = src
+    joiner = "" if target_lang.startswith("zh") else " "
+    return joiner.join(trans_parts), " ".join(rm_parts), detected_src, trans_source
+
+def _is_sentence_query(q, has_exact_hit=False):
+    if has_exact_hit or not q:
+        return False
+    if re.search(r"[，。！？；：,.!?;:\n]", q):
+        return True
+    if len(re.findall(r"[\u4e00-\u9fff]", q)) >= 5:
+        return True
+    return len(re.findall(r"[A-Za-zÀ-ỹ]+", q)) >= 4
+
+def _segment_chinese_sentence(zh_text, max_tokens=40):
+    """Greedy longest-match segmentation of Chinese text into clickable dictionary tokens."""
+    if not zh_text:
+        return []
+    segments = []
+    i, n = 0, len(zh_text)
+    while i < n and len(segments) < max_tokens:
+        ch = zh_text[i]
+        if not ("\u4e00" <= ch <= "\u9fff"):
+            i += 1
+            continue
+        matched = None
+        for L in (4, 3, 2, 1):
+            if i + L > n:
+                continue
+            sub = zh_text[i:i + L]
+            if not all("\u4e00" <= c <= "\u9fff" for c in sub):
+                continue
+            hit = DICT_BY_HANZI.get(sub.lower()) or DICT_BY_HANZI.get(norm_hz(sub.lower()))
+            if hit:
+                matched = {
+                    "hanzi": sub,
+                    "pinyin": hit.get("pinyin") or "",
+                    "meaning": hit.get("first_meaning_vi") or "",
+                    "dict_id": hit.get("dict_id"),
+                }
+                break
+            if L >= 2:
+                cv = _cvdict_lookup_exact(sub)
+                if cv:
+                    matched = {
+                        "hanzi": sub,
+                        "pinyin": cv.get("pinyin") or "",
+                        "meaning": cv.get("first_meaning_vi") or "",
+                        "dict_id": cv.get("dict_id"),
+                    }
+                    break
+        if matched is None:
+            cv1 = _cvdict_lookup_exact(ch)
+            cm = CHAR_META.get(ch) or {}
+            cnv = CN_VI_DICT.get(ch) or {}
+            if cv1:
+                matched = {
+                    "hanzi": ch,
+                    "pinyin": cv1.get("pinyin") or cm.get("pinyin") or "",
+                    "meaning": cv1.get("first_meaning_vi") or "",
+                    "dict_id": cv1.get("dict_id"),
+                }
+            else:
+                meaning1 = (cnv.get("vi") or cm.get("han_viet") or HANVIET_DICT.get(ch) or "").split(";")[0].strip()
+                matched = {
+                    "hanzi": ch,
+                    "pinyin": cnv.get("py") or cm.get("pinyin") or _build_pinyin(ch),
+                    "meaning": meaning1,
+                    "dict_id": None,
+                }
+        segments.append(matched)
+        i += len(matched["hanzi"])
+    return segments
+
 def auto_translate_bidirectional(text):
     text = (text or "").strip()
-    if not text or len(text) > 300:
+    if not text or len(text) > 1500:
         return None
 
-    # v3 cache key avoids stale pre-fix misdetections (e.g. accent-less Vietnamese)
-    cache_key = "auto_trans_v3_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
+    # v4 cache key adds long-sentence support + word segmentation tokens
+    cache_key = "auto_trans_v4_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
     with _TRANSLATE_CACHE_LOCK:
         cached = TRANSLATE_MEM_CACHE.get(cache_key)
     if cached is not None:
@@ -743,11 +1152,11 @@ def auto_translate_bidirectional(text):
         vi_hits = sum(1 for t in tokens if t in _VI_NO_TONE_WORDS)
         source_lang = "vi" if (len(tokens) >= 2 and (vi_hits >= 2 or vi_hits * 2 >= len(tokens))) else "auto"
 
-    translated, gtx_rm, detected_src, trans_source = _fetch_machine_translation(text, source_lang, target_lang)
+    translated, gtx_rm, detected_src, trans_source = _fetch_machine_translation_chunked(text, source_lang, target_lang)
     if not is_chinese and source_lang == "auto":
         zh_tmp = to_traditional(translated or "")
         if not translated or (detected_src and detected_src not in ("vi", "en")) or (len(text.split()) >= 2 and len(re.findall(r'[\u4e00-\u9fff]', zh_tmp)) <= 1):
-            t2, r2, d2, s2 = _fetch_machine_translation(text, "vi", target_lang)
+            t2, r2, d2, s2 = _fetch_machine_translation_chunked(text, "vi", target_lang)
             if t2 and re.search(r'[\u4e00-\u9fff]', to_traditional(t2)):
                 translated, gtx_rm, detected_src, trans_source = t2, r2, d2, s2
     if not translated:
@@ -764,25 +1173,31 @@ def auto_translate_bidirectional(text):
         vi_text = translated
 
     py_str = _build_pinyin(zh_text, gtx_rm)
+    if len(zh_text) > 150 and len(re.findall(r"[\u4e00-\u9fff]", zh_text)) > 40:
+        hv_str = ""
+    else:
+        hv_parts = []
+        for c in zh_text:
+            if '\u4e00' <= c <= '\u9fff':
+                cm = CHAR_META.get(c) or {}
+                c_hv = cm.get("han_viet") or HANVIET_DICT.get(c)
+                if c_hv:
+                    hv_parts.append(c_hv.split(",")[0].strip().capitalize())
+        hv_str = " ".join(hv_parts) if hv_parts else ""
 
-    hv_parts = []
-    for c in zh_text:
-        if '\u4e00' <= c <= '\u9fff':
-            cm = CHAR_META.get(c) or {}
-            c_hv = cm.get("han_viet") or HANVIET_DICT.get(c)
-            if c_hv:
-                hv_parts.append(c_hv.split(",")[0].strip().capitalize())
-
+    segments = _segment_chinese_sentence(zh_text, max_tokens=40)
     res = {
         "query": text,
         "translated": translated,
         "hanzi": zh_text,
         "meaning_vi": vi_text,
         "pinyin": py_str,
-        "han_viet": " ".join(hv_parts) if hv_parts else "",
+        "han_viet": hv_str,
         "target_lang": target_lang,
         "source_lang": detected_src,
         "is_chinese_input": is_chinese,
+        "is_sentence": _is_sentence_query(text, False),
+        "segments": segments,
         "source": trans_source
     }
 
@@ -1157,6 +1572,92 @@ def _get_remote_dict_token():
         _REMOTE_DICT_TOKEN.update({"ts": ts, "token": token, "at": time.time()})
     return ts, token
 
+def _clean_moe_text(s):
+    return re.sub(r"[`~]", "", s or "").strip()
+
+def _fetch_moedict(hanzi):
+    """Fetch official Taiwan MOE (Moedict CC0) entry with disk cache + Vietnamese meaning gloss."""
+    hz = to_traditional((hanzi or "").split("/")[0].strip())
+    if not hz or len(hz) > 6 or not re.fullmatch(r"[\u4e00-\u9fff]+", hz):
+        return None
+    cache_file = os.path.join(DICT_CACHE_DIR, f"moedict_{hashlib.md5(hz.encode('utf-8')).hexdigest()}.json")
+    if os.path.exists(cache_file):
+        try:
+            with open(cache_file, "r", encoding="utf-8") as f:
+                cached = json.load(f)
+            return None if (not cached or cached.get("missing")) else cached
+        except Exception:
+            pass
+    if not _check_proxy_rate_limit("moedict", limit=60, window=60):
+        return None
+    try:
+        url = f"https://www.moedict.tw/a/{urllib.parse.quote(hz)}.json"
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        })
+        with urllib.request.urlopen(req, timeout=2.2) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            save_json_atomic(cache_file, {"missing": True})
+        return None
+    except Exception:
+        return None
+
+    h_list = raw.get("h") or []
+    if not h_list or not isinstance(h_list[0], dict):
+        save_json_atomic(cache_file, {"missing": True})
+        return None
+    h0 = h_list[0]
+    zhuyin = _clean_moe_text(h0.get("b") or "")
+    pinyin = _clean_moe_text(h0.get("p") or "")
+    defs = []
+    syn_set, ant_set = [], []
+    for d in (h0.get("d") or []):
+        if not isinstance(d, dict):
+            continue
+        for s in (d.get("s") or "").split(","):
+            cs = _clean_moe_text(s)
+            if cs and cs != hz and cs not in syn_set:
+                syn_set.append(cs)
+        for a in (d.get("a") or "").split(","):
+            ca = _clean_moe_text(a)
+            if ca and ca != hz and ca not in ant_set:
+                ant_set.append(ca)
+        if len(defs) >= 3:
+            continue
+        m_zh = _clean_moe_text(d.get("f") or "")
+        if not m_zh:
+            continue
+        ex_list = []
+        for ex in (d.get("e") or [])[:2]:
+            ce = _clean_moe_text(ex).lstrip("如：")
+            if ce:
+                ex_list.append(ce)
+        m_vi = ""
+        if len(defs) < 2:
+            t_vi, _, _, _ = _fetch_machine_translation(m_zh, "zh-TW", "vi")
+            m_vi = (t_vi or "").strip()
+        defs.append({
+            "pos": _clean_moe_text(d.get("type") or "") or "MOE Đài Loan",
+            "meaning_zh": m_zh,
+            "meaning_vi": m_vi,
+            "examples_zh": ex_list,
+        })
+    if not zhuyin and not defs:
+        save_json_atomic(cache_file, {"missing": True})
+        return None
+    out = {
+        "hanzi": hz,
+        "zhuyin": zhuyin,
+        "pinyin": pinyin,
+        "definitions": defs,
+        "synonyms": syn_set[:6],
+        "antonyms": ant_set[:6],
+    }
+    save_json_atomic(cache_file, out)
+    return out
+
 def get_rich_dict_detail(did, hanzi=None):
     raw_did = str(did).strip() if did is not None else ""
     safe_did = raw_did if re.fullmatch(r"[a-zA-Z0-9_-]+", raw_did) else ""
@@ -1208,10 +1709,18 @@ def get_rich_dict_detail(did, hanzi=None):
     if not data:
         word = None
         if safe_did:
-            word = DICT_BY_ID.get(safe_did) or next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == safe_did), None)
+            if safe_did.lstrip("-").isdigit() and int(safe_did) <= CVDICT_ID_OFFSET - 1:
+                word = _cvdict_get_by_id(int(safe_did))
+            else:
+                word = DICT_BY_ID.get(safe_did) or next((w for w in ALL_VOCAB if str(w.get("dict_id") or w.get("vocab_id") or w.get("id")) == safe_did), None)
         if not word and hanzi:
             hz_l = hanzi.strip().lower()
-            word = DICT_BY_HANZI.get(hz_l) or DICT_BY_HANZI.get(to_traditional(hz_l).lower()) or next((w for w in ALL_VOCAB if (w.get("hanzi") or "").lower() == hz_l), None)
+            word = (
+                DICT_BY_HANZI.get(hz_l)
+                or DICT_BY_HANZI.get(to_traditional(hz_l).lower())
+                or next((w for w in ALL_VOCAB if (w.get("hanzi") or "").lower() == hz_l), None)
+                or _cvdict_lookup_exact(hanzi)
+            )
         if word:
             data = dict(word)
             raw_examples = data.get("examples") or []
@@ -1228,16 +1737,30 @@ def get_rich_dict_detail(did, hanzi=None):
                 })
             ex0 = mapped_examples[0] if mapped_examples else {}
             pos_label = data.get("part_of_speech") or "Từ vựng"
-            data["senses"] = [{
-                "meaning_vi": data.get("definition", ""),
-                "pos": pos_label,
-                "source": "tocfl_textbook",
-                "register": "textbook",
-                "example_zh": ex0.get("example_zh", ""),
-                "example_pinyin": ex0.get("example_pinyin", ""),
-                "example_vi": ex0.get("example_vi", ""),
-                "examples": mapped_examples
-            }]
+            word_src = data.get("source") or "tocfl_textbook"
+            if word_src == "cvdict":
+                cv_parts = [p.strip() for p in (data.get("definition") or "").split(";") if p.strip()]
+                data["senses"] = [{
+                    "meaning_vi": m,
+                    "pos": pos_label,
+                    "source": "cvdict",
+                    "register": "general",
+                    "example_zh": "",
+                    "example_pinyin": "",
+                    "example_vi": "",
+                    "examples": []
+                } for m in (cv_parts[:8] or [data.get("definition") or ""])]
+            else:
+                data["senses"] = [{
+                    "meaning_vi": data.get("definition", ""),
+                    "pos": pos_label,
+                    "source": word_src,
+                    "register": "textbook",
+                    "example_zh": ex0.get("example_zh", ""),
+                    "example_pinyin": ex0.get("example_pinyin", ""),
+                    "example_vi": ex0.get("example_vi", ""),
+                    "examples": mapped_examples
+                }]
             data["sense_groups"] = [{
                 "pos": pos_label,
                 "senses": data["senses"]
@@ -1308,10 +1831,12 @@ def get_rich_dict_detail(did, hanzi=None):
         if not data.get("related"):
             hz_clean = hz.split("/")[0].strip()
             related_words = []
+            seen_rel = set()
             if hz_clean:
                 for w in DICT_INDEX:
                     w_hz = w.get("hanzi") or ""
                     if hz_clean in w_hz and w_hz != hz_clean:
+                        seen_rel.add(norm_hz(w_hz.split("/")[0].lower()))
                         related_words.append({
                             "dict_id": w["dict_id"],
                             "hanzi": w["hanzi"],
@@ -1320,7 +1845,56 @@ def get_rich_dict_detail(did, hanzi=None):
                             "definition": w["first_meaning_vi"]
                         })
                 related_words.sort(key=lambda r: (len(r["hanzi"]), r["hanzi"]))
+                related_words = related_words[:24]
+                if len(related_words) < 12:
+                    related_words.extend(_cvdict_related(hz_clean, seen_rel, limit=18 - len(related_words)))
             data["related"] = related_words[:30]
+
+        moe = _fetch_moedict(hz)
+        if moe:
+            if moe.get("zhuyin") and not data.get("zhuyin"):
+                data["zhuyin"] = moe["zhuyin"]
+            if not data.get("synonyms") and moe.get("synonyms"):
+                data["synonyms"] = [{
+                    "hanzi": s,
+                    "hanzi_simplified": to_simplified(s) if to_simplified(s) != s else None,
+                    "pinyin": _build_pinyin(s),
+                    "definition": ""
+                } for s in moe["synonyms"]]
+            if not data.get("antonyms") and moe.get("antonyms"):
+                data["antonyms"] = [{
+                    "hanzi": a,
+                    "hanzi_simplified": to_simplified(a) if to_simplified(a) != a else None,
+                    "pinyin": _build_pinyin(a),
+                    "definition": ""
+                } for a in moe["antonyms"]]
+            existing_sources = {s.get("source") for s in (data.get("senses") or []) if isinstance(s, dict)}
+            if "moedict" not in existing_sources and moe.get("definitions"):
+                moe_senses = []
+                for md in moe["definitions"][:2]:
+                    ex_objs = [{
+                        "example_zh": ex_zh,
+                        "example_pinyin": _build_pinyin(ex_zh),
+                        "example_vi": ""
+                    } for ex_zh in (md.get("examples_zh") or [])]
+                    moe_senses.append({
+                        "meaning_vi": md.get("meaning_vi") or "",
+                        "meaning_zh": md.get("meaning_zh") or "",
+                        "pos": md.get("pos") or "MOE Đài Loan",
+                        "source": "moedict",
+                        "register": "moedict",
+                        "example_zh": ex_objs[0]["example_zh"] if ex_objs else "",
+                        "example_pinyin": ex_objs[0]["example_pinyin"] if ex_objs else "",
+                        "example_vi": "",
+                        "examples": ex_objs,
+                    })
+                if moe_senses:
+                    data.setdefault("senses", []).extend(moe_senses)
+                    data.setdefault("sense_groups", []).append({
+                        "pos": "Từ điển MOE (Đài Loan)",
+                        "senses": moe_senses
+                    })
+
         if memo_key:
             _dict_lru_set(_DICT_DETAIL_MEMO, memo_key, data, limit=512)
 
@@ -1371,7 +1945,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.31",
+                "version": "3.1.32",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -1980,6 +2554,23 @@ def api_php():
                     "examples": []
                 }
             })
+
+        # 2.6 Check CVDICT SQLite (122k+ entries)
+        cv_item = _cvdict_lookup_exact(q)
+        if cv_item:
+            return jsonify({
+                "success": True,
+                "data": {
+                    "dict_id": cv_item["dict_id"],
+                    "hanzi": cv_item["hanzi"],
+                    "pinyin": cv_item["pinyin"],
+                    "definition": cv_item["definition"],
+                    "first_meaning_vi": cv_item["first_meaning_vi"],
+                    "part_of_speech": "Từ vựng",
+                    "tocfl_band": None,
+                    "examples": []
+                }
+            })
         
         # 3. Fallback to remote API
         if _check_proxy_rate_limit("lookup_hanzi", limit=60, window=60):
@@ -2023,8 +2614,8 @@ def api_php():
         q = (request.args.get("q") or request.args.get("keyword") or "").strip()
         if not q:
             return jsonify({"success": True, "data": []})
-        if len(q) > 500:
-            return jsonify({"success": False, "data": [], "message": "Query too long (max 500 chars)"}), 400
+        if len(q) > 1500:
+            return jsonify({"success": False, "data": [], "message": "Query too long (max 1500 chars)"}), 400
         
         q_raw = q.lower()
         cached_search = _dict_lru_get(_DICT_SEARCH_CACHE, q_raw)
@@ -2127,6 +2718,9 @@ def api_php():
             if len(dedup_items) >= 20:
                 break
 
+        has_exact_hit = any(m[0] in (0, 1) for m in matches)
+        is_sentence = _is_sentence_query(q, has_exact_hit)
+
         limit = 20
         top_items = dedup_items[:limit]
         res_data = []
@@ -2141,11 +2735,23 @@ def api_php():
                 "weight": idx,
                 "first_meaning_vi": it["first_meaning_vi"],
                 "definition": it.get("definition") or it["first_meaning_vi"],
-                "hanzi_simplified": it["hanzi_simplified"]
+                "hanzi_simplified": it["hanzi_simplified"],
+                "source": "tocfl_textbook" if int(it["dict_id"]) > 0 else "cn_vi"
             })
 
+        if not is_sentence and len(res_data) < limit:
+            cv_hits = _cvdict_search(q_raw, q_trad, q_simp, q_norm, q_py, q_vn, is_vn, limit=limit - len(res_data))
+            for ch in cv_hits:
+                nb = norm_hz((ch.get("hanzi") or "").split("/")[0].lower())
+                if nb and nb not in seen_base:
+                    seen_base.add(nb)
+                    ch["weight"] = len(res_data)
+                    res_data.append(ch)
+                    if len(res_data) >= limit:
+                        break
+
         ai_trans = None
-        if not res_data and (len(q) >= 2 or re.search(r'[\u4e00-\u9fff]', q)):
+        if (not res_data or is_sentence) and (len(q) >= 2 or re.search(r'[\u4e00-\u9fff]', q)):
             if _check_proxy_rate_limit("dict_search_ai", limit=40, window=60):
                 ai_trans = auto_translate_bidirectional(q)
 

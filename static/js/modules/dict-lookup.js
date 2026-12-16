@@ -1,4 +1,4 @@
-const DICT_REGISTER_LABEL = { textbook: 'Giáo trình', formal: 'Trang trọng, văn viết', colloquial: 'Khẩu ngữ', slang: 'Lóng/GenZ' };
+const DICT_REGISTER_LABEL = { textbook: 'Giáo trình', formal: 'Trang trọng, văn viết', colloquial: 'Khẩu ngữ', slang: 'Lóng/GenZ', general: 'Phổ thông', moedict: 'Chuẩn Đài Loan' };
 let dictDebounceTimer = null;
 let dictDropdownEntries = [];
 let dictDropdownActiveIdx = -1;
@@ -83,43 +83,149 @@ function dictRenderDropdownActive() {
     if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
 }
 
-// Không có mục từ điển khớp — nếu API đã tự dịch được (cụm/câu/từ chưa có trong mục từ),
-// hiển thị thẻ kết quả dịch thông minh với chữ Hán Phồn thể, Pinyin, Hán-Việt và nút nghe phát âm TTS.
-function dictRenderAiTranslationFallback(aiTranslation) {
+let _dictLastAiTranslation = null;
+function _dictEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function dictCopyText(encodedText, btnEl) {
+    const txt = decodeURIComponent(encodedText || '');
+    if (!txt || !navigator.clipboard) return;
+    navigator.clipboard.writeText(txt).then(() => {
+        if (!btnEl) return;
+        const old = btnEl.innerHTML;
+        btnEl.innerHTML = '<i class="fa-solid fa-check text-[11px]"></i>';
+        setTimeout(() => { btnEl.innerHTML = old; }, 1200);
+    }).catch(() => {});
+}
+function dictOpenTranslationDetail(aiTranslation, dropdownId) {
+    const tr = aiTranslation || _dictLastAiTranslation;
+    if (!tr) return;
+    dictCloseDropdown();
+    if (dropdownId) dashDictSearchClose(dropdownId);
+    if (typeof closeAllSearch === 'function') closeAllSearch();
+    const viewDict = document.getElementById('view-dict-lookup');
+    if (viewDict && viewDict.classList.contains('hidden') && typeof switchTab === 'function') {
+        switchTab('dict-lookup');
+    }
+    const emptyBox = document.getElementById('dict-lookup-empty');
+    if (emptyBox) emptyBox.classList.add('hidden');
+    const box = document.getElementById('dict-lookup-detail');
+    if (!box) return;
+    box.classList.remove('hidden');
+
+    const rawZh = (tr.hanzi || tr.translated || '').trim();
+    const dispZh = (typeof getChar === 'function') ? getChar(rawZh) : rawZh;
+    const simpZh = (typeof converterT2S === 'function' && typeof converterS2T === 'function') ? converterT2S(converterS2T(rawZh)) : '';
+    let py = (tr.pinyin || '').trim();
+    if (!py && typeof pinyinPro !== 'undefined' && typeof pinyinPro.pinyin === 'function' && rawZh) {
+        try { py = pinyinPro.pinyin(rawZh); } catch (e) {}
+    }
+    const meaning = (tr.meaning_vi || (tr.is_chinese_input ? tr.translated : tr.query) || '').trim();
+    const qOrig = (tr.query || rawZh).trim();
+    const segs = Array.isArray(tr.segments) ? tr.segments : [];
+    const segHtml = segs.length
+        ? `<div class="mt-5 pt-5 border-t border-slate-100">
+            <div class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-3">Tách từ trong câu (bấm để tra chi tiết)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">${segs.map(seg => {
+                const sh = (typeof getChar === 'function') ? getChar(seg.hanzi || '') : (seg.hanzi || '');
+                const onClick = seg.dict_id
+                    ? `dictLookupOpenDetail(${Number(seg.dict_id)})`
+                    : `dictLookupOpenByHanzi(decodeURIComponent('${encodeURIComponent(seg.hanzi || '')}'))`;
+                return `<button type="button" onclick="${onClick}" class="group text-left bg-slate-50/80 hover:bg-primary/5 border border-slate-100 hover:border-primary/30 rounded-2xl px-3.5 py-2.5 transition-colors cursor-pointer">
+                    <div class="font-bold text-slate-800 group-hover:text-primary dict-hanzi-big text-base leading-tight">${_dictEsc(sh)}</div>
+                    ${seg.pinyin ? `<div class="text-[11px] font-bold text-slate-500 mt-0.5 truncate">${_dictEsc(seg.pinyin)}</div>` : ''}
+                    ${seg.meaning ? `<div class="text-xs text-slate-600 mt-0.5 line-clamp-1">${_dictEsc(seg.meaning)}</div>` : ''}
+                </button>`;
+            }).join('')}</div>
+        </div>`
+        : '';
+
+    const extLinks = `<div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-100 text-xs">
+        <span class="text-slate-400 font-semibold">Đối chiếu ngoài:</span>
+        <a href="https://hanzii.net/search/word/${encodeURIComponent(rawZh.slice(0, 80))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary/10 text-slate-600 hover:text-primary font-bold transition-colors">Hanzii Dict <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i></a>
+        <a href="https://translate.google.com/?sl=${tr.is_chinese_input ? 'zh-TW' : 'vi'}&tl=${tr.is_chinese_input ? 'vi' : 'zh-TW'}&text=${encodeURIComponent(qOrig)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary/10 text-slate-600 hover:text-primary font-bold transition-colors">Google Dịch <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i></a>
+    </div>`;
+
+    box.innerHTML = `<div class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)] p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100/80 px-3 py-1 rounded-full uppercase tracking-wide">
+                <i class="fa-solid fa-language"></i>${tr.is_sentence ? 'Dịch câu Trung ↔ Việt' : 'Bản dịch tự động'}
+            </span>
+            <div class="flex items-center gap-1.5">
+                <button type="button" data-text="${encodeURIComponent(rawZh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-volume-high text-xs pointer-events-none"></i>Nghe tiếng Trung
+                </button>
+                <button type="button" onclick="dictCopyText('${encodeURIComponent(dispZh)}', this)" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép chữ Hán">
+                    <i class="fa-regular fa-copy text-xs"></i>Copy Hán
+                </button>
+                ${py ? `<button type="button" onclick="dictCopyText('${encodeURIComponent(py)}', this)" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép Pinyin">
+                    <i class="fa-regular fa-copy text-xs"></i>Copy Pinyin
+                </button>` : ''}
+            </div>
+        </div>
+        <div class="bg-gradient-to-br from-amber-50/70 via-orange-50/40 to-white border border-amber-200/70 rounded-2xl p-5 space-y-2.5">
+            <div class="text-xl sm:text-2xl font-black font-tc text-slate-800 leading-relaxed whitespace-pre-line">${_dictEsc(dispZh)}</div>
+            ${simpZh && simpZh !== dispZh ? `<div class="text-sm text-slate-400 font-medium">Giản thể: ${_dictEsc(simpZh)}</div>` : ''}
+            ${py ? `<div class="text-sm sm:text-base font-bold text-primary leading-relaxed">${_dictEsc(py)}</div>` : ''}
+            ${tr.han_viet ? `<div class="text-xs font-semibold text-amber-800 bg-amber-100/80 inline-block px-2.5 py-1 rounded-md">Hán-Việt: ${_dictEsc(tr.han_viet)}</div>` : ''}
+        </div>
+        ${meaning ? `<div class="mt-4 bg-slate-50/80 border border-slate-100 rounded-2xl p-4">
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">${tr.is_chinese_input ? 'Nghĩa tiếng Việt' : 'Câu gốc tiếng Việt'}</div>
+            <div class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed whitespace-pre-line">${_dictEsc(meaning)}</div>
+        </div>` : ''}
+        ${segHtml}
+        ${extLinks}
+    </div>`;
+}
+
+// Không có mục từ điển khớp (hoặc là câu dài) — hiển thị thẻ bản dịch nhanh, bấm mở toàn văn + tách từ.
+function dictRenderAiTranslationFallback(aiTranslation, dropdownId) {
     if (!aiTranslation || (!aiTranslation.hanzi && !aiTranslation.translated)) {
         return '<div class="p-4 text-sm text-slate-400 text-center">Không tìm thấy kết quả trong từ điển.</div>';
     }
-    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const zh = (aiTranslation.hanzi || aiTranslation.translated || '').trim();
+    _dictLastAiTranslation = aiTranslation;
+    const esc = _dictEsc;
+    const rawZh = (aiTranslation.hanzi || aiTranslation.translated || '').trim();
+    const zh = (typeof getChar === 'function') ? getChar(rawZh) : rawZh;
     const query = (aiTranslation.query || '').trim();
     const meaning = (aiTranslation.meaning_vi || (aiTranslation.is_chinese_input ? aiTranslation.translated : query) || '').trim();
 
-    // Pinyin: ưu tiên chuỗi chuẩn từ server (Google dt=rm / pypinyin), chỉ fallback pinyinPro khi server trống
     let py = (aiTranslation.pinyin || '').trim();
-    if (!py && typeof pinyinPro !== 'undefined' && typeof pinyinPro.pinyin === 'function' && zh) {
-        try { py = pinyinPro.pinyin(zh); } catch (e) {}
+    if (!py && typeof pinyinPro !== 'undefined' && typeof pinyinPro.pinyin === 'function' && rawZh) {
+        try { py = pinyinPro.pinyin(rawZh); } catch (e) {}
     }
 
     const hv = aiTranslation.han_viet ? `<span class="inline-block text-[11px] font-semibold text-amber-700 bg-amber-100/90 px-2 py-0.5 rounded-md">Hán-Việt: ${esc(aiTranslation.han_viet)}</span>` : '';
+    const ddArg = dropdownId ? `'${String(dropdownId).replace(/'/g, "\\'")}'` : 'null';
 
     return `<div class="p-4 border-b border-slate-100 bg-gradient-to-br from-amber-50/90 via-orange-50/50 to-amber-50/30">
         <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wide flex items-center gap-1.5">
-                <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>Bản dịch tự động (chưa có trong từ điển)
+            <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>${aiTranslation.is_sentence ? 'Dịch câu tự động' : 'Bản dịch tự động'}
             </span>
-            <button type="button" data-text="${encodeURIComponent(zh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="w-8 h-8 rounded-full bg-white text-amber-600 hover:bg-amber-600 hover:text-white border border-amber-200/90 shadow-sm flex items-center justify-center transition-all cursor-pointer shrink-0" title="Nghe phát âm">
-                <i class="fa-solid fa-volume-high text-xs pointer-events-none"></i>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="dictCopyText('${encodeURIComponent(zh)}', this)" class="w-7 h-7 rounded-full bg-white text-slate-500 hover:bg-slate-100 border border-slate-200 flex items-center justify-center transition-all cursor-pointer" title="Sao chép">
+                    <i class="fa-regular fa-copy text-[11px] pointer-events-none"></i>
+                </button>
+                <button type="button" data-text="${encodeURIComponent(rawZh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="w-7 h-7 rounded-full bg-white text-amber-600 hover:bg-amber-600 hover:text-white border border-amber-200/90 shadow-sm flex items-center justify-center transition-all cursor-pointer" title="Nghe phát âm">
+                    <i class="fa-solid fa-volume-high text-[11px] pointer-events-none"></i>
+                </button>
+                <button type="button" class="dict-ai-open-btn px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors cursor-pointer" onclick="dictOpenTranslationDetail(_dictLastAiTranslation, ${ddArg})">
+                    Mở rộng &amp; Tách từ <i class="fa-solid fa-arrow-right text-[10px] ml-0.5"></i>
+                </button>
+            </div>
         </div>
-        <div class="flex items-baseline gap-2.5 flex-wrap">
-            <span class="text-xl sm:text-2xl font-black font-tc text-slate-800 leading-tight">${esc(zh)}</span>
-            ${py ? `<span class="text-xs sm:text-sm font-bold text-primary">${esc(py)}</span>` : ''}
-            ${hv}
+        <div onclick="dictOpenTranslationDetail(_dictLastAiTranslation, ${ddArg})" class="cursor-pointer rounded-xl hover:bg-white/60 p-1 -m-1 transition-colors">
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+                <span class="text-lg sm:text-xl font-black font-tc text-slate-800 leading-snug">${esc(zh)}</span>
+                ${py ? `<span class="text-xs sm:text-sm font-bold text-primary">${esc(py)}</span>` : ''}
+                ${hv}
+            </div>
+            ${meaning ? `<div class="text-xs sm:text-sm text-slate-600 mt-1.5 font-medium leading-relaxed">
+                <span class="text-slate-400 font-normal">Nghĩa:</span>
+                <span class="text-slate-800 font-semibold">${esc(meaning)}</span>
+            </div>` : ''}
         </div>
-        ${meaning ? `<div class="text-xs sm:text-sm text-slate-600 mt-2 font-medium flex items-center gap-1.5">
-            <span class="text-slate-400 font-normal">Nghĩa:</span>
-            <span class="text-slate-800 font-semibold">${esc(meaning)}</span>
-        </div>` : ''}
     </div>`;
 }
 
@@ -401,7 +507,7 @@ function dictFetchDetailCached(dictId) {
 
 function dictPrefetchDetail(dictId) {
     const id = Number(dictId);
-    if (!id || id <= 0 || dictIsOffline()) return;
+    if (!id || dictIsOffline()) return;
     dictFetchDetailCached(id);
 }
 
@@ -412,14 +518,20 @@ function dictRenderDropdownResults(json, q, forceOpenFirst) {
     const entries = (json.data || []).slice(0, 10);
     dictDropdownEntries = entries;
     dictDropdownActiveIdx = -1;
+    const aiHtml = (!json.offline && json.ai_translation && (json.ai_translation.hanzi || json.ai_translation.translated))
+        ? dictRenderAiTranslationFallback(json.ai_translation, '')
+        : '';
     if (!entries.length) {
         dd.innerHTML = json.offline
             ? dictRenderOfflineFallback(json, '')
-            : dictRenderAiTranslationFallback(json.ai_translation);
+            : (aiHtml || '<div class="p-4 text-sm text-slate-400 text-center">Không tìm thấy kết quả trong từ điển.</div>');
         dd.classList.remove('hidden');
+        if (forceOpenFirst && !json.offline && json.ai_translation) {
+            dictOpenTranslationDetail(json.ai_translation, '');
+        }
         return;
     }
-    dd.innerHTML = entries.map((e, i) => {
+    dd.innerHTML = aiHtml + entries.map((e, i) => {
         const firstVi = e.first_meaning_vi || '';
         return `<div class="dict-dd-item" data-idx="${i}" onmouseenter="dictPrefetchDetail(${e.dict_id})" onpointerdown="dictPrefetchDetail(${e.dict_id})" onclick="dictLookupOpenDetail(${e.dict_id})">
             <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
@@ -430,7 +542,13 @@ function dictRenderDropdownResults(json, q, forceOpenFirst) {
         </div>`;
     }).join('');
     dd.classList.remove('hidden');
-    if (forceOpenFirst) dictLookupOpenDetail(entries[0].dict_id);
+    if (forceOpenFirst) {
+        if (!json.offline && json.ai_translation && json.ai_translation.is_sentence) {
+            dictOpenTranslationDetail(json.ai_translation, '');
+        } else {
+            dictLookupOpenDetail(entries[0].dict_id);
+        }
+    }
 }
 async function dictSearchDropdownRun(forceOpenFirst) {
     const q = document.getElementById('dict-search-input').value.trim();
@@ -595,11 +713,12 @@ function renderDictLookupDetail(entry) {
     // Label pastel dưới chữ Hán: chủ đề (từ loại gộp), nguồn dữ liệu, cấp độ — kiểu Hanzii.
     // (Trước đây có thêm 1 badge "TOCFL cấp N" riêng biệt trùng với badge TOCFL trong pastelLabels
     // bên dưới — gộp lại chỉ còn 1 badge TOCFL duy nhất để tránh hiển thị lặp.)
+    const srcMap = { tocfl_textbook: 'Giáo trình TOCFL', moedict: 'Từ điển MOE Đài Loan', cvdict: 'Từ điển CVDICT', cn_vi: 'Từ điển Trung-Việt' };
     const sourceLabels = [...new Set((entry.senses || []).map(s => s.source).filter(Boolean))];
     const pastelLabels = [
         entry.tocfl_band ? `<span class="dict-pastel dict-pastel-blue">TOCFL ${entry.tocfl_band}</span>` : '',
         entry.hsk_level ? `<span class="dict-pastel dict-pastel-purple">HSK ${entry.hsk_level}</span>` : '',
-        ...sourceLabels.map(src => `<span class="dict-pastel dict-pastel-amber">${src === 'tocfl_textbook' ? 'Giáo trình TOCFL' : (src === 'moedict' ? 'Từ điển MOE' : src)}</span>`),
+        ...sourceLabels.map(src => `<span class="dict-pastel dict-pastel-amber">${srcMap[src] || src}</span>`),
         ...(entry.tags || []).map(t => `<button type="button" onclick="if(typeof vnhSelectDictTag==='function') vnhSelectDictTag(${t.tag_id},'${String(t.tag_name || '').replace(/'/g, "\\'")}');" class="dict-pastel dict-pastel-green hover:opacity-80 transition-opacity cursor-pointer text-left">${t.tag_name}</button>`)
     ].filter(Boolean).join('');
 
@@ -734,6 +853,7 @@ function renderDictLookupDetail(entry) {
         ? `<div class="flex gap-1.5 mb-3 flex-wrap justify-center">${strokeChars.map((c, i) => `<button type="button" data-char-idx="${i}" onclick="dictSwitchStrokeChar(this,'${c}',${i})" class="dict-char-tab ${i === 0 ? 'active' : ''}">${c}</button>`).join('')}</div>`
         : '';
     const metaVal = (v) => v ? `<span class="font-bold text-slate-700">${v}</span>` : `<span class="text-slate-300 italic font-normal">Đang cập nhật</span>`;
+    const primaryHzUrl = encodeURIComponent(String(entry.hanzi || '').split('/')[0].trim());
     const charInfoHtml = `
         <aside class="bg-white rounded-2xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.015)] p-5 flex flex-col items-center gap-3">
             <div class="w-full">
@@ -749,10 +869,15 @@ function renderDictLookupDetail(entry) {
                 <i class="fa-solid fa-volume-high"></i> Nghe phát âm
             </button>
             <div class="w-full text-xs text-slate-500 space-y-2 mt-1 border-t border-slate-100 pt-3">
-                <div class="flex justify-between"><span class="text-slate-400">Pinyin</span><span id="dict-meta-pinyin">${metaVal(entry.pinyin)}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Âm Hán Việt</span><span id="dict-meta-hanviet">${metaVal(entry.han_viet)}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Bộ thủ</span><span id="dict-meta-radical">${metaVal(entry.radical)}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Số nét</span><span id="dict-meta-strokes">${metaVal(entry.stroke_count ? (entry.stroke_count + ' nét') : null)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-400">Pinyin</span><span id="dict-meta-pinyin" class="text-right">${metaVal(entry.pinyin)}</span></div>
+                ${entry.zhuyin ? `<div class="flex justify-between gap-2"><span class="text-slate-400">Chú âm</span><span class="font-bold text-slate-700 text-right">${_dictEsc(entry.zhuyin)}</span></div>` : ''}
+                <div class="flex justify-between gap-2"><span class="text-slate-400">Âm Hán Việt</span><span id="dict-meta-hanviet" class="text-right">${metaVal(entry.han_viet)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-400">Bộ thủ</span><span id="dict-meta-radical" class="text-right">${metaVal(entry.radical)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-400">Số nét</span><span id="dict-meta-strokes" class="text-right">${metaVal(entry.stroke_count ? (entry.stroke_count + ' nét') : null)}</span></div>
+            </div>
+            <div class="w-full flex gap-2 pt-2 border-t border-slate-100">
+                <a href="https://hanzii.net/search/word/${primaryHzUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-[11px] font-bold text-slate-600 hover:text-primary bg-slate-50 hover:bg-primary/5 border border-slate-200 rounded-lg py-1.5 transition-colors">Hanzii <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                <a href="https://www.moedict.tw/${primaryHzUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center text-[11px] font-bold text-slate-600 hover:text-primary bg-slate-50 hover:bg-primary/5 border border-slate-200 rounded-lg py-1.5 transition-colors">Moedict <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
             </div>
         </aside>`;
 
@@ -774,6 +899,7 @@ function renderDictLookupDetail(entry) {
                     </div>
                     <div class="flex items-center gap-2 flex-wrap text-base sm:text-lg mb-2.5">
                         ${entry.pinyin ? `<span class="text-slate-700 font-bold">${entry.pinyin}</span>` : ''}
+                        ${entry.zhuyin ? `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${_dictEsc(entry.zhuyin)}</span>` : ''}
                         ${entry.pinyin && entry.han_viet ? `<span class="text-slate-300">·</span>` : ''}
                         ${entry.han_viet ? `<span class="text-slate-700 font-black uppercase tracking-wide">${entry.han_viet}</span>` : ''}
                     </div>
@@ -1176,13 +1302,13 @@ function dashDictSearchEnter(inputId, dropdownId) {
     const dd = document.getElementById(dropdownId || 'dash-dict-dropdown');
     if (!dd || dd.classList.contains('hidden')) {
         clearTimeout(dictQuickSearchTimers[inputId || 'dash-dict-search']);
-        dashDictSearchRun(inputId, dropdownId);
+        dashDictSearchRun(inputId, dropdownId, true);
         return;
     }
-    const firstBtn = dd.querySelector('button');
-    if (firstBtn) firstBtn.click();
+    const targetBtn = dd.querySelector('.dict-ai-open-btn') || dd.querySelector('[data-dict-pick]') || dd.querySelector('button');
+    if (targetBtn) targetBtn.click();
 }
-async function dashDictSearchRun(inputId, dropdownId) {
+async function dashDictSearchRun(inputId, dropdownId, forceOpenFirst) {
     inputId = inputId || 'dash-dict-search'; dropdownId = dropdownId || 'dash-dict-dropdown';
     const input = document.getElementById(inputId);
     const dd = document.getElementById(dropdownId);
@@ -1196,24 +1322,38 @@ async function dashDictSearchRun(inputId, dropdownId) {
 
     function renderDashResults(json) {
         const entries = (json.data || []).slice(0, 10);
+        const aiHtml = (!json.offline && json.ai_translation && (json.ai_translation.hanzi || json.ai_translation.translated))
+            ? dictRenderAiTranslationFallback(json.ai_translation, dropdownId)
+            : '';
         if (!entries.length) {
             dd.innerHTML = json.offline
                 ? dictRenderOfflineFallback(json, dropdownId)
-                : dictRenderAiTranslationFallback(json.ai_translation);
-        } else {
-            dd.innerHTML = entries.map(e => {
-                const firstVi = e.first_meaning_vi || '';
-                return `<button type="button" onmouseenter="dictPrefetchDetail(${e.dict_id})" onpointerdown="dictPrefetchDetail(${e.dict_id})" onclick="dashDictSearchPick(${e.dict_id},'${dropdownId}')"
-                    class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 border-b border-slate-100 last:border-b-0">
-                    <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block text-xs font-bold text-slate-500">${dictHighlightQuery(e.pinyin || '', q)}</span>
-                        ${firstVi ? `<span class="block text-xs text-slate-400 truncate">${dictHighlightQuery(firstVi, q)}</span>` : ''}
-                    </span>
-                </button>`;
-            }).join('');
+                : (aiHtml || '<div class="p-4 text-sm text-slate-400 text-center">Không tìm thấy kết quả trong từ điển.</div>');
+            dd.classList.remove('hidden');
+            if (forceOpenFirst && !json.offline && json.ai_translation) {
+                dictOpenTranslationDetail(json.ai_translation, dropdownId);
+            }
+            return;
         }
+        dd.innerHTML = aiHtml + entries.map(e => {
+            const firstVi = e.first_meaning_vi || '';
+            return `<button type="button" data-dict-pick="1" onmouseenter="dictPrefetchDetail(${e.dict_id})" onpointerdown="dictPrefetchDetail(${e.dict_id})" onclick="dashDictSearchPick(${e.dict_id},'${dropdownId}')"
+                class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 border-b border-slate-100 last:border-b-0">
+                <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-xs font-bold text-slate-500">${dictHighlightQuery(e.pinyin || '', q)}</span>
+                    ${firstVi ? `<span class="block text-xs text-slate-400 truncate">${dictHighlightQuery(firstVi, q)}</span>` : ''}
+                </span>
+            </button>`;
+        }).join('');
         dd.classList.remove('hidden');
+        if (forceOpenFirst) {
+            if (!json.offline && json.ai_translation && json.ai_translation.is_sentence) {
+                dictOpenTranslationDetail(json.ai_translation, dropdownId);
+            } else {
+                dashDictSearchPick(entries[0].dict_id, dropdownId);
+            }
+        }
     }
 
     if (dictIsOffline()) {

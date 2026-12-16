@@ -22,4 +22,8 @@ book1.pdf
 translation_cache.json
 data/cvdict.sqlite
 data/cvdict.sqlite-*
+.env
+data/.gemini_key
+data/trans_cache/
+
 

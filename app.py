@@ -811,14 +811,18 @@ def _build_pinyin(zh_text, gtx_rm=""):
     if rm and not re.search(r'[\u4e00-\u9fff]', rm):
         # Lowercase leading capital from sentence-case while keeping tone diacritics
         return rm.lower()
+    py_input = zh_text
+    for src, dst in _TTS_PRONUNCIATION_MAP:
+        if src in py_input:
+            py_input = py_input.replace(src, dst)
     py_str = ""
     try:
-        py_str = _gen_pinyin(zh_text).strip()
+        py_str = _gen_pinyin(py_input).strip()
     except Exception:
         pass
     if not py_str:
         py_parts = []
-        for c in zh_text:
+        for c in py_input:
             if '\u4e00' <= c <= '\u9fff':
                 cm = CHAR_META.get(c) or {}
                 c_py = cm.get("pinyin") or (CN_VI_DICT.get(c) or {}).get("py")
@@ -1120,13 +1124,76 @@ def _segment_chinese_sentence(zh_text, max_tokens=40):
         i += len(matched["hanzi"])
     return segments
 
+_GEMINI_KEY_CACHE = None
+
+def _get_gemini_api_key():
+    global _GEMINI_KEY_CACHE
+    if _GEMINI_KEY_CACHE is not None:
+        return _GEMINI_KEY_CACHE
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        key_file = os.path.join(DATA_DIR, ".gemini_key")
+        if os.path.exists(key_file):
+            try:
+                with open(key_file, "r", encoding="utf-8") as f:
+                    key = f.read().strip()
+            except OSError:
+                key = ""
+    _GEMINI_KEY_CACHE = key
+    return key
+
+def _fetch_gemini_translation(text, is_chinese):
+    """Translate via Gemini 3.5 Flash Lite tuned for Taiwan Mandarin <-> Vietnamese."""
+    key = _get_gemini_api_key()
+    if not key:
+        return None
+    if is_chinese:
+        prompt = (
+            "Bạn là dịch giả tiếng Trung Đài Loan (Phồn thể) - tiếng Việt. "
+            "Dịch tự nhiên, sát ngữ cảnh và khẩu ngữ Đài Loan đoạn sau sang tiếng Việt. "
+            'Chỉ trả JSON {"translated":"bản dịch tiếng Việt","note":"ghi chú ngắn 1 câu về từ vựng/khẩu ngữ Đài Loan nếu có, không có thì để chuỗi rỗng"}:\n'
+            + text
+        )
+    else:
+        prompt = (
+            "Bạn là dịch giả Việt - Trung Phồn thể chuẩn Đài Loan. "
+            "Dịch tự nhiên theo cách nói thực tế của người Đài Loan (dùng từ vựng Đài Loan chuẩn như 蚵仔煎, 珍珠奶茶, 計程車, 捷運, 便當...). "
+            'Chỉ trả JSON {"translated":"chữ Hán Phồn thể","note":"ghi chú ngắn 1 câu về cách dùng Đài Loan nếu có, không có thì để chuỗi rỗng"}:\n'
+            + text
+        )
+    body = json.dumps({
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.15, "maxOutputTokens": 1024, "responseMimeType": "application/json"},
+    }).encode("utf-8")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
+    try:
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=6.5) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+        txt = raw["candidates"][0]["content"]["parts"][0]["text"].strip()
+        txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.IGNORECASE).strip()
+        obj = json.loads(txt)
+        translated = (obj.get("translated") or "").strip()
+        note = (obj.get("note") or "").strip()[:300]
+        if not translated:
+            return None
+        if not is_chinese and not re.search(r"[\u4e00-\u9fff]", translated):
+            return None
+        return translated, note, "gemini"
+    except urllib.error.HTTPError as e:
+        print(f"Gemini translate HTTP {e.code}")
+        return None
+    except Exception as e:
+        print(f"Gemini translate error: {type(e).__name__}")
+        return None
+
 def auto_translate_bidirectional(text):
     text = (text or "").strip()
     if not text or len(text) > 1500:
         return None
 
-    # v4 cache key adds long-sentence support + word segmentation tokens
-    cache_key = "auto_trans_v4_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
+    # v5 cache key adds Gemini AI translation + Taiwan usage note
+    cache_key = "auto_trans_v5_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
     with _TRANSLATE_CACHE_LOCK:
         cached = TRANSLATE_MEM_CACHE.get(cache_key)
     if cached is not None:
@@ -1154,19 +1221,26 @@ def auto_translate_bidirectional(text):
         vi_hits = sum(1 for t in tokens if t in _VI_NO_TONE_WORDS)
         source_lang = "vi" if (len(tokens) >= 2 and (vi_hits >= 2 or vi_hits * 2 >= len(tokens))) else "auto"
 
-    translated, gtx_rm, detected_src, trans_source = _fetch_machine_translation_chunked(text, source_lang, target_lang)
-    if not is_chinese and source_lang == "auto":
-        zh_tmp = to_traditional(translated or "")
-        if not translated or (detected_src and detected_src not in ("vi", "en")) or (len(text.split()) >= 2 and len(re.findall(r'[\u4e00-\u9fff]', zh_tmp)) <= 1):
-            t2, r2, d2, s2 = _fetch_machine_translation_chunked(text, "vi", target_lang)
-            if t2 and re.search(r'[\u4e00-\u9fff]', to_traditional(t2)):
-                translated, gtx_rm, detected_src, trans_source = t2, r2, d2, s2
+    ai_note = ""
+    gem = _fetch_gemini_translation(text, is_chinese) if _get_gemini_api_key() else None
+    if gem:
+        translated, ai_note, trans_source = gem
+        gtx_rm = ""
+        detected_src = "zh-TW" if is_chinese else ("vi" if source_lang == "vi" else "auto")
+    else:
+        translated, gtx_rm, detected_src, trans_source = _fetch_machine_translation_chunked(text, source_lang, target_lang)
+        if not is_chinese and source_lang == "auto":
+            zh_tmp = to_traditional(translated or "")
+            if not translated or (detected_src and detected_src not in ("vi", "en")) or (len(text.split()) >= 2 and len(re.findall(r'[\u4e00-\u9fff]', zh_tmp)) <= 1):
+                t2, r2, d2, s2 = _fetch_machine_translation_chunked(text, "vi", target_lang)
+                if t2 and re.search(r'[\u4e00-\u9fff]', to_traditional(t2)):
+                    translated, gtx_rm, detected_src, trans_source = t2, r2, d2, s2
     if not translated:
         return None
 
     if not is_chinese:
         zh_text = to_traditional(translated)
-        # Skip echoing non-Chinese gibberish/numbers back when Google couldn't translate to Chinese
+        # Skip echoing non-Chinese gibberish/numbers back when translator couldn't output Chinese
         if not re.search(r'[\u4e00-\u9fff]', zh_text):
             return None
         vi_text = text
@@ -1200,6 +1274,7 @@ def auto_translate_bidirectional(text):
         "is_chinese_input": is_chinese,
         "is_sentence": _is_sentence_query(text, False),
         "segments": segments,
+        "note": ai_note,
         "source": trans_source
     }
 
@@ -1947,7 +2022,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.32",
+                "version": "3.1.33",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,

@@ -146,10 +146,15 @@ function dictOpenTranslationDetail(aiTranslation, dropdownId) {
         <a href="https://translate.google.com/?sl=${tr.is_chinese_input ? 'zh-TW' : 'vi'}&tl=${tr.is_chinese_input ? 'vi' : 'zh-TW'}&text=${encodeURIComponent(qOrig)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary/10 text-slate-600 hover:text-primary font-bold transition-colors">Google Dịch <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i></a>
     </div>`;
 
+    const sourceBadge = tr.source === 'gemini' ? 'Dịch AI Gemini · Chuẩn Đài Loan' : (tr.is_sentence ? 'Dịch câu Trung ↔ Việt' : 'Bản dịch tự động');
+    const noteHtml = tr.note
+        ? `<div class="mt-3 bg-sky-50/80 border border-sky-100 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-sky-800"><i class="fa-solid fa-circle-info text-sky-500 mr-1.5"></i><span class="font-bold">Ghi chú Đài Loan:</span> ${_dictEsc(tr.note)}</div>`
+        : '';
+
     box.innerHTML = `<div class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)] p-6 sm:p-8">
         <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
             <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100/80 px-3 py-1 rounded-full uppercase tracking-wide">
-                <i class="fa-solid fa-language"></i>${tr.is_sentence ? 'Dịch câu Trung ↔ Việt' : 'Bản dịch tự động'}
+                <i class="fa-solid ${tr.source === 'gemini' ? 'fa-sparkles' : 'fa-language'}"></i>${sourceBadge}
             </span>
             <div class="flex items-center gap-1.5">
                 <button type="button" data-text="${encodeURIComponent(rawZh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
@@ -173,6 +178,7 @@ function dictOpenTranslationDetail(aiTranslation, dropdownId) {
             <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">${tr.is_chinese_input ? 'Nghĩa tiếng Việt' : 'Câu gốc tiếng Việt'}</div>
             <div class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed whitespace-pre-line">${_dictEsc(meaning)}</div>
         </div>` : ''}
+        ${noteHtml}
         ${segHtml}
         ${extLinks}
     </div>`;
@@ -198,10 +204,14 @@ function dictRenderAiTranslationFallback(aiTranslation, dropdownId) {
     const hv = aiTranslation.han_viet ? `<span class="inline-block text-[11px] font-semibold text-amber-700 bg-amber-100/90 px-2 py-0.5 rounded-md">Hán-Việt: ${esc(aiTranslation.han_viet)}</span>` : '';
     const ddArg = dropdownId ? `'${String(dropdownId).replace(/'/g, "\\'")}'` : 'null';
 
+    const ddLabel = aiTranslation.source === 'gemini'
+        ? (aiTranslation.is_sentence ? 'Dịch AI Gemini · Chuẩn Đài Loan' : 'Dịch AI Gemini')
+        : (aiTranslation.is_sentence ? 'Dịch câu tự động' : 'Bản dịch tự động');
+
     return `<div class="p-4 border-b border-slate-100 bg-gradient-to-br from-amber-50/90 via-orange-50/50 to-amber-50/30">
         <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wide flex items-center gap-1.5">
-                <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>${aiTranslation.is_sentence ? 'Dịch câu tự động' : 'Bản dịch tự động'}
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>${ddLabel}
             </span>
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="dictCopyText('${encodeURIComponent(zh)}', this)" class="w-7 h-7 rounded-full bg-white text-slate-500 hover:bg-slate-100 border border-slate-200 flex items-center justify-center transition-all cursor-pointer" title="Sao chép">

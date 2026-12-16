@@ -655,6 +655,8 @@ def _cvdict_search(q_raw, q_trad, q_simp, q_norm, q_py, q_vn, is_vn, limit=20):
                 ).fetchall()
             for r in fts_rows:
                 vc = r["vi_clean"] or ""
+                if len(tokens) >= 2 and q_vn not in vc:
+                    continue
                 cores = [m.strip() for m in re.split(r"[;,/]", vc) if m.strip()]
                 if any(c == q_vn for c in cores):
                     sc = 5

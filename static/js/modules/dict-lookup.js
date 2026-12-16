@@ -130,6 +130,17 @@ function dictIsOffline() {
 function dictStripDiacritics(str) {
     return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 }
+function dictNormHanzi(str) {
+    return String(str || '').replace(/臺/g, '台').toLowerCase();
+}
+function dictCleanPinyin(str) {
+    return dictStripDiacritics(str).replace(/[1-5\s'’\-]+/g, '');
+}
+async function dictEnsureOfflineReady() {
+    if (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function' && !window.HanziOffline.getBundle() && typeof window.HanziOffline.whenReady === 'function') {
+        try { await window.HanziOffline.whenReady(); } catch (e) {}
+    }
+}
 let _dictOfflineIndex = null, _dictOfflineLessonCount = 0;
 function dictGetOfflineIndex() {
     const bundle = (window.HanziOffline && typeof window.HanziOffline.getBundle === 'function') ? window.HanziOffline.getBundle() : null;
@@ -142,6 +153,14 @@ function dictGetOfflineIndex() {
     const byId = new Map(), byHanzi = new Map(), list = [];
     let fallbackId = -1;
 
+    const addHzKey = (k, item) => {
+        const clean = String(k || '').trim().toLowerCase();
+        if (!clean) return;
+        if (!byHanzi.has(clean)) byHanzi.set(clean, item);
+        const norm = dictNormHanzi(clean);
+        if (norm && !byHanzi.has(norm)) byHanzi.set(norm, item);
+    };
+
     for (const vocabs of Object.values(lv)) {
         if (!Array.isArray(vocabs)) continue;
         for (const v of vocabs) {
@@ -149,7 +168,7 @@ function dictGetOfflineIndex() {
             if (!hz) continue;
             let did = Number(v.dict_id);
             if (!did) {
-                const existingByHz = byHanzi.get(hz);
+                const existingByHz = byHanzi.get(hz.toLowerCase()) || byHanzi.get(dictNormHanzi(hz));
                 did = existingByHz ? existingByHz.dict_id : fallbackId--;
             }
             let item = byId.get(did);
@@ -157,14 +176,24 @@ function dictGetOfflineIndex() {
                 const simp = (typeof converterT2S === 'function') ? converterT2S(hz) : hz;
                 const py = String(v.pinyin || '').trim();
                 const def = String(v.definition || '').trim();
+                const variants = hz.split('/').map(s => s.trim()).filter(Boolean);
+                const simpVariants = variants.map(s => (typeof converterT2S === 'function') ? converterT2S(s) : s);
+                const normVariants = variants.map(s => dictNormHanzi(s));
+                const coreMeaningsNorm = def.split(/[;,/]/).map(m => dictStripDiacritics(m.replace(/\([^)]*\)|\[[^\]]*\]/g, '')).trim()).filter(Boolean);
                 item = {
                     dict_id: did,
                     hanzi: hz,
+                    hanzi_lower: hz.toLowerCase(),
                     hanzi_simplified: simp,
+                    simp_lower: simp.toLowerCase(),
+                    variants: variants.map(s => s.toLowerCase()),
+                    simp_variants: simpVariants.map(s => s.toLowerCase()),
+                    norm_variants: normVariants,
                     pinyin: py,
-                    pinyin_norm: dictStripDiacritics(py).replace(/[\s'’]+/g, ''),
+                    pinyin_norm: dictCleanPinyin(py),
                     definition: def,
                     definition_norm: dictStripDiacritics(def),
+                    core_meanings_norm: coreMeaningsNorm,
                     part_of_speech: String(v.part_of_speech || '').trim(),
                     tocfl_band: v.tocfl_band || null,
                     han_viet: v.han_viet || null,
@@ -172,13 +201,18 @@ function dictGetOfflineIndex() {
                     _exSeen: new Set()
                 };
                 byId.set(did, item);
-                if (!byHanzi.has(hz)) byHanzi.set(hz, item);
-                if (simp && !byHanzi.has(simp)) byHanzi.set(simp, item);
+                addHzKey(hz, item);
+                addHzKey(simp, item);
+                variants.forEach((s, idx) => {
+                    addHzKey(s, item);
+                    addHzKey(simpVariants[idx], item);
+                });
                 list.push(item);
             } else {
                 if (!item.definition && v.definition) {
                     item.definition = String(v.definition).trim();
                     item.definition_norm = dictStripDiacritics(item.definition);
+                    item.core_meanings_norm = item.definition.split(/[;,/]/).map(m => dictStripDiacritics(m.replace(/\([^)]*\)|\[[^\]]*\]/g, '')).trim()).filter(Boolean);
                 }
                 if (!item.part_of_speech && v.part_of_speech) item.part_of_speech = String(v.part_of_speech).trim();
                 if (!item.han_viet && v.han_viet) item.han_viet = v.han_viet;
@@ -198,34 +232,101 @@ function dictGetOfflineIndex() {
     _dictOfflineLessonCount = lessonCount;
     return _dictOfflineIndex;
 }
+function dictOfflineCharBreakdown(query, byHanzi) {
+    const zhChars = Array.from(new Set((String(query || '').match(/[\u4e00-\u9fff]/g) || []))).slice(0, 8);
+    if (!zhChars.length) return [];
+    const trad = (typeof converterS2T === 'function') ? converterS2T(query) : query;
+    const simp = (typeof converterT2S === 'function') ? converterT2S(query) : query;
+    const out = [];
+    for (let i = 0; i < zhChars.length; i++) {
+        const c = zhChars[i];
+        const cTrad = (typeof converterS2T === 'function') ? converterS2T(c) : c;
+        const cSimp = (typeof converterT2S === 'function') ? converterT2S(c) : c;
+        const found = byHanzi.get(c) || byHanzi.get(dictNormHanzi(c)) || byHanzi.get(cTrad) || byHanzi.get(cSimp);
+        const pop = (!found && window._hanziPopupDict) ? (window._hanziPopupDict[cTrad] || window._hanziPopupDict[c]) : null;
+        if (found) {
+            out.push({ hanzi: found.hanzi, pinyin: found.pinyin, meaning: (found.definition || '').split(';')[0].trim() });
+        } else if (pop) {
+            out.push({ hanzi: cTrad, pinyin: pop.py || '', meaning: (pop.vi || '').split(';')[0].trim() });
+        }
+    }
+    return out;
+}
 function dictOfflineSearch(q) {
     const query = String(q || '').trim();
-    if (!query) return { data: [], offline: true };
-    const { list } = dictGetOfflineIndex();
-    const qNorm = dictStripDiacritics(query);
-    const qNoSpace = qNorm.replace(/[\s'’]+/g, '');
+    if (!query) return { data: [], offline: true, query: '' };
+    const { list, byHanzi } = dictGetOfflineIndex();
+    if (typeof ensureOpenCC === 'function') ensureOpenCC();
+    const qLower = query.toLowerCase();
+    const qNormHz = dictNormHanzi(query);
+    const qTrad = ((typeof converterS2T === 'function') ? converterS2T(query) : query).toLowerCase();
+    const qTradNorm = dictNormHanzi(qTrad);
+    const qSimp = ((typeof converterT2S === 'function') ? converterT2S(query) : query).toLowerCase();
+    const qNorm = dictStripDiacritics(query).trim();
+    const qPy = dictCleanPinyin(query);
+    const qWordRe = qNorm ? new RegExp('(?:^|[^a-z0-9])' + qNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z0-9])') : null;
+
     const scored = [];
     for (const item of list) {
         let score = 0;
-        if (item.hanzi === query || item.hanzi_simplified === query) score = 100;
-        else if (item.hanzi.startsWith(query) || item.hanzi_simplified.startsWith(query)) score = 85;
-        else if (qNoSpace && item.pinyin_norm === qNoSpace) score = 80;
-        else if (qNoSpace && item.pinyin_norm.startsWith(qNoSpace)) score = 65;
-        else if (item.hanzi.includes(query) || item.hanzi_simplified.includes(query)) score = 55;
-        else if (qNorm && item.definition_norm.includes(qNorm)) score = 40;
+        if (item.hanzi_lower === qLower || item.simp_lower === qLower || item.variants.includes(qLower) ||
+            item.simp_variants.includes(qSimp) || item.norm_variants.includes(qNormHz) || item.norm_variants.includes(qTradNorm)) {
+            score = 100;
+        } else if (qPy && item.pinyin_norm === qPy) {
+            score = 90;
+        } else if (qNorm && item.core_meanings_norm.includes(qNorm)) {
+            score = 88;
+        } else if (item.hanzi_lower.startsWith(qLower) || item.simp_lower.startsWith(qLower) ||
+            item.variants.some(v => v.startsWith(qLower) || v.startsWith(qTrad)) ||
+            item.norm_variants.some(v => v.startsWith(qNormHz) || v.startsWith(qTradNorm))) {
+            score = 82;
+        } else if (qPy.length >= 2 && item.pinyin_norm.startsWith(qPy)) {
+            score = 72;
+        } else if (qNorm && item.core_meanings_norm.some(m => m.startsWith(qNorm + ' '))) {
+            score = 68;
+        } else if (qWordRe && qWordRe.test(item.definition_norm)) {
+            score = 60;
+        } else if (item.hanzi_lower.includes(qLower) || item.simp_lower.includes(qLower) ||
+            item.variants.some(v => v.includes(qLower) || v.includes(qTrad)) ||
+            item.norm_variants.some(v => v.includes(qNormHz))) {
+            score = 55;
+        } else if (qNorm && item.definition_norm.includes(qNorm)) {
+            score = 35;
+        }
         if (score > 0) scored.push({ item, score });
     }
-    scored.sort((a, b) => (b.score - a.score) || (a.item.hanzi.length - b.item.hanzi.length));
-    return {
-        data: scored.slice(0, 10).map(({ item }) => ({
-            dict_id: item.dict_id,
-            hanzi: item.hanzi,
-            hanzi_simplified: item.hanzi_simplified,
-            pinyin: item.pinyin,
-            first_meaning_vi: item.definition
-        })),
-        offline: true
-    };
+    scored.sort((a, b) => (b.score - a.score) || ((a.item.tocfl_band || 99) - (b.item.tocfl_band || 99)) || (a.item.hanzi.length - b.item.hanzi.length));
+    const data = scored.slice(0, 10).map(({ item }) => ({
+        dict_id: item.dict_id,
+        hanzi: item.hanzi,
+        hanzi_simplified: item.hanzi_simplified,
+        pinyin: item.pinyin,
+        first_meaning_vi: item.definition
+    }));
+    const charBreakdown = (!data.length && /[\u4e00-\u9fff]/.test(query)) ? dictOfflineCharBreakdown(query, byHanzi) : [];
+    return { data, offline: true, query, char_breakdown: charBreakdown };
+}
+function dictRenderOfflineFallback(json, dropdownId) {
+    const bd = json && Array.isArray(json.char_breakdown) ? json.char_breakdown : [];
+    if (!bd.length) {
+        return '<div class="p-4 text-center text-xs text-slate-400">Không tìm thấy trong kho từ vựng Offline</div>';
+    }
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const q = String(json.query || '');
+    const pickFn = dropdownId
+        ? (hz) => `dashDictSearchClose('${dropdownId}');if(typeof closeAllSearch==='function')closeAllSearch();if(typeof switchTab==='function')switchTab('dict-lookup');dictLookupOpenByHanzi('${esc(hz)}')`
+        : (hz) => `dictLookupOpenByHanzi('${esc(hz)}')`;
+    return `<div class="p-3.5 border-b border-slate-100 bg-slate-50/80">
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-bold text-slate-600"><i class="fa-solid fa-puzzle-piece text-primary mr-1"></i>Chưa có từ ghép Offline — nghĩa từng chữ:</span>
+            <button type="button" data-text="${encodeURIComponent(q)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="w-7 h-7 rounded-full bg-white text-primary border border-slate-200 flex items-center justify-center shrink-0" title="Nghe phát âm"><i class="fa-solid fa-volume-high text-[11px] pointer-events-none"></i></button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">${bd.map(c => `<button type="button" onclick="${pickFn(c.hanzi)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-primary text-left text-xs transition-colors">
+            <span class="font-tc font-black text-slate-800 mr-1">${esc(c.hanzi)}</span>
+            ${c.pinyin ? `<span class="text-primary font-semibold mr-1">${esc(c.pinyin)}</span>` : ''}
+            ${c.meaning ? `<span class="text-slate-500">${esc(c.meaning)}</span>` : ''}
+        </button>`).join('')}</div>
+    </div>`;
 }
 function dictOfflineBuildDetail(item) {
     if (!item) return null;
@@ -267,7 +368,8 @@ function dictOfflineDetailById(dictId) {
 }
 function dictOfflineDetailByHanzi(hanzi) {
     const { byHanzi } = dictGetOfflineIndex();
-    return dictOfflineBuildDetail(byHanzi.get(String(hanzi || '').trim()));
+    const raw = String(hanzi || '').trim().toLowerCase();
+    return dictOfflineBuildDetail(byHanzi.get(raw) || byHanzi.get(dictNormHanzi(raw)));
 }
 
 // Gọi thẳng endpoint tra cứu (server không yêu cầu token riêng, bỏ 1 round-trip thừa)
@@ -304,48 +406,15 @@ function dictPrefetchDetail(dictId) {
 }
 
 let _dictSearchCtrl = null;
-async function dictSearchDropdownRun(forceOpenFirst) {
-    const q = document.getElementById('dict-search-input').value.trim();
+function dictRenderDropdownResults(json, q, forceOpenFirst) {
     const dd = document.getElementById('dict-search-dropdown');
-    if (!q) {
-        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
-        dictCloseDropdown();
-        return;
-    }
-    const qKey = q.toLowerCase();
-    let json = null;
-    if (dictIsOffline()) {
-        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
-        json = dictOfflineSearch(q);
-    } else if (_dictSearchCache.has(qKey)) {
-        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
-        json = _dictLruGet(_dictSearchCache, qKey);
-    } else {
-        if (_dictSearchCtrl) _dictSearchCtrl.abort();
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        _dictSearchCtrl = ctrl;
-        try {
-            const res = await dictAuthedFetch(`/api.php?action=dict_lookup_search&q=${encodeURIComponent(q)}`, ctrl ? ctrl.signal : undefined);
-            if (!res.ok) {
-                json = dictOfflineSearch(q);
-            } else {
-                json = await res.json();
-                if (json && json.error === 'offline') json = dictOfflineSearch(q);
-                else if (json && json.success) _dictLruSet(_dictSearchCache, qKey, json, 120);
-            }
-        } catch (e) {
-            if (e && e.name === 'AbortError') return;
-            json = dictOfflineSearch(q);
-        }
-        if (_dictSearchCtrl !== ctrl) return;
-    }
-    if (!json) { dictCloseDropdown(); return; }
+    if (!dd || !json) { dictCloseDropdown(); return; }
     const entries = (json.data || []).slice(0, 10);
     dictDropdownEntries = entries;
     dictDropdownActiveIdx = -1;
     if (!entries.length) {
         dd.innerHTML = json.offline
-            ? '<div class="p-4 text-center text-xs text-slate-400">Không tìm thấy trong kho từ vựng Offline</div>'
+            ? dictRenderOfflineFallback(json, '')
             : dictRenderAiTranslationFallback(json.ai_translation);
         dd.classList.remove('hidden');
         return;
@@ -363,6 +432,58 @@ async function dictSearchDropdownRun(forceOpenFirst) {
     dd.classList.remove('hidden');
     if (forceOpenFirst) dictLookupOpenDetail(entries[0].dict_id);
 }
+async function dictSearchDropdownRun(forceOpenFirst) {
+    const q = document.getElementById('dict-search-input').value.trim();
+    if (!q) {
+        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
+        dictCloseDropdown();
+        return;
+    }
+    const qKey = q.toLowerCase();
+    let json = null;
+    if (dictIsOffline()) {
+        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
+        await dictEnsureOfflineReady();
+        json = dictOfflineSearch(q);
+    } else if (_dictSearchCache.has(qKey)) {
+        if (_dictSearchCtrl) { _dictSearchCtrl.abort(); _dictSearchCtrl = null; }
+        json = _dictLruGet(_dictSearchCache, qKey);
+    } else {
+        if (_dictSearchCtrl) _dictSearchCtrl.abort();
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        _dictSearchCtrl = ctrl;
+        const weakTimer = setTimeout(() => {
+            if (_dictSearchCtrl !== ctrl) return;
+            const localJson = dictOfflineSearch(q);
+            if (localJson && ((localJson.data && localJson.data.length) || (localJson.char_breakdown && localJson.char_breakdown.length))) {
+                dictRenderDropdownResults(localJson, q, false);
+            }
+        }, 180);
+        try {
+            const res = await dictAuthedFetch(`/api.php?action=dict_lookup_search&q=${encodeURIComponent(q)}`, ctrl ? ctrl.signal : undefined);
+            clearTimeout(weakTimer);
+            if (!res.ok) {
+                await dictEnsureOfflineReady();
+                json = dictOfflineSearch(q);
+            } else {
+                json = await res.json();
+                if (json && json.error === 'offline') {
+                    await dictEnsureOfflineReady();
+                    json = dictOfflineSearch(q);
+                } else if (json && json.success) {
+                    _dictLruSet(_dictSearchCache, qKey, json, 120);
+                }
+            }
+        } catch (e) {
+            clearTimeout(weakTimer);
+            if (e && e.name === 'AbortError') return;
+            await dictEnsureOfflineReady();
+            json = dictOfflineSearch(q);
+        }
+        if (_dictSearchCtrl !== ctrl) return;
+    }
+    dictRenderDropdownResults(json, q, forceOpenFirst);
+}
 
 document.addEventListener('click', (ev) => {
     const wrap = document.getElementById('dict-search-wrap');
@@ -377,12 +498,17 @@ async function dictLookupOpenDetail(dictId, updateUrl) {
     document.getElementById('dict-lookup-empty').classList.add('hidden');
     const box = document.getElementById('dict-lookup-detail');
     box.classList.remove('hidden');
+    if (dictIsOffline()) await dictEnsureOfflineReady();
     let entryData = dictIsOffline()
         ? dictOfflineDetailById(Number(dictId))
         : _dictLruGet(_dictDetailCache, `id:${dictId}`);
     if (!entryData) {
         box.innerHTML = '<div class="text-center text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>';
-        entryData = await dictFetchDetailCached(dictId) || dictOfflineDetailById(Number(dictId));
+        entryData = await dictFetchDetailCached(dictId);
+        if (!entryData) {
+            await dictEnsureOfflineReady();
+            entryData = dictOfflineDetailById(Number(dictId));
+        }
     }
     if (mySeq !== _dictDetailSeq) return;
     if (entryData) {
@@ -863,6 +989,7 @@ async function dictLookupOpenByHanzi(hanzi) {
     if (emptyBox) emptyBox.classList.add('hidden');
     const box = document.getElementById('dict-lookup-detail');
     const hzKey = `hz:${String(hanzi || '').trim().toLowerCase()}`;
+    if (dictIsOffline()) await dictEnsureOfflineReady();
     let entryData = dictIsOffline()
         ? dictOfflineDetailByHanzi(hanzi)
         : _dictLruGet(_dictDetailCache, hzKey);
@@ -875,15 +1002,21 @@ async function dictLookupOpenByHanzi(hanzi) {
             const res = await dictAuthedFetch(`/api.php?action=dict_lookup_detail&hanzi=${encodeURIComponent(hanzi)}`);
             if (res.ok) {
                 const json = await res.json();
-                entryData = (json && json.success && json.data) ? json.data : dictOfflineDetailByHanzi(hanzi);
+                entryData = (json && json.success && json.data) ? json.data : null;
+                if (!entryData) {
+                    await dictEnsureOfflineReady();
+                    entryData = dictOfflineDetailByHanzi(hanzi);
+                }
                 if (json && json.success && json.data) {
                     _dictLruSet(_dictDetailCache, hzKey, entryData, 80);
                     if (entryData.dict_id) _dictLruSet(_dictDetailCache, `id:${entryData.dict_id}`, entryData, 80);
                 }
             } else {
+                await dictEnsureOfflineReady();
                 entryData = dictOfflineDetailByHanzi(hanzi);
             }
         } catch (e) {
+            await dictEnsureOfflineReady();
             entryData = dictOfflineDetailByHanzi(hanzi);
         }
     } else if (box) {
@@ -1065,7 +1198,7 @@ async function dashDictSearchRun(inputId, dropdownId) {
         const entries = (json.data || []).slice(0, 10);
         if (!entries.length) {
             dd.innerHTML = json.offline
-                ? '<div class="p-4 text-center text-xs text-slate-400">Không tìm thấy trong kho từ vựng Offline</div>'
+                ? dictRenderOfflineFallback(json, dropdownId)
                 : dictRenderAiTranslationFallback(json.ai_translation);
         } else {
             dd.innerHTML = entries.map(e => {
@@ -1085,6 +1218,7 @@ async function dashDictSearchRun(inputId, dropdownId) {
 
     if (dictIsOffline()) {
         if (_dashDictCtrls[inputId]) { _dashDictCtrls[inputId].abort(); delete _dashDictCtrls[inputId]; }
+        await dictEnsureOfflineReady();
         renderDashResults(dictOfflineSearch(q));
         return;
     }
@@ -1098,24 +1232,36 @@ async function dashDictSearchRun(inputId, dropdownId) {
     if (_dashDictCtrls[inputId]) _dashDictCtrls[inputId].abort();
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     _dashDictCtrls[inputId] = ctrl;
+    const weakTimer = setTimeout(() => {
+        if (_dashDictCtrls[inputId] !== ctrl) return;
+        const localJson = dictOfflineSearch(q);
+        if (localJson && ((localJson.data && localJson.data.length) || (localJson.char_breakdown && localJson.char_breakdown.length))) {
+            renderDashResults(localJson);
+        }
+    }, 180);
 
     try {
         const res = await dictAuthedFetch(`/api.php?action=dict_lookup_search&q=${encodeURIComponent(q)}`, ctrl ? ctrl.signal : undefined);
+        clearTimeout(weakTimer);
         if (!res.ok) {
             if (_dashDictCtrls[inputId] !== ctrl) return;
+            await dictEnsureOfflineReady();
             renderDashResults(dictOfflineSearch(q));
             return;
         }
         const json = await res.json();
         if (_dashDictCtrls[inputId] !== ctrl) return;
         if (json && json.error === 'offline') {
+            await dictEnsureOfflineReady();
             renderDashResults(dictOfflineSearch(q));
             return;
         }
         if (json && json.success) _dictLruSet(_dictSearchCache, qKey, json, 120);
         renderDashResults(json);
     } catch (e) {
+        clearTimeout(weakTimer);
         if (e && e.name === 'AbortError') return;
+        await dictEnsureOfflineReady();
         renderDashResults(dictOfflineSearch(q));
     }
 }

@@ -300,41 +300,25 @@ def remove_vn_tones(s):
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return s.replace("đ", "d")
 
-# Pre-computed deduplicated dictionary search index
-DICT_INDEX = []
-DICT_BY_ID = {}
-seen_did = set()
-for w in ALL_VOCAB:
-    did = w.get("dict_id") or w.get("vocab_id")
-    if not did or did in seen_did:
-        continue
-    seen_did.add(did)
-    hz = (w.get("hanzi") or "").strip()
+def _clean_core_vi(s):
+    s = re.sub(r'\(.*?\)', '', s)
+    s = re.sub(r'\[.*?\]', '', s)
+    return s.strip().lower()
+
+def _build_dict_index_item(did, vocab_id, hz, py, defn, tocfl_band=None, part_of_speech="Từ vựng", examples=None):
     simp = to_simplified(hz)
-    py = (w.get("pinyin") or "").strip()
-    defn = (w.get("definition") or "").strip()
     first_vi = defn.split(";")[0].strip() if defn else ""
-    
     first_c = hz[0] if hz else ""
     cm = CHAR_META.get(first_c, {})
-    
     hz_vars = [v.strip().lower() for v in hz.split("/") if v.strip()]
-    
-    def _clean_core_vi(s):
-        s = re.sub(r'\(.*?\)', '', s)
-        s = re.sub(r'\[.*?\]', '', s)
-        return s.strip().lower()
-
     core_meanings = [_clean_core_vi(m) for m in re.split(r'[;,/]', defn) if _clean_core_vi(m)]
     first_core = core_meanings[0] if core_meanings else _clean_core_vi(defn)
-    core_meanings_clean = [remove_vn_tones(m) for m in core_meanings]
-    first_core_clean = remove_vn_tones(first_core)
-
     hz_l = hz.lower()
     simp_l = (simp or hz).lower()
-    item = {
+    ex_list = examples or []
+    return {
         "dict_id": did,
-        "vocab_id": w.get("vocab_id") or did,
+        "vocab_id": vocab_id,
         "hanzi": hz,
         "hanzi_simplified": simp if simp != hz else None,
         "hz_l": hz_l,
@@ -354,21 +338,43 @@ for w in ALL_VOCAB:
         "first_meaning_vi": first_vi,
         "first_meaning_vi_clean": remove_vn_tones(first_vi).lower(),
         "core_meanings": core_meanings,
-        "core_meanings_clean": core_meanings_clean,
+        "core_meanings_clean": [remove_vn_tones(m) for m in core_meanings],
         "first_core": first_core,
-        "first_core_clean": first_core_clean,
+        "first_core_clean": remove_vn_tones(first_core),
         "first_core_len": len(first_core or hz_l),
         "vn_clean": remove_vn_tones(defn),
         "radical": cm.get("radical") if len(hz) == 1 else None,
         "stroke_count": cm.get("stroke_count") if len(hz) == 1 else None,
-        "tocfl_band": w.get("tocfl_band") if (w.get("tocfl_band") and w.get("tocfl_band") < 99) else None,
-        "part_of_speech": w.get("part_of_speech") or "Từ vựng",
-        "examples": w.get("examples") or [],
-        "ex_len": len(w.get("examples") or [])
+        "tocfl_band": tocfl_band if (tocfl_band and tocfl_band < 99) else None,
+        "part_of_speech": part_of_speech or "Từ vựng",
+        "examples": ex_list,
+        "ex_len": len(ex_list)
     }
+
+# Pre-computed deduplicated dictionary search index
+DICT_INDEX = []
+DICT_BY_ID = {}
+seen_did = set()
+for w in ALL_VOCAB:
+    did = w.get("dict_id") or w.get("vocab_id")
+    if not did or did in seen_did:
+        continue
+    seen_did.add(did)
+    hz = (w.get("hanzi") or "").strip()
+    if not hz:
+        continue
+    item = _build_dict_index_item(
+        did=did,
+        vocab_id=w.get("vocab_id") or did,
+        hz=hz,
+        py=(w.get("pinyin") or "").strip(),
+        defn=(w.get("definition") or "").strip(),
+        tocfl_band=w.get("tocfl_band"),
+        part_of_speech=w.get("part_of_speech"),
+        examples=w.get("examples")
+    )
     DICT_INDEX.append(item)
     DICT_BY_ID[str(did)] = item
-print(f"Compiled optimized DICT_INDEX with {len(DICT_INDEX)} unique entries.")
 
 DICT_BY_HANZI = {}
 for _it in DICT_INDEX:
@@ -377,6 +383,39 @@ for _it in DICT_INDEX:
     DICT_BY_HANZI.setdefault(_hz, _it)
     DICT_BY_HANZI.setdefault(_simp, _it)
     DICT_BY_HANZI.setdefault(_hz.replace("臺", "台"), _it)
+
+# Bổ sung các mục từ có trong cn_vi.json nhưng chưa nằm trong giáo trình
+_cnvi_id = -100001
+for _k, _v in CN_VI_DICT.items():
+    if not isinstance(_v, dict) or not _v.get("vi"):
+        continue
+    _raw_hz = (_k or "").strip()
+    if not _raw_hz:
+        continue
+    _trad_hz = to_traditional(_raw_hz) or _raw_hz
+    _k_l = _raw_hz.lower()
+    _t_l = _trad_hz.lower()
+    if _k_l in DICT_BY_HANZI or _t_l in DICT_BY_HANZI or norm_hz(_k_l) in DICT_BY_HANZI or norm_hz(_t_l) in DICT_BY_HANZI:
+        continue
+    _item = _build_dict_index_item(
+        did=_cnvi_id,
+        vocab_id=_cnvi_id,
+        hz=_trad_hz,
+        py=(_v.get("py") or "").strip(),
+        defn=(_v.get("vi") or "").strip(),
+        tocfl_band=None,
+        part_of_speech="Từ điển",
+        examples=[]
+    )
+    DICT_INDEX.append(_item)
+    DICT_BY_ID[str(_cnvi_id)] = _item
+    DICT_BY_HANZI.setdefault(_t_l, _item)
+    DICT_BY_HANZI.setdefault(_k_l, _item)
+    if _item["hanzi_simplified"]:
+        DICT_BY_HANZI.setdefault(_item["hanzi_simplified"].lower(), _item)
+    DICT_BY_HANZI.setdefault(_t_l.replace("臺", "台"), _item)
+    _cnvi_id -= 1
+print(f"Compiled optimized DICT_INDEX with {len(DICT_INDEX)} unique entries.")
 
 LESSON_INFO_BY_ID = {str(l.get("lesson_id")): l for l in LESSONS if l.get("lesson_id") is not None}
 _CTX_STOP_VI = {"biểu", "thị", "chỉ", "dùng", "làm", "có", "của", "và", "hoặc", "như", "một", "cách", "người", "vật", "thường", "trong", "cho", "với", "khi", "cái", "này", "đó", "từ", "để", "hay", "bị", "được", "nên", "vào", "ra", "lên", "xuống"}
@@ -659,13 +698,24 @@ def translate_chinese_to_vi(text):
 
     return None
 
+_VI_NO_TONE_WORDS = {
+    "di", "cho", "dem", "khong", "cua", "duoc", "nguoi", "muon", "lam", "uong", "hoc", "mua", "ban",
+    "nha", "xe", "tien", "ngay", "hom", "nay", "mai", "truoc", "sau", "nhieu", "rat", "cung", "dang",
+    "roi", "chua", "thich", "yeu", "biet", "noi", "nghe", "doc", "viet", "xem", "tim", "sao", "nao",
+    "dau", "bao", "mot", "hai", "bon", "nam", "bay", "tam", "chin", "muoi", "toi", "anh", "chi", "ong",
+    "minh", "chung", "day", "tai", "voi", "nhung", "nen", "neu", "thi", "hoac", "nhu", "vay", "nhe",
+    "thoi", "luon", "nua", "nhat", "hon", "bang", "hoi", "kha", "cuc", "ky", "com", "pho", "nuoc",
+    "cafe", "tra", "sua", "banh", "thit", "ca", "rau", "hoa", "qua", "phong", "truong", "lop", "thay",
+    "co", "sach", "vo", "but", "may", "tinh", "dien", "thoai"
+}
+
 def auto_translate_bidirectional(text):
     text = (text or "").strip()
     if not text or len(text) > 300:
         return None
 
-    # v2 cache key ensures clean Taiwan Pinyin & avoids pre-fix stale entries
-    cache_key = "auto_trans_v2_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
+    # v3 cache key avoids stale pre-fix misdetections (e.g. accent-less Vietnamese)
+    cache_key = "auto_trans_v3_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
     with _TRANSLATE_CACHE_LOCK:
         cached = TRANSLATE_MEM_CACHE.get(cache_key)
     if cached is not None:
@@ -684,9 +734,22 @@ def auto_translate_bidirectional(text):
 
     is_chinese = bool(re.search(r'[\u4e00-\u9fff]', text))
     target_lang = "vi" if is_chinese else "zh-TW"
-    source_lang = "zh-TW" if is_chinese else "auto"
+    if is_chinese:
+        source_lang = "zh-TW"
+    elif VN_DIACRITICS_RE.search(text):
+        source_lang = "vi"
+    else:
+        tokens = re.findall(r"[a-z]+", text.lower())
+        vi_hits = sum(1 for t in tokens if t in _VI_NO_TONE_WORDS)
+        source_lang = "vi" if (len(tokens) >= 2 and (vi_hits >= 2 or vi_hits * 2 >= len(tokens))) else "auto"
 
     translated, gtx_rm, detected_src, trans_source = _fetch_machine_translation(text, source_lang, target_lang)
+    if not is_chinese and source_lang == "auto":
+        zh_tmp = to_traditional(translated or "")
+        if not translated or (detected_src and detected_src not in ("vi", "en")) or (len(text.split()) >= 2 and len(re.findall(r'[\u4e00-\u9fff]', zh_tmp)) <= 1):
+            t2, r2, d2, s2 = _fetch_machine_translation(text, "vi", target_lang)
+            if t2 and re.search(r'[\u4e00-\u9fff]', to_traditional(t2)):
+                translated, gtx_rm, detected_src, trans_source = t2, r2, d2, s2
     if not translated:
         return None
 
@@ -1124,7 +1187,7 @@ def get_rich_dict_detail(did, hanzi=None):
         except Exception:
             pass
 
-    if not data and safe_did and _check_proxy_rate_limit("dict_detail", limit=60, window=60):
+    if not data and safe_did and safe_did.isdigit() and _check_proxy_rate_limit("dict_detail", limit=60, window=60):
         try:
             ts, token = _get_remote_dict_token()
 
@@ -1308,7 +1371,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.30",
+                "version": "3.1.31",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,

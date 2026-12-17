@@ -829,6 +829,8 @@ def _build_pinyin(zh_text, gtx_rm=""):
                 if c_py:
                     py_parts.append(c_py.split(",")[0].strip())
         py_str = " ".join(py_parts)
+    py_str = re.sub(r"\s+([，。！？；：、,.!?;:）」』》])", r"\1", py_str)
+    py_str = re.sub(r"([（「『《])\s+", r"\1", py_str)
     return py_str
 
 def _fetch_machine_translation(text, source_lang, target_lang):
@@ -1150,20 +1152,21 @@ def _fetch_gemini_translation(text, is_chinese):
     if is_chinese:
         prompt = (
             "Bạn là dịch giả tiếng Trung Đài Loan (Phồn thể) - tiếng Việt. "
-            "Dịch tự nhiên, sát ngữ cảnh và khẩu ngữ Đài Loan đoạn sau sang tiếng Việt. "
-            'Chỉ trả JSON {"translated":"bản dịch tiếng Việt","note":"ghi chú ngắn 1 câu về từ vựng/khẩu ngữ Đài Loan nếu có, không có thì để chuỗi rỗng"}:\n'
+            "Dịch ngắn gọn, tự nhiên, ĐÚNG VÀ ĐỦ Ý câu gốc sang tiếng Việt (không tự thêm bớt ý). "
+            'Chỉ trả JSON {"translated":"bản dịch tiếng Việt","note":"chỉ ghi 1 câu ngắn BẰNG TIẾNG VIỆT nếu có tiếng lóng/từ đặc thù Đài Loan khó hiểu, câu bình thường để rỗng \\"\\""}:\n'
             + text
         )
     else:
         prompt = (
             "Bạn là dịch giả Việt - Trung Phồn thể chuẩn Đài Loan. "
-            "Dịch tự nhiên theo cách nói thực tế của người Đài Loan (dùng từ vựng Đài Loan chuẩn như 蚵仔煎, 珍珠奶茶, 計程車, 捷運, 便當...). "
-            'Chỉ trả JSON {"translated":"chữ Hán Phồn thể","note":"ghi chú ngắn 1 câu về cách dùng Đài Loan nếu có, không có thì để chuỗi rỗng"}:\n'
+            "Dịch ngắn gọn, tự nhiên theo khẩu ngữ Đài Loan, ĐÚNG VÀ ĐỦ Ý câu gốc, TUYỆT ĐỐI KHÔNG tự thêm vế câu hay ý mới không có trong câu gốc "
+            "(dùng từ Đài Loan chuẩn như 蚵仔煎, 珍珠奶茶, 計程車, 捷運, 便當 khi có trong câu). "
+            'Chỉ trả JSON {"translated":"chữ Hán Phồn thể","note":"chỉ ghi 1 câu ngắn BẰNG TIẾNG VIỆT nếu có từ vựng Đài Loan đáng chú ý, câu bình thường để rỗng \\"\\""}:\n'
             + text
         )
     body = json.dumps({
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.15, "maxOutputTokens": 1024, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.1, "maxOutputTokens": 1024, "responseMimeType": "application/json"},
     }).encode("utf-8")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
     try:
@@ -1175,6 +1178,8 @@ def _fetch_gemini_translation(text, is_chinese):
         obj = json.loads(txt)
         translated = (obj.get("translated") or "").strip()
         note = (obj.get("note") or "").strip()[:300]
+        if note and len(re.findall(r"[\u4e00-\u9fff]", note)) >= 5 and not VN_DIACRITICS_RE.search(note):
+            note = ""
         if not translated:
             return None
         if not is_chinese and not re.search(r"[\u4e00-\u9fff]", translated):
@@ -1192,8 +1197,8 @@ def auto_translate_bidirectional(text):
     if not text or len(text) > 1500:
         return None
 
-    # v5 cache key adds Gemini AI translation + Taiwan usage note
-    cache_key = "auto_trans_v5_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
+    # v6 cache key: faithful prompt + Vietnamese-only notes + sentence Hán-Việt suppressed
+    cache_key = "auto_trans_v6_" + hashlib.md5(text.lower().encode("utf-8")).hexdigest()
     with _TRANSLATE_CACHE_LOCK:
         cached = TRANSLATE_MEM_CACHE.get(cache_key)
     if cached is not None:
@@ -1249,7 +1254,7 @@ def auto_translate_bidirectional(text):
         vi_text = translated
 
     py_str = _build_pinyin(zh_text, gtx_rm)
-    if len(zh_text) > 150 and len(re.findall(r"[\u4e00-\u9fff]", zh_text)) > 40:
+    if len(re.findall(r"[\u4e00-\u9fff]", zh_text)) > 4:
         hv_str = ""
     else:
         hv_parts = []
@@ -2022,7 +2027,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.33",
+                "version": "3.1.34",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,

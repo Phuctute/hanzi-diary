@@ -151,32 +151,32 @@ function dictOpenTranslationDetail(aiTranslation, dropdownId) {
         ? `<div class="mt-3 bg-sky-50/80 border border-sky-100 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-sky-800"><i class="fa-solid fa-circle-info text-sky-500 mr-1.5"></i><span class="font-bold">Ghi chú Đài Loan:</span> ${_dictEsc(tr.note)}</div>`
         : '';
 
-    box.innerHTML = `<div class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)] p-6 sm:p-8">
-        <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100/80 px-3 py-1 rounded-full uppercase tracking-wide">
+    box.innerHTML = `<div class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)] p-4 sm:p-7">
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-3.5">
+            <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-amber-700 bg-amber-100/80 px-3 py-1 rounded-full uppercase tracking-wide">
                 <i class="fa-solid ${tr.source === 'gemini' ? 'fa-sparkles' : 'fa-language'}"></i>${sourceBadge}
             </span>
-            <div class="flex items-center gap-1.5">
-                <button type="button" data-text="${encodeURIComponent(rawZh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
-                    <i class="fa-solid fa-volume-high text-xs pointer-events-none"></i>Nghe tiếng Trung
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-text="${encodeURIComponent(rawZh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-volume-high text-xs pointer-events-none"></i>Nghe
                 </button>
-                <button type="button" onclick="dictCopyText('${encodeURIComponent(dispZh)}', this)" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép chữ Hán">
+                <button type="button" onclick="dictCopyText('${encodeURIComponent(dispZh)}', this)" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép chữ Hán">
                     <i class="fa-regular fa-copy text-xs"></i>Copy Hán
                 </button>
-                ${py ? `<button type="button" onclick="dictCopyText('${encodeURIComponent(py)}', this)" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép Pinyin">
+                ${py ? `<button type="button" onclick="dictCopyText('${encodeURIComponent(py)}', this)" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép Pinyin">
                     <i class="fa-regular fa-copy text-xs"></i>Copy Pinyin
                 </button>` : ''}
             </div>
         </div>
-        <div class="bg-gradient-to-br from-amber-50/70 via-orange-50/40 to-white border border-amber-200/70 rounded-2xl p-5 space-y-2.5">
+        <div class="bg-gradient-to-br from-amber-50/70 via-orange-50/40 to-white border border-amber-200/70 rounded-2xl p-4 sm:p-5 space-y-2">
             <div class="text-xl sm:text-2xl font-black font-tc text-slate-800 leading-relaxed whitespace-pre-line">${_dictEsc(dispZh)}</div>
-            ${simpZh && simpZh !== dispZh ? `<div class="text-sm text-slate-400 font-medium">Giản thể: ${_dictEsc(simpZh)}</div>` : ''}
+            ${simpZh && simpZh !== dispZh ? `<div class="text-xs sm:text-sm text-slate-400 font-medium">Giản thể: ${_dictEsc(simpZh)}</div>` : ''}
             ${py ? `<div class="text-sm sm:text-base font-bold text-primary leading-relaxed">${_dictEsc(py)}</div>` : ''}
             ${tr.han_viet ? `<div class="text-xs font-semibold text-amber-800 bg-amber-100/80 inline-block px-2.5 py-1 rounded-md">Hán-Việt: ${_dictEsc(tr.han_viet)}</div>` : ''}
         </div>
-        ${meaning ? `<div class="mt-4 bg-slate-50/80 border border-slate-100 rounded-2xl p-4">
-            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">${tr.is_chinese_input ? 'Nghĩa tiếng Việt' : 'Câu gốc tiếng Việt'}</div>
-            <div class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed whitespace-pre-line">${_dictEsc(meaning)}</div>
+        ${meaning ? `<div class="mt-3 bg-slate-50/80 border border-slate-100 rounded-2xl px-4 py-3">
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">${tr.is_chinese_input ? 'Nghĩa tiếng Việt' : 'Câu gốc tiếng Việt'}</div>
+            <div class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed whitespace-pre-line">${_dictEsc(meaning)}</div>
         </div>` : ''}
         ${noteHtml}
         ${segHtml}

@@ -156,14 +156,14 @@ function dictOpenTranslationDetail(aiTranslation, dropdownId) {
             <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-amber-700 bg-amber-100/80 px-3 py-1 rounded-full uppercase tracking-wide">
                 <i class="fa-solid ${tr.source === 'gemini' ? 'fa-sparkles' : 'fa-language'}"></i>${sourceBadge}
             </span>
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" data-text="${encodeURIComponent(rawZh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+            <div class="grid ${py ? 'grid-cols-3' : 'grid-cols-2'} sm:flex items-center gap-1.5 w-full sm:w-auto">
+                <button type="button" data-text="${encodeURIComponent(rawZh)}" onclick="playTTS(this.getAttribute('data-text'), event)" class="justify-center whitespace-nowrap px-2 sm:px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-200 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer">
                     <i class="fa-solid fa-volume-high text-xs pointer-events-none"></i>Nghe
                 </button>
-                <button type="button" onclick="dictCopyText('${encodeURIComponent(dispZh)}', this)" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép chữ Hán">
+                <button type="button" onclick="dictCopyText('${encodeURIComponent(dispZh)}', this)" class="justify-center whitespace-nowrap px-2 sm:px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer" title="Sao chép chữ Hán">
                     <i class="fa-regular fa-copy text-xs"></i>Copy Hán
                 </button>
-                ${py ? `<button type="button" onclick="dictCopyText('${encodeURIComponent(py)}', this)" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer" title="Sao chép Pinyin">
+                ${py ? `<button type="button" onclick="dictCopyText('${encodeURIComponent(py)}', this)" class="justify-center whitespace-nowrap px-2 sm:px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer" title="Sao chép Pinyin">
                     <i class="fa-regular fa-copy text-xs"></i>Copy Pinyin
                 </button>` : ''}
             </div>

@@ -51,6 +51,23 @@
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    var NB_STORAGE_KEY = 'hanzi_notebook_groups_v1';
+    function nbLoadStore() {
+        try {
+            var raw = localStorage.getItem(NB_STORAGE_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length) return parsed;
+            }
+        } catch (e) {}
+        return [{ id: 1, group_id: 1, name: 'Từ vựng yêu thích', words: [] }];
+    }
+    function nbSaveStore(groups) {
+        try { localStorage.setItem(NB_STORAGE_KEY, JSON.stringify(groups)); } catch (e) {}
+    }
+    function nbToast(msg) {
+        if (typeof window.showToast === 'function') window.showToast(msg);
+    }
     window.vnhOpenSaveModal = function (dictId, onDone) {
         vnhSaveModalCtx = { dictId: dictId, onDone: onDone };
         var modal = document.getElementById('vnh-save-modal-backdrop');
@@ -59,18 +76,18 @@
             modal.classList.remove('hidden', 'is-closing', 'ui-modal-closing');
         }
         var box = document.getElementById('vnh-save-modal-groups');
-        box.innerHTML = '<div class="text-center text-slate-400 text-xs py-3"><i class="fa-solid fa-spinner fa-spin"></i></div>';
-        fetch('/api.php?action=notebook_group_list').then(function (r) { return r.json(); }).then(function (res) {
-            var groups = (res.success && (res.groups || res.data)) ? (res.groups || res.data) : [];
-            if (!groups.length) { box.innerHTML = '<div class="text-center text-slate-400 text-xs py-2">Chưa có sổ tay riêng nào.</div>'; return; }
-            box.innerHTML = groups.map(function (g) {
-                var gid = Number(g.group_id || g.id || 1) || 1;
-                var cnt = (typeof g.word_count !== 'undefined') ? g.word_count : (Array.isArray(g.words) ? g.words.length : 0);
-                return '<button onclick="vnhSaveModalPick(' + gid + ')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-amber-50 font-bold text-sm text-slate-600 flex items-center justify-between transition-colors">' +
-                    '<span><i class="fa-solid fa-book-bookmark text-primary mr-2"></i>' + vnhEscHtml(g.name) + '</span>' +
-                    '<span class="text-xs text-slate-400">' + cnt + ' từ</span></button>';
-            }).join('');
-        }).catch(function () { box.innerHTML = ''; });
+        var groups = nbLoadStore();
+        if (!groups.length) {
+            box.innerHTML = '<div class="text-center text-slate-400 text-xs py-2">Chưa có sổ tay riêng nào.</div>';
+            return;
+        }
+        box.innerHTML = groups.map(function (g) {
+            var gid = Number(g.group_id || g.id || 1) || 1;
+            var cnt = Array.isArray(g.words) ? g.words.length : 0;
+            return '<button onclick="vnhSaveModalPick(' + gid + ')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-amber-50 font-bold text-sm text-slate-600 flex items-center justify-between transition-colors">' +
+                '<span><i class="fa-solid fa-book-bookmark text-primary mr-2"></i>' + vnhEscHtml(g.name) + '</span>' +
+                '<span class="text-xs text-slate-400">' + cnt + ' từ</span></button>';
+        }).join('');
     };
     window.vnhCloseSaveModal = function () {
         var modal = document.getElementById('vnh-save-modal-backdrop');
@@ -78,25 +95,70 @@
         if (typeof window.uiCloseModal === 'function') window.uiCloseModal(modal);
         else modal.classList.add('hidden');
     };
+    function nbResolveEntryById(dictId) {
+        if (window.dictCurrentEntry && String(window.dictCurrentEntry.dict_id) === String(dictId)) {
+            var e = window.dictCurrentEntry;
+            return {
+                dict_id: e.dict_id, vocab_id: e.dict_id, hanzi: e.hanzi, pinyin: e.pinyin,
+                first_meaning_vi: e.first_meaning_vi || (e.senses && e.senses[0] ? e.senses[0].meaning_vi : '') || e.definition || '',
+                definition: e.definition || (e.senses && e.senses[0] ? e.senses[0].meaning_vi : '') || '',
+                part_of_speech: e.part_of_speech || 'Từ vựng'
+            };
+        }
+        if (typeof dictOfflineDetailById === 'function') {
+            var off = dictOfflineDetailById(Number(dictId));
+            if (off) return {
+                dict_id: off.dict_id, vocab_id: off.dict_id, hanzi: off.hanzi, pinyin: off.pinyin,
+                first_meaning_vi: (off.senses && off.senses[0] ? off.senses[0].meaning_vi : '') || '',
+                definition: (off.senses && off.senses[0] ? off.senses[0].meaning_vi : '') || '',
+                part_of_speech: 'Từ vựng'
+            };
+        }
+        return null;
+    }
     window.vnhSaveModalPick = function (groupId) {
         var dictId = vnhSaveModalCtx.dictId;
-        var url = groupId ? '/api.php?action=notebook_group_add_word' : '/api.php?action=notebook_add';
-        var body = groupId ? { group_id: groupId, dict_id: dictId } : { dict_id: dictId };
-        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-            .then(function (r) { return r.json(); }).then(function (res) {
-                vnhCloseSaveModal();
-                if (res.success && typeof vnhSaveModalCtx.onDone === 'function') vnhSaveModalCtx.onDone();
-                else if (!res.success) alert(res.message || 'Không thể lưu.');
-            }).catch(function () { vnhCloseSaveModal(); });
+        var groups = nbLoadStore();
+        var g = groups.find(function (x) { return Number(x.group_id || x.id) === Number(groupId || 1); }) || groups[0];
+        if (g) {
+            g.words = Array.isArray(g.words) ? g.words : [];
+            var exists = g.words.some(function (w) { return String(w.dict_id || w.vocab_id) === String(dictId); });
+            if (!exists) {
+                var entry = nbResolveEntryById(dictId) || { dict_id: Number(dictId) || dictId, vocab_id: Number(dictId) || dictId };
+                g.words.unshift(entry);
+                nbSaveStore(groups);
+                if (!entry.hanzi) {
+                    fetch('/api.php?action=dict_lookup_detail&dict_id=' + encodeURIComponent(dictId))
+                        .then(function (r) { return r.json(); })
+                        .then(function (res) {
+                            if (res && res.success && res.data) {
+                                var cur = nbLoadStore();
+                                var cg = cur.find(function (x) { return Number(x.group_id || x.id) === Number(g.group_id || g.id); });
+                                var w = cg && (cg.words || []).find(function (it) { return String(it.dict_id || it.vocab_id) === String(dictId); });
+                                if (w) {
+                                    w.hanzi = res.data.hanzi || '';
+                                    w.pinyin = res.data.pinyin || '';
+                                    w.first_meaning_vi = res.data.first_meaning_vi || res.data.definition || '';
+                                    w.definition = res.data.definition || w.first_meaning_vi || '';
+                                    nbSaveStore(cur);
+                                }
+                            }
+                        }).catch(function () {});
+                }
+            }
+            nbToast(exists ? 'Từ đã có trong "' + g.name + '"' : 'Đã lưu vào "' + g.name + '"');
+        }
+        vnhCloseSaveModal();
+        if (typeof vnhSaveModalCtx.onDone === 'function') vnhSaveModalCtx.onDone();
     };
     window.vnhSaveModalCreateGroup = function () {
         var name = prompt('Đặt tên sổ tay mới (VD: Sổ tay du lịch):');
         if (!name || !name.trim()) return;
-        fetch('/api.php?action=notebook_group_create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) })
-            .then(function (r) { return r.json(); }).then(function (res) {
-                var gid = res.group_id || (res.group && (res.group.id || res.group.group_id));
-                if (res.success && gid) vnhSaveModalPick(gid); else alert(res.message || 'Không thể tạo.');
-            }).catch(function () {});
+        var groups = nbLoadStore();
+        var nextId = groups.reduce(function (m, g) { return Math.max(m, Number(g.group_id || g.id || 0)); }, 0) + 1;
+        groups.push({ id: nextId, group_id: nextId, name: name.trim(), words: [] });
+        nbSaveStore(groups);
+        vnhSaveModalPick(nextId);
     };
 
     // ============ Danh sách bài học INLINE (không popup) ============
@@ -108,7 +170,7 @@
         if (!lessons) { list.innerHTML = '<div class="col-span-full text-center text-slate-400 text-sm py-6"><i class="fa-solid fa-spinner fa-spin"></i></div>'; return; }
         if (!lessons.length) { list.innerHTML = '<div class="col-span-full text-center text-slate-400 text-sm py-6">Chưa có bài học nào.</div>'; return; }
         list.innerHTML = lessons.map(function (l) {
-            var label = l.lesson || ('Bài ' + l.lesson_id);
+            var label = vnhEscHtml(l.lesson || ('Bài ' + l.lesson_id));
             return '<button type="button" class="vnh-lesson" onclick="vnhGoToVocab(' + l.lesson_id + ', ' + (l.book_id || 'null') + ')">' +
                 '<span class="l-name truncate">' + label + '</span>' +
                 '<span class="l-count">' + (l.vocab_count || 0) + ' từ</span>' +
@@ -323,22 +385,22 @@
             '</button>';
     }
     function vnhLoadGroups() {
-        fetch('/api.php?action=notebook_group_list').then(function (r) { return r.json(); }).then(function (res) {
-            var grid = document.getElementById('vnh-groups-grid');
-            var empty = document.getElementById('vnh-groups-empty');
-            var groups = (res && res.success) ? (res.groups || res.data || []) : [];
-            if (!groups.length) { grid.innerHTML = ''; if (empty) empty.classList.remove('hidden'); return; }
-            if (empty) empty.classList.add('hidden');
-            grid.innerHTML = groups.map(vnhGroupCard).join('');
-        }).catch(function () {});
+        var grid = document.getElementById('vnh-groups-grid');
+        var empty = document.getElementById('vnh-groups-empty');
+        var groups = nbLoadStore();
+        if (!groups.length) { grid.innerHTML = ''; if (empty) empty.classList.remove('hidden'); return; }
+        if (empty) empty.classList.add('hidden');
+        grid.innerHTML = groups.map(vnhGroupCard).join('');
     }
     window.vnhCreateGroup = function () {
         var name = prompt('Đặt tên sổ tay mới (VD: Sổ tay du lịch):');
         if (!name || !name.trim()) return;
-        fetch('/api.php?action=notebook_group_create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) })
-            .then(function (r) { return r.json(); }).then(function (res) {
-                if (res.success) vnhLoadGroups(); else alert(res.message || 'Không thể tạo sổ tay.');
-            }).catch(function () {});
+        var groups = nbLoadStore();
+        var nextId = groups.reduce(function (m, g) { return Math.max(m, Number(g.group_id || g.id || 0)); }, 0) + 1;
+        groups.push({ id: nextId, group_id: nextId, name: name.trim(), words: [] });
+        nbSaveStore(groups);
+        vnhLoadGroups();
+        nbToast('Đã tạo sổ tay "' + name.trim() + '"');
     };
     window.vnhOpenGroupDetail = function (groupId, name) {
         vnhState.currentGroupId = groupId;
@@ -360,29 +422,27 @@
     function vnhLoadGroupWords() {
         var box = document.getElementById('vnh-group-words');
         var empty = document.getElementById('vnh-group-words-empty');
-        var mySeq = ++vnhWordsSeq;
-        box.innerHTML = '<div class="text-center text-slate-400 text-xs py-4"><i class="fa-solid fa-spinner fa-spin"></i></div>';
-        fetch('/api.php?action=notebook_group_words&group_id=' + vnhState.currentGroupId).then(function (r) { return r.json(); }).then(function (res) {
-            if (mySeq !== vnhWordsSeq) return;
-            if (!res.success) { box.innerHTML = ''; return; }
-            vnhState.currentGroupWords = res.items || res.data || [];
-            if (!vnhState.currentGroupWords.length) { box.innerHTML = ''; empty.classList.remove('hidden'); return; }
-            empty.classList.add('hidden');
-            box.innerHTML = vnhState.currentGroupWords.map(function (v) {
-                var simp = (typeof converterT2S === 'function') ? converterT2S(v.hanzi) : '';
-                var dual = (simp && simp !== v.hanzi) ? (v.hanzi + '（' + simp + '）') : v.hanzi;
-                var meaning = v.first_meaning_vi || v.definition || v.meaning_vi || '';
-                var did = v.dict_id || v.vocab_id;
-                return '<div class="vnh-word-row hover:border-primary/40 transition-colors" data-dict-id="' + vnhEscHtml(did) + '" data-hanzi="' + encodeURIComponent(v.hanzi || '') + '">' +
-                    '<div class="min-w-0 flex-1 cursor-pointer" onclick="vnhWordClick(this)">' +
-                        '<div class="vnh-word-hanzi truncate font-tc text-slate-800">' + vnhEscHtml(dual) + '</div>' +
-                        '<div class="text-[11px] text-slate-400 truncate mt-0.5">' + vnhEscHtml(v.pinyin || '') + (meaning ? ' · ' + vnhEscHtml(meaning) : '') + '</div>' +
-                    '</div>' +
-                    '<button type="button" class="w-8 h-8 rounded-full text-slate-400 hover:text-primary hover:bg-slate-100 flex items-center justify-center shrink-0 transition-colors" onclick="vnhWordAudio(this, event)" title="Phát âm"><i class="fa-solid fa-volume-high text-xs pointer-events-none"></i></button>' +
-                    '<button type="button" class="w-7 h-7 rounded-full text-slate-300 hover:text-td-red hover:bg-red-50 flex items-center justify-center shrink-0 transition-colors" onclick="vnhRemoveGroupWord(' + did + ')" title="Xóa khỏi sổ tay"><i class="fa-solid fa-trash-can text-xs pointer-events-none"></i></button>' +
-                '</div>';
-            }).join('');
-        }).catch(function () { box.innerHTML = ''; });
+        ++vnhWordsSeq;
+        var groups = nbLoadStore();
+        var g = groups.find(function (x) { return Number(x.group_id || x.id) === Number(vnhState.currentGroupId); });
+        vnhState.currentGroupWords = (g && Array.isArray(g.words)) ? g.words : [];
+        if (!vnhState.currentGroupWords.length) { box.innerHTML = ''; empty.classList.remove('hidden'); return; }
+        empty.classList.add('hidden');
+        box.innerHTML = vnhState.currentGroupWords.map(function (v) {
+            var hz = v.hanzi || ('#' + (v.dict_id || v.vocab_id));
+            var simp = (typeof converterT2S === 'function' && v.hanzi) ? converterT2S(v.hanzi) : '';
+            var dual = (simp && simp !== v.hanzi) ? (v.hanzi + '（' + simp + '）') : hz;
+            var meaning = v.first_meaning_vi || v.definition || v.meaning_vi || '';
+            var did = v.dict_id || v.vocab_id;
+            return '<div class="vnh-word-row hover:border-primary/40 transition-colors" data-dict-id="' + vnhEscHtml(did) + '" data-hanzi="' + encodeURIComponent(v.hanzi || '') + '">' +
+                '<div class="min-w-0 flex-1 cursor-pointer" onclick="vnhWordClick(this)">' +
+                    '<div class="vnh-word-hanzi truncate font-tc text-slate-800">' + vnhEscHtml(dual) + '</div>' +
+                    '<div class="text-[11px] text-slate-400 truncate mt-0.5">' + vnhEscHtml(v.pinyin || '') + (meaning ? ' · ' + vnhEscHtml(meaning) : '') + '</div>' +
+                '</div>' +
+                '<button type="button" class="w-8 h-8 rounded-full text-slate-400 hover:text-primary hover:bg-slate-100 flex items-center justify-center shrink-0 transition-colors" onclick="vnhWordAudio(this, event)" title="Phát âm"><i class="fa-solid fa-volume-high text-xs pointer-events-none"></i></button>' +
+                '<button type="button" class="w-7 h-7 rounded-full text-slate-300 hover:text-td-red hover:bg-red-50 flex items-center justify-center shrink-0 transition-colors" onclick="vnhRemoveGroupWord(' + did + ')" title="Xóa khỏi sổ tay"><i class="fa-solid fa-trash-can text-xs pointer-events-none"></i></button>' +
+            '</div>';
+        }).join('');
     }
     window.vnhWordClick = function(el) {
         var row = el.closest('.vnh-word-row');
@@ -396,26 +456,21 @@
         if (hz && typeof playTTS === 'function') playTTS(encodeURIComponent(hz), ev);
     };
     window.vnhRemoveGroupWord = function (dictId) {
-        fetch('/api.php?action=notebook_group_remove_word&group_id=' + vnhState.currentGroupId + '&dict_id=' + dictId, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ group_id: vnhState.currentGroupId, dict_id: dictId })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function () { vnhLoadGroupWords(); })
-        .catch(function () {});
+        var groups = nbLoadStore();
+        var g = groups.find(function (x) { return Number(x.group_id || x.id) === Number(vnhState.currentGroupId); });
+        if (g && Array.isArray(g.words)) {
+            g.words = g.words.filter(function (w) { return String(w.dict_id || w.vocab_id) !== String(dictId); });
+            nbSaveStore(groups);
+        }
+        vnhLoadGroupWords();
+        nbToast('Đã xóa khỏi sổ tay');
     };
     window.vnhDeleteGroup = function () {
         if (!confirm('Xóa sổ tay "' + vnhState.currentGroupName + '"? Toàn bộ từ đã lưu trong sổ tay này sẽ mất.')) return;
-        fetch('/api.php?action=notebook_group_delete&group_id=' + vnhState.currentGroupId, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ group_id: vnhState.currentGroupId })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-            if (res.success) vnhCloseGroupDetail(); else alert(res.message || 'Không thể xóa.');
-        }).catch(function () {});
+        var groups = nbLoadStore().filter(function (x) { return Number(x.group_id || x.id) !== Number(vnhState.currentGroupId); });
+        nbSaveStore(groups);
+        vnhCloseGroupDetail();
+        nbToast('Đã xóa sổ tay');
     };
     var vnhAddWordTimer = null;
     var vnhLastSearchResults = [];
@@ -442,9 +497,13 @@
     };
     window.vnhAddWordToGroup = function (dictId) {
         var foundEntry = (vnhLastSearchResults || []).find(function (x) { return String(x.dict_id) === String(dictId); });
-        var payload = { group_id: vnhState.currentGroupId, dict_id: dictId };
-        if (foundEntry) {
-            payload.entry = {
+        var groups = nbLoadStore();
+        var g = groups.find(function (x) { return Number(x.group_id || x.id) === Number(vnhState.currentGroupId); });
+        if (!g) return;
+        g.words = Array.isArray(g.words) ? g.words : [];
+        var exists = g.words.some(function (w) { return String(w.dict_id || w.vocab_id) === String(dictId); });
+        if (!exists) {
+            var entry = foundEntry ? {
                 dict_id: foundEntry.dict_id,
                 vocab_id: foundEntry.dict_id,
                 hanzi: foundEntry.hanzi,
@@ -452,20 +511,14 @@
                 first_meaning_vi: foundEntry.first_meaning_vi || foundEntry.definition || '',
                 definition: foundEntry.definition || foundEntry.first_meaning_vi || '',
                 part_of_speech: foundEntry.part_of_speech || 'Từ vựng'
-            };
+            } : (nbResolveEntryById(dictId) || { dict_id: dictId, vocab_id: dictId });
+            g.words.unshift(entry);
+            nbSaveStore(groups);
         }
-        fetch('/api.php?action=notebook_group_add_word', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        })
-        .then(function (r) { return r.json(); }).then(function (res) {
-            if (res.success) {
-                document.getElementById('vnh-add-word-input').value = '';
-                document.getElementById('vnh-add-word-dropdown').classList.add('hidden');
-                vnhLoadGroupWords();
-            } else { alert(res.message || 'Không thể thêm từ.'); }
-        }).catch(function () {});
+        document.getElementById('vnh-add-word-input').value = '';
+        document.getElementById('vnh-add-word-dropdown').classList.add('hidden');
+        vnhLoadGroupWords();
+        nbToast(exists ? 'Từ đã có trong sổ tay' : 'Đã thêm vào sổ tay');
     };
     window.vnhViewAsVocabList = function () {
         if (!vnhState.currentGroupWords || !vnhState.currentGroupWords.length) { alert('Sổ tay này chưa có từ nào.'); return; }

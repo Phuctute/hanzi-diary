@@ -89,13 +89,32 @@ function _dictEsc(s) {
 }
 function dictCopyText(encodedText, btnEl) {
     const txt = decodeURIComponent(encodedText || '');
-    if (!txt || !navigator.clipboard) return;
-    navigator.clipboard.writeText(txt).then(() => {
+    if (!txt) return;
+    const onDone = () => {
+        if (typeof window.showToast === 'function') window.showToast('Đã sao chép');
         if (!btnEl) return;
         const old = btnEl.innerHTML;
         btnEl.innerHTML = '<i class="fa-solid fa-check text-[11px]"></i>';
         setTimeout(() => { btnEl.innerHTML = old; }, 1200);
-    }).catch(() => {});
+    };
+    const fallbackCopy = () => {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) onDone();
+        } catch (e) {}
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt).then(onDone).catch(fallbackCopy);
+    } else {
+        fallbackCopy();
+    }
 }
 function dictOpenTranslationDetail(aiTranslation, dropdownId) {
     const tr = aiTranslation || _dictLastAiTranslation;
@@ -543,7 +562,7 @@ function dictRenderDropdownResults(json, q, forceOpenFirst) {
     }
     dd.innerHTML = aiHtml + entries.map((e, i) => {
         const firstVi = e.first_meaning_vi || '';
-        return `<div class="dict-dd-item" data-idx="${i}" onmouseenter="dictPrefetchDetail(${e.dict_id})" onpointerdown="dictPrefetchDetail(${e.dict_id})" onclick="dictLookupOpenDetail(${e.dict_id})">
+        return `<div class="dict-dd-item" role="option" tabindex="0" data-idx="${i}" onmouseenter="dictPrefetchDetail(${e.dict_id})" onpointerdown="dictPrefetchDetail(${e.dict_id})" onclick="dictLookupOpenDetail(${e.dict_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dictLookupOpenDetail(${e.dict_id});}">
             <span class="text-hanzi-sm font-black text-slate-800 dict-hanzi-big shrink-0">${dictDualOrtho(e.hanzi, e.hanzi_simplified)}</span>
             <span class="min-w-0 flex-1">
                 <span class="block text-xs font-bold text-slate-500">${dictHighlightQuery(e.pinyin || '', q)}</span>
@@ -733,8 +752,21 @@ function renderDictLookupDetail(entry) {
     ].filter(Boolean).join('');
 
     // Nhóm theo từ loại (pos) — tính trước để header "Nghĩa tiếng Việt" và khối "Từ vựng" bên dưới
-    // dùng chung 1 thứ tự sense toàn cục (đánh số & id neo #dict-sense-N phải khớp nhau tuyệt đối).
-    const senseGroupsForFlat = entry.sense_groups && entry.sense_groups.length ? entry.sense_groups : null;
+    // Khử trùng lặp nghĩa tiếng Việt (nhất là các sense Moedict dịch máy ra giống nhau)
+    // trước khi render cả header tóm tắt lẫn thân chi tiết để #dict-sense-N luôn khớp tuyệt đối.
+    const _normQuickVi = (t) => String(t || '').toLowerCase().replace(/[\s.,;!?。，；！？]+/g, '');
+    const _seenQuickVi = new Set();
+    const senseGroupsForFlat = (entry.sense_groups && entry.sense_groups.length)
+        ? entry.sense_groups.map(g => {
+            const uniqueSenses = (g.senses || []).filter(s => {
+                const k = _normQuickVi(s.meaning_vi);
+                if (k && _seenQuickVi.has(k)) return false;
+                if (k) _seenQuickVi.add(k);
+                return true;
+            });
+            return uniqueSenses.length ? Object.assign({}, g, { senses: uniqueSenses }) : null;
+        }).filter(Boolean)
+        : null;
     const allSensesFlat = senseGroupsForFlat ? senseGroupsForFlat.flatMap(g => g.senses) : [];
 
     // Nghĩa cơ bản (tóm tắt nhanh, hiện dưới cùng khối nhãn cấp độ/nguồn): 1 nghĩa → 1 dòng chữ;
@@ -907,10 +939,9 @@ function renderDictLookupDetail(entry) {
                     <div class="mb-1.5">
                         <span class="font-black text-[#027AB3] dict-hanzi-big text-hanzi-xl">${dictDualOrtho(entry.hanzi, entry.hanzi_simplified)}</span>
                     </div>
-                    <div class="flex items-center gap-2 flex-wrap text-base sm:text-lg mb-2.5">
+                    <div class="flex items-center gap-x-2.5 gap-y-1 flex-wrap text-base sm:text-lg mb-2.5">
                         ${entry.pinyin ? `<span class="text-slate-700 font-bold">${entry.pinyin}</span>` : ''}
-                        ${entry.zhuyin ? `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${_dictEsc(entry.zhuyin)}</span>` : ''}
-                        ${entry.pinyin && entry.han_viet ? `<span class="text-slate-300">·</span>` : ''}
+                        ${entry.zhuyin ? `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap">${_dictEsc(entry.zhuyin)}</span>` : ''}
                         ${entry.han_viet ? `<span class="text-slate-700 font-black uppercase tracking-wide">${entry.han_viet}</span>` : ''}
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">

@@ -1695,6 +1695,10 @@ def _fetch_moedict(hanzi):
     pinyin = _clean_moe_text(h0.get("p") or "")
     defs = []
     syn_set, ant_set = [], []
+    def _norm_moe_vi(s):
+        return re.sub(r'[\s.,;!?。，；！？]+', '', (s or '').lower())
+    seen_moe_vi = set()
+    seen_moe_zh = set()
     for d in (h0.get("d") or []):
         if not isinstance(d, dict):
             continue
@@ -1711,6 +1715,10 @@ def _fetch_moedict(hanzi):
         m_zh = _clean_moe_text(d.get("f") or "")
         if not m_zh:
             continue
+        zh_key = _norm_moe_vi(m_zh)
+        if zh_key in seen_moe_zh:
+            continue
+        seen_moe_zh.add(zh_key)
         ex_list = []
         for ex in (d.get("e") or [])[:2]:
             ce = _clean_moe_text(ex).lstrip("如：")
@@ -1720,6 +1728,11 @@ def _fetch_moedict(hanzi):
         if len(defs) < 2:
             t_vi, _, _, _ = _fetch_machine_translation(m_zh, "zh-TW", "vi")
             m_vi = (t_vi or "").strip()
+            vi_key = _norm_moe_vi(m_vi)
+            if vi_key and vi_key in seen_moe_vi:
+                continue
+            if vi_key:
+                seen_moe_vi.add(vi_key)
         defs.append({
             "pos": _clean_moe_text(d.get("type") or "") or "MOE Đài Loan",
             "meaning_zh": m_zh,
@@ -1952,15 +1965,28 @@ def get_rich_dict_detail(did, hanzi=None):
                 } for a in moe["antonyms"]]
             existing_sources = {s.get("source") for s in (data.get("senses") or []) if isinstance(s, dict)}
             if "moedict" not in existing_sources and moe.get("definitions"):
+                def _norm_vi_key(s):
+                    return re.sub(r"[\s.,;!?。，；！？]+", "", (s or "").lower())
+                seen_vi_keys = {
+                    _norm_vi_key(s.get("meaning_vi"))
+                    for s in (data.get("senses") or [])
+                    if isinstance(s, dict) and s.get("meaning_vi")
+                }
                 moe_senses = []
                 for md in moe["definitions"][:2]:
+                    m_vi = (md.get("meaning_vi") or "").strip()
+                    vi_k = _norm_vi_key(m_vi)
+                    if vi_k and vi_k in seen_vi_keys:
+                        continue
+                    if vi_k:
+                        seen_vi_keys.add(vi_k)
                     ex_objs = [{
                         "example_zh": ex_zh,
                         "example_pinyin": _build_pinyin(ex_zh),
                         "example_vi": ""
                     } for ex_zh in (md.get("examples_zh") or [])]
                     moe_senses.append({
-                        "meaning_vi": md.get("meaning_vi") or "",
+                        "meaning_vi": m_vi,
                         "meaning_zh": md.get("meaning_zh") or "",
                         "pos": md.get("pos") or "MOE Đài Loan",
                         "source": "moedict",
@@ -2027,7 +2053,7 @@ def get_offline_bundle_data(bundle_type=None, curriculum_id=None):
     with _OFFLINE_CACHE_LOCK:
         if _OFFLINE_BUNDLE_JSON is None:
             bundle = {
-                "version": "3.1.35",
+                "version": "3.1.36",
                 "curriculums": CURRICULUMS,
                 "books": BOOKS,
                 "lessons": LESSONS,
@@ -2341,7 +2367,18 @@ def api_php():
             except ValueError:
                 pass
         if search:
-            res = [g for g in res if search in (g.get("pattern_zh") or "").lower() or search in (g.get("pattern_pinyin") or "").lower() or search in (g.get("title_vi") or "").lower()]
+            s_trad = to_traditional(search).lower()
+            s_simp = to_simplified(search).lower()
+            s_vn = remove_vn_tones(search)
+            s_py = clean_pinyin_search(search)
+            res = [
+                g for g in res
+                if search in (g.get("pattern_zh") or "").lower()
+                or s_trad in (g.get("pattern_zh") or "").lower()
+                or s_simp in (g.get("pattern_zh") or "").lower()
+                or (s_py and s_py in clean_pinyin_search(g.get("pattern_pinyin") or ""))
+                or s_vn in remove_vn_tones(g.get("title_vi") or "")
+            ]
         total = len(res)
         start = (page - 1) * page_size
         return jsonify({"success": True, "data": res[start:start+page_size], "total": total})
@@ -2449,7 +2486,15 @@ def api_php():
             except ValueError:
                 pass
         if search:
-            res = [r for r in res if search in (r.get("radical") or "").lower() or search in (r.get("pinyin") or "").lower() or search in (r.get("hanviet") or "").lower() or search in (r.get("meaning_vi") or "").lower()]
+            s_vn = remove_vn_tones(search)
+            s_py = clean_pinyin_search(search)
+            res = [
+                r for r in res
+                if search in (r.get("radical") or "").lower()
+                or (s_py and s_py in clean_pinyin_search(r.get("pinyin") or ""))
+                or s_vn in remove_vn_tones(r.get("hanviet") or "")
+                or s_vn in remove_vn_tones(r.get("meaning_vi") or "")
+            ]
         return jsonify({"success": True, "data": res})
     elif action == "get_measure_words":
         group_id = request.args.get("group")
@@ -2536,20 +2581,21 @@ def api_php():
                         return jsonify(json.load(f))
                 except Exception:
                     pass
-            try:
-                url = f"https://zh.taiwandiary.vn/api.php?action=get_shadowing_video&id={safe_vid}"
-                req = urllib.request.Request(url, headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                    "Referer": "https://zh.taiwandiary.vn/"
-                })
-                with urllib.request.urlopen(req, timeout=5) as resp:
-                    remote_data = json.loads(resp.read().decode("utf-8"))
-                if remote_data.get("success") and remote_data.get("data"):
-                    os.makedirs(cache_dir, exist_ok=True)
-                    save_json_atomic(cache_file, remote_data)
-                    return jsonify(remote_data)
-            except Exception:
-                pass
+            if _check_proxy_rate_limit("shadowing_video", limit=60, window=60):
+                try:
+                    url = f"https://zh.taiwandiary.vn/api.php?action=get_shadowing_video&id={safe_vid}"
+                    req = urllib.request.Request(url, headers={
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                        "Referer": "https://zh.taiwandiary.vn/"
+                    })
+                    with urllib.request.urlopen(req, timeout=5) as resp:
+                        remote_data = json.loads(resp.read().decode("utf-8"))
+                    if remote_data.get("success") and remote_data.get("data"):
+                        os.makedirs(cache_dir, exist_ok=True)
+                        save_json_atomic(cache_file, remote_data)
+                        return jsonify(remote_data)
+                except Exception:
+                    pass
         v_local = next((v for v in SHADOWING_VIDEOS if str(v.get("id")) == str(vid)), None)
         return jsonify({"success": True if v_local else False, "data": v_local or {}})
     elif action == "dict_search_token":
@@ -3293,7 +3339,7 @@ def proxy_image(filepath):
 @app.route("/dict/<path:filename>")
 def serve_dict_file(filename):
     ext = os.path.splitext(filename)[1].lower()
-    if ext != ".json" or ".." in filename or filename.startswith(("/", "\\", ".")):
+    if ext != ".json" or "/" in filename or "\\" in filename or ".." in filename or filename.startswith("."):
         return "Not Found", 404
     if os.path.basename(filename).lower() in PRIVATE_DATA_FILES:
         return "Not Found", 404

@@ -419,12 +419,12 @@ window.addEventListener('beforeunload', function (e) {
                     'Band B': {
                         color: 'amber', grad: 'from-amber-500 to-amber-600', img: `${bandImgBase}bandB.jpg`, desc: 'Trung cấp (B1–B2)',
                         imgGrad: 'from-amber-400 to-amber-600', cardHover: 'md:hover:border-amber-200', badgeBg: 'bg-amber-50 text-amber-600',
-                        titleHover: 'group-hover:text-amber-600', playBtn: 'bg-amber-50 text-amber-400', playHover: 'md:group-hover:bg-amber-500', accentBg: 'bg-amber-500'
+                        titleHover: 'group-hover:text-amber-600', playBtn: 'bg-amber-50 text-amber-400', playHover: 'md:group-hover:bg-amber-500', accentBg: 'bg-amber-700'
                     },
                     'Band C': {
                         color: 'teal', grad: 'from-teal-500 to-teal-600', img: `${bandImgBase}bandC.jpg`, desc: 'Cao cấp (C1–C2)',
                         imgGrad: 'from-teal-400 to-teal-600', cardHover: 'md:hover:border-teal-200', badgeBg: 'bg-teal-50 text-teal-600',
-                        titleHover: 'group-hover:text-teal-600', playBtn: 'bg-teal-50 text-teal-400', playHover: 'md:group-hover:bg-teal-500', accentBg: 'bg-teal-500'
+                        titleHover: 'group-hover:text-teal-600', playBtn: 'bg-teal-50 text-teal-400', playHover: 'md:group-hover:bg-teal-500', accentBg: 'bg-teal-700'
                     }
                 };
                 const defaultBandMeta = {

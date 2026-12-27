@@ -83,36 +83,46 @@ let ltData = [];
         renderMeasureWords();
     }
 
+    function ltFold(s) {
+        return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    }
     function ltMatch(w, q) {
         if (!q) return true;
-        const hay = [w.char, w.pinyin, w.meaning_vi, w.usage_vi]
-            .concat((w.examples || []).flatMap(e => [e.hanzi, e.pinyin, e.vi]))
-            .join(' ').toLowerCase();
-        return hay.includes(q);
+        const gc = (s) => (typeof getChar === 'function' ? getChar(s || '') : (s || ''));
+        const hay = [w.char, gc(w.char), w.pinyin, w.meaning_vi, w.usage_vi]
+            .concat((w.examples || []).flatMap(e => [e.hanzi, gc(e.hanzi), e.pinyin, e.vi]))
+            .join(' ');
+        const qf = ltFold(q);
+        return hay.toLowerCase().includes(q) || ltFold(hay).includes(qf);
     }
 
     function ltCard(w) {
         const c = ltColor(w.group);
-        const ex = (w.examples || []).map(e => `
+        const gc = (s) => (typeof getChar === 'function' ? getChar(s || '') : (s || ''));
+        const wChar = gc(w.char);
+        const ex = (w.examples || []).map(e => {
+            const eHz = gc(e.hanzi);
+            return `
             <div class="flex items-center justify-between gap-2 rounded-xl ${c.soft} px-3 py-2">
                 <div class="min-w-0">
-                    <div class="text-[15px] font-bold text-slate-800 truncate"><span class="font-tc">${ltEsc(e.hanzi)}</span> <span class="${c.char} font-semibold text-xs">${ltEsc(e.pinyin)}</span></div>
+                    <div class="text-[15px] font-bold text-slate-800 truncate"><span class="font-tc">${ltEsc(eHz)}</span> <span class="${c.char} font-semibold text-xs">${ltEsc(e.pinyin)}</span></div>
                     <div class="text-[11px] text-slate-500 truncate">${ltEsc(e.vi)}</div>
                 </div>
-                <button onclick="playTTS('${encodeURIComponent(e.hanzi)}', event)" aria-label="Phát âm ${ltEsc(e.hanzi)}" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 outline-none">
+                <button onclick="playTTS('${encodeURIComponent(eHz)}', event)" aria-label="Phát âm ${ltEsc(eHz)}" class="shrink-0 w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 outline-none">
                     <i class="fa-solid fa-volume-high text-xs pointer-events-none transition-transform"></i>
                 </button>
-            </div>`).join('');
+            </div>`;
+        }).join('');
         return `
         <div class="relative bg-white rounded-[22px] ring-1 ring-slate-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-5 hover:-translate-y-1 hover:shadow-[0_20px_44px_-14px_rgba(0,0,0,0.14)] transition-all duration-300">
             <div class="flex items-start gap-4">
                 <div class="shrink-0 w-[68px] h-[68px] rounded-[20px] bg-gradient-to-br ${c.tile} ring-1 ${c.ring} flex items-center justify-center shadow-inner">
-                    <span class="font-tc text-[42px] font-black ${c.char} leading-none">${ltEsc(w.char)}</span>
+                    <span class="font-tc text-[42px] font-black ${c.char} leading-none">${ltEsc(wChar)}</span>
                 </div>
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
                         <span class="${c.char} font-bold text-sm tracking-wide">${ltEsc(w.pinyin)}</span>
-                        <button onclick="playTTS('${encodeURIComponent(w.char)}', event)" aria-label="Phát âm ${ltEsc(w.char)}" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 outline-none">
+                        <button onclick="playTTS('${encodeURIComponent(wChar)}', event)" aria-label="Phát âm ${ltEsc(wChar)}" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 active:bg-primary active:text-white flex items-center justify-center transition-all border-0 outline-none">
                             <i class="fa-solid fa-volume-high text-xs pointer-events-none transition-transform"></i>
                         </button>
                     </div>

@@ -174,8 +174,9 @@
                         let html = '';
                         wsVocabList.forEach((item, idx) => {
                             const isAct = idx === wsWordIndex;
+                            const dispHz = (typeof getChar === 'function') ? getChar(item.hanzi || '') : (item.hanzi || '');
                             html += `<button type="button" onclick="wsLoadWord(${idx}, 0)" id="ws-chip-${idx}" class="shrink-0 flex flex-col items-center justify-center px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${isAct ? 'bg-primary/10 border-primary text-primary font-bold shadow-sm' : 'bg-slate-50 hover:bg-slate-100 border-slate-200/80 text-slate-700'}">
-                                <span class="text-base sm:text-lg font-bold dict-hanzi-big leading-tight">${item.hanzi || ''}</span>
+                                <span class="text-base sm:text-lg font-bold dict-hanzi-big leading-tight">${dispHz}</span>
                                 <span class="text-[10px] sm:text-[11px] font-mono text-slate-400 leading-tight">${item.pinyin || ''}</span>
                             </button>`;
                         });
@@ -260,8 +261,9 @@
                     const wm = document.getElementById('ws-word-meaning');
                     if (wm) wm.innerText = item.definition || item.first_meaning_vi || '';
 
-                    // Extract characters
-                    wsCurrentChars = wsExtractHanzi(item.hanzi);
+                    // Extract characters (theo chế độ Phồn / Giản thể hiện tại)
+                    const dispItemHz = (typeof getChar === 'function') ? getChar(item.hanzi || '') : (item.hanzi || '');
+                    wsCurrentChars = wsExtractHanzi(dispItemHz);
                     if (wsCurrentChars.length === 0) wsCurrentChars = ['字'];
 
                     if (charIdx < 0) charIdx = 0;

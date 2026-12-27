@@ -258,16 +258,16 @@
         return '<span class="gmh-band-badge" style="background:' + c[0] + ';color:' + c[1] + ';border-color:' + c[2] + '">TOCFL ' + band + '</span>';
     }
     function gmhItemHtml(g) {
-        return '<div class="gmh-item" onclick="gmhOpenDetail(' + g.grammar_id + ')">' +
+        return '<div class="gmh-item" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();gmhOpenDetail(' + g.grammar_id + ');}" onclick="gmhOpenDetail(' + g.grammar_id + ')">' +
             '<div class="flex items-start justify-between gap-3">' +
                 '<div class="min-w-0">' +
-                    '<div class="g-pattern">' + g.pattern_zh + '</div>' +
-                    (g.pattern_pinyin ? '<div class="g-pinyin">' + g.pattern_pinyin + '</div>' : '') +
-                    '<div class="g-title">' + g.title_vi + '</div>' +
+                    '<div class="g-pattern">' + gmhEscHtml(g.pattern_zh) + '</div>' +
+                    (g.pattern_pinyin ? '<div class="g-pinyin">' + gmhEscHtml(g.pattern_pinyin) + '</div>' : '') +
+                    '<div class="g-title">' + gmhEscHtml(g.title_vi) + '</div>' +
                 '</div>' +
                 gmhBandBadge(g.tocfl_band) +
             '</div>' +
-            '<div class="g-explain">' + g.explanation_vi + '</div>' +
+            '<div class="g-explain">' + gmhEscHtml(g.explanation_vi) + '</div>' +
         '</div>';
     }
     function gmhPagerHtml(blockKey, page, total) {
@@ -583,40 +583,19 @@
 
     window.gmhToggleBookmark = function (grammarId) {
         var gid = String(grammarId);
-        fetch('/api.php?action=grammar_bookmark_toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grammar_id: grammarId }) })
-            .then(function (r) { return r.json(); }).then(function (res) {
-                var isSaved = false;
-                if (res && res.success) {
-                    isSaved = (res.bookmarked !== undefined) ? res.bookmarked : (res.is_bookmarked !== undefined ? res.is_bookmarked : false);
-                } else {
-                    var bm = [];
-                    try { bm = JSON.parse(localStorage.getItem('tocfl_grammar_bookmarks') || '[]'); } catch (e) {}
-                    bm = bm.map(String);
-                    if (bm.includes(gid)) {
-                        bm = bm.filter(function (x) { return x !== gid; });
-                        isSaved = false;
-                    } else {
-                        bm.push(gid);
-                        isSaved = true;
-                    }
-                    localStorage.setItem('tocfl_grammar_bookmarks', JSON.stringify(bm));
-                }
-                gmhUpdateBookmarkButton(isSaved);
-            }).catch(function () {
-                var bm = [];
-                try { bm = JSON.parse(localStorage.getItem('tocfl_grammar_bookmarks') || '[]'); } catch (e) {}
-                bm = bm.map(String);
-                var isSaved = false;
-                if (bm.includes(gid)) {
-                    bm = bm.filter(function (x) { return x !== gid; });
-                    isSaved = false;
-                } else {
-                    bm.push(gid);
-                    isSaved = true;
-                }
-                localStorage.setItem('tocfl_grammar_bookmarks', JSON.stringify(bm));
-                gmhUpdateBookmarkButton(isSaved);
-            });
+        var bm = [];
+        try { bm = JSON.parse(localStorage.getItem('tocfl_grammar_bookmarks') || '[]'); } catch (e) {}
+        bm = Array.isArray(bm) ? bm.map(String) : [];
+        var isSaved = false;
+        if (bm.includes(gid)) {
+            bm = bm.filter(function (x) { return x !== gid; });
+            isSaved = false;
+        } else {
+            bm.push(gid);
+            isSaved = true;
+        }
+        try { localStorage.setItem('tocfl_grammar_bookmarks', JSON.stringify(bm)); } catch (e) {}
+        gmhUpdateBookmarkButton(isSaved);
     };
 
     function gmhUpdateBookmarkButton(isSaved) {
@@ -731,29 +710,34 @@
         }
         document.body.style.overflow = 'hidden';
         body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16"><i class="fa-solid fa-spinner fa-spin"></i></div>';
-        fetch('/api.php?action=get_grammar_bookmarks').then(function (r) { return r.json(); }).then(function (res) {
-            var rawCards = (res && res.success && Array.isArray(res.data)) ? res.data : [];
-            if (rawCards.length > 0 && typeof rawCards[0] === 'object') {
-                gmhFcCards = rawCards;
-                gmhFcIndex = 0;
-                gmhFcFlipped = false;
-                gmhRenderFlashcards();
-            } else if (rawCards.length > 0) {
-                fetch('/api.php?action=get_grammar_by_ids&ids=' + encodeURIComponent(rawCards.join(','))).then(function(r2){ return r2.json(); }).then(function(res2){
-                    gmhFcCards = (res2 && res2.success && Array.isArray(res2.data)) ? res2.data : [];
-                    gmhFcIndex = 0;
-                    gmhFcFlipped = false;
-                    gmhRenderFlashcards();
-                }).catch(function() {
-                    body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16">Lỗi tải dữ liệu.</div>';
-                });
-            } else {
-                gmhFcCards = [];
-                gmhFcIndex = 0;
-                gmhFcFlipped = false;
-                gmhRenderFlashcards();
+        var bmIds = [];
+        try { bmIds = JSON.parse(localStorage.getItem('tocfl_grammar_bookmarks') || '[]'); } catch (e) {}
+        bmIds = Array.isArray(bmIds) ? bmIds.map(String).filter(Boolean) : [];
+        if (!bmIds.length) {
+            gmhFcCards = [];
+            gmhFcIndex = 0;
+            gmhFcFlipped = false;
+            gmhRenderFlashcards();
+            return;
+        }
+        fetch('/api.php?action=get_grammar_by_ids&ids=' + encodeURIComponent(bmIds.join(','))).then(function (r2) { return r2.json(); }).then(function (res2) {
+            gmhFcCards = (res2 && res2.success && Array.isArray(res2.data)) ? res2.data : [];
+            if (!gmhFcCards.length) {
+                var off = gmhGetOfflineGrammar();
+                var idSet = new Set(bmIds);
+                gmhFcCards = off.filter(function (g) { return idSet.has(String(g.grammar_id || g.id)); });
             }
-        }).catch(function () { body.innerHTML = '<div class="text-center text-slate-400 text-sm py-16">Lỗi tải dữ liệu.</div>'; });
+            gmhFcIndex = 0;
+            gmhFcFlipped = false;
+            gmhRenderFlashcards();
+        }).catch(function () {
+            var off = gmhGetOfflineGrammar();
+            var idSet = new Set(bmIds);
+            gmhFcCards = off.filter(function (g) { return idSet.has(String(g.grammar_id || g.id)); });
+            gmhFcIndex = 0;
+            gmhFcFlipped = false;
+            gmhRenderFlashcards();
+        });
     };
     window.gmhCloseFlashcards = function () {
         var overlay = document.getElementById('gmh-fc-overlay');

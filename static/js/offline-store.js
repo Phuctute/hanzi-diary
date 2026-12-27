@@ -1,5 +1,5 @@
 /**
- * Hanzi Diary Offline Data Engine (v3.1.35)
+ * Hanzi Diary Offline Data Engine (v3.1.36)
  * Lưu trữ dạng mô-đun: Core Bundle (~194KB) + Tải theo từng Giáo trình (Curriculum Bundles).
  * Hỗ trợ Web Speech API, IndexedDB và Cache Storage chuẩn đồng bộ với Service Worker.
  */
@@ -10,7 +10,7 @@
     const DB_VERSION = 1;
     const STORE_NAME = 'data';
     const OFFLINE_VER_KEY = 'hanzi_offline_version';
-    const CURRENT_VERSION = '3.1.35';
+    const CURRENT_VERSION = '3.1.36';
     const DATA_VERSION = '3.1.25';
     const API_CACHE_NAME = 'hanzi-api-v1';
 
@@ -471,20 +471,40 @@
             if (action === 'get_vocab_by_tocfl_band' || action === 'get_tocfl_vocab') {
                 const band = parseInt(u.searchParams.get('band') || u.searchParams.get('level') || '1', 10);
                 const allV = [];
+                const seenDid = new Set();
                 if (cachedBundle.lesson_vocab) {
                     for (const lid in cachedBundle.lesson_vocab) {
                         for (const item of cachedBundle.lesson_vocab[lid]) {
-                            if (item.tocfl_band === band) allV.push(item);
+                            if (item.tocfl_band === band) {
+                                const dk = String(item.dict_id || item.hanzi || '');
+                                if (dk && seenDid.has(dk)) continue;
+                                if (dk) seenDid.add(dk);
+                                allV.push(item);
+                            }
                         }
                     }
                 }
                 return jsonResp({ success: true, data: allV, total: allV.length, band: band });
             }
             if (action === 'notebook_group_list' || action === 'get_notebook_groups') {
-                return jsonResp({ success: true, groups: [{ group_id: 1, name: 'Từ vựng yêu thích', word_count: 0, color: 'blue' }] });
+                let groups = [{ group_id: 1, id: 1, name: 'Từ vựng yêu thích', word_count: 0, words: [] }];
+                try {
+                    const parsed = JSON.parse(localStorage.getItem('hanzi_notebook_groups_v1') || 'null');
+                    if (Array.isArray(parsed) && parsed.length) {
+                        groups = parsed.map(g => Object.assign({}, g, { word_count: Array.isArray(g.words) ? g.words.length : 0 }));
+                    }
+                } catch (e) {}
+                return jsonResp({ success: true, groups, data: groups });
             }
             if (action === 'notebook_group_words') {
-                return jsonResp({ success: true, words: [] });
+                const gid = u.searchParams.get('group_id') || '1';
+                let words = [];
+                try {
+                    const parsed = JSON.parse(localStorage.getItem('hanzi_notebook_groups_v1') || '[]');
+                    const g = Array.isArray(parsed) && parsed.find(x => String(x.group_id || x.id) === String(gid));
+                    if (g && Array.isArray(g.words)) words = g.words;
+                } catch (e) {}
+                return jsonResp({ success: true, words, items: words, data: words });
             }
             if (action === 'get_last_position') {
                 return jsonResp({ success: true, data: { book_id: 1, lesson_id: 1, module: 'flashcard' } });

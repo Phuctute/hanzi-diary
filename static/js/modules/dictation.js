@@ -252,7 +252,7 @@
     function coverHTML(v) {
         const thumb = thumbOf(v);
         return thumb
-            ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
+            ? `<div class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary to-primaryDark p-3"><span class="font-tc font-black text-white/95 text-sm leading-snug line-clamp-3 text-center">${esc(gc(v.title))}</span></div><img src="${esc(thumb)}" alt="" loading="lazy" onload="if(this.naturalWidth<=120)this.remove()" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">`
             : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary to-primaryDark p-3">
                    <span class="font-tc font-black text-white/95 text-sm leading-snug line-clamp-3 text-center">${esc(gc(v.title))}</span>
                </div>`;

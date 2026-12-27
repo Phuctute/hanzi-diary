@@ -521,27 +521,28 @@ let fcSrsScope = 'lesson';
         return 0;
     }
     function saveFlashcardProgress() {
-        // Không lưu khi: chưa đăng nhập, đang ôn SRS (bộ thẻ động), hoặc đang xáo trộn (index vô nghĩa)
-        if (!currentUser || isSrsMode || isFlashcardShuffle) return;
+        // Không lưu khi: đang ôn SRS (bộ thẻ động), đang sổ tay tùy chỉnh, hoặc đang xáo trộn (index vô nghĩa)
+        if (isSrsMode || isFlashcardShuffle || window.__isNotebookFlashcard) return;
         const lessonId = fcCurrentLessonId();
         if (!lessonId || !flashcardList || flashcardList.length === 0) return;
         clearTimeout(__fcSaveTimer);
         __fcSaveTimer = setTimeout(() => {
-            fetch('/api.php?action=save_flashcard_progress', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ lesson_id: lessonId, last_viewed_index: currentFlashcardIdx, total_cards: flashcardList.length })
-            }).catch(() => {});
-        }, 800);
+            try {
+                const map = JSON.parse(localStorage.getItem('hanzi_fc_progress_v1') || '{}');
+                map[String(lessonId)] = { last_viewed_index: currentFlashcardIdx, total_cards: flashcardList.length, at: Date.now() };
+                localStorage.setItem('hanzi_fc_progress_v1', JSON.stringify(map));
+            } catch (e) {}
+        }, 400);
     }
     async function restoreFlashcardProgress() {
-        if (!currentUser || isSrsMode || isFlashcardShuffle) return;
+        if (isSrsMode || isFlashcardShuffle || window.__isNotebookFlashcard) return;
         const lessonId = fcCurrentLessonId();
         if (!lessonId || !flashcardList || flashcardList.length === 0) return;
         try {
-            const r = await fetch(`/api.php?action=get_flashcard_progress&lesson_id=${lessonId}`);
-            const j = await r.json();
-            const idx = j && j.success && j.data ? parseInt(j.data.last_viewed_index, 10) : 0;
-            // Chỉ khôi phục khi index hợp lệ và user chưa tự chuyển thẻ trong lúc chờ fetch
+            const map = JSON.parse(localStorage.getItem('hanzi_fc_progress_v1') || '{}');
+            const rec = map && map[String(lessonId)];
+            const idx = rec ? parseInt(rec.last_viewed_index, 10) : 0;
+            // Chỉ khôi phục khi index hợp lệ và user chưa tự chuyển thẻ
             if (idx > 0 && idx < flashcardList.length && currentFlashcardIdx === 0 && lessonId === fcCurrentLessonId()) {
                 currentFlashcardIdx = idx;
                 updateFlashcardUI();

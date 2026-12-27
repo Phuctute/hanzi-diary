@@ -443,51 +443,49 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
     let __quizSaveTimer = null;
     function quizVocabId(v) { return v.vocab_id || v.id; }
     function saveQuizProgress() {
-        if (!currentUser || isSrsMode) return;
+        if (isSrsMode) return;
         const lessonId = fcCurrentLessonId();
         if (!lessonId || quizQuestions.length === 0) return;
         clearTimeout(__quizSaveTimer);
         __quizSaveTimer = setTimeout(() => {
-            fetch('/api.php?action=save_quiz_progress', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    lesson_id: lessonId,
+            try {
+                const map = JSON.parse(localStorage.getItem('hanzi_quiz_progress_v1') || '{}');
+                map[String(lessonId)] = {
                     order: quizQuestions.map(quizVocabId),
                     current_index: currentQuizIdx,
-                    score: quizScore
-                })
-            }).catch(() => {});
-        }, 500);
+                    score: quizScore,
+                    at: Date.now()
+                };
+                localStorage.setItem('hanzi_quiz_progress_v1', JSON.stringify(map));
+            } catch (e) {}
+        }, 350);
     }
     function clearQuizProgress() {
         const lessonId = fcCurrentLessonId();
-        if (!currentUser || !lessonId) return;
-        fetch('/api.php?action=clear_quiz_progress', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lesson_id: lessonId })
-        }).catch(() => {});
+        if (!lessonId) return;
+        try {
+            const map = JSON.parse(localStorage.getItem('hanzi_quiz_progress_v1') || '{}');
+            delete map[String(lessonId)];
+            localStorage.setItem('hanzi_quiz_progress_v1', JSON.stringify(map));
+        } catch (e) {}
     }
     async function restoreQuizProgress() {
-        if (!currentUser || isSrsMode) return;
+        if (isSrsMode) return;
         const lessonId = fcCurrentLessonId();
         if (!lessonId) return;
         try {
-            const r = await fetch(`/api.php?action=get_quiz_progress&lesson_id=${lessonId}`);
-            const j = await r.json();
-            const data = j && j.success ? j.data : null;
+            const map = JSON.parse(localStorage.getItem('hanzi_quiz_progress_v1') || '{}');
+            const data = map && map[String(lessonId)];
             if (!data || !Array.isArray(data.order) || data.order.length === 0) return;
-            // Chỉ khôi phục nếu bộ câu hỏi đã lưu khớp CHÍNH XÁC với bộ từ vựng hiện tại của bài
-            // (tránh câu hỏi "ma" khi từ vựng bài đã bị sửa/xoá sau khi học viên lưu tiến độ).
             const currentIds = quizQuestions.map(quizVocabId).slice().sort((a, b) => String(a).localeCompare(String(b)));
             const savedIds = data.order.slice().sort((a, b) => String(a).localeCompare(String(b)));
             const sameSet = currentIds.length === savedIds.length && currentIds.every((id, i) => id === savedIds[i]);
             if (!sameSet) return;
             const idx = parseInt(data.current_index, 10) || 0;
             if (idx <= 0 || idx >= data.order.length) return;
-            // Khôi phục lại đúng thứ tự đã xáo trộn lần trước, rồi nhảy tới câu đang học dở
             const byId = new Map(quizQuestions.map(v => [quizVocabId(v), v]));
             quizQuestions = data.order.map(id => byId.get(id)).filter(Boolean);
-            if (quizQuestions.length !== data.order.length) return; // an toàn: id lạ -> bỏ qua khôi phục
+            if (quizQuestions.length !== data.order.length) return;
             currentQuizIdx = idx;
             quizScore = Math.max(0, parseInt(data.score, 10) || 0);
         } catch (e) {}
@@ -1181,7 +1179,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.35') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.36') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1836,7 +1834,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.35') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.36') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -3991,7 +3989,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.35';
+            sc.src = 'static/js/opencc-full.js?v=3.1.36';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -4802,21 +4800,30 @@ function calculateTOCFL() {
             if (typeof event !== 'undefined' && event && typeof event.preventDefault === 'function') {
                 try { event.preventDefault(); } catch (e) {}
             }
+            if (isExamRunning) {
+                if (!confirm("Bạn đang làm bài thi. Rời đi sẽ mất toàn bộ kết quả. Bạn có chắc chắn muốn thoát?")) return;
+                if (typeof exitExam === 'function') exitExam();
+            }
             window.currentTab = tabName;
             try { sessionStorage.setItem('last_active_tab', tabName); } catch (e) {}
+
+            // Đóng sạch mọi modal/overlay còn mở khi chuyển tab (tránh overlay ngữ pháp/bộ thủ/sổ tay che tab mới)
+            ['gmh-detail-overlay', 'gmh-fc-overlay', 'rad-detail-modal', 'vnh-save-modal-backdrop', 'typing-stroke-modal'].forEach(mid => {
+                const mel = document.getElementById(mid);
+                if (mel && !mel.classList.contains('hidden')) {
+                    mel.classList.add('hidden');
+                    mel.classList.remove('is-closing', 'ui-modal-closing');
+                }
+            });
+            document.body.style.overflow = '';
+            if (tabName !== 'grammar-hub' && window.gmhCurrentDetailId) {
+                window.gmhCurrentDetailId = null;
+            }
 
             // Về trang chủ (dashboard) thì đánh dấu làm mới phiên học khi vào lại từ đầu theo yêu cầu
             if (tabName === 'dashboard') {
                 window.__resetFlashcardSession = true;
                 window.__resetQuizSession = true;
-            }
-
-            if (isExamRunning) {
-
-                if (!confirm("Bạn đang làm bài thi. Rời đi sẽ mất toàn bộ kết quả. Bạn có chắc chắn muốn thoát?")) return; 
-
-                if(typeof exitExam === 'function') exitExam();
-
             }
 
 
@@ -5326,8 +5333,12 @@ function calculateTOCFL() {
                 renderDictLookupDetail(window.dictCurrentEntry);
             }
 
-            if (curTab === 'writing' && typeof updateWritingUI === 'function') {
+            if (curTab === 'listening' && typeof updateWritingUI === 'function') {
                 updateWritingUI();
+            }
+
+            if (curTab === 'writing' && typeof wsRenderStudio === 'function') {
+                wsRenderStudio();
             }
 
         }
@@ -5746,7 +5757,7 @@ function calculateTOCFL() {
                         ? v.thumbnail
                         : (v.youtube_id ? `https://img.youtube.com/vi/${v.youtube_id}/hqdefault.jpg` : '');
                     const cover = th
-                        ? `<img src="${dashEsc(th)}" loading="lazy" onerror="this.style.opacity=.15" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
+                        ? `<img src="${dashEsc(th)}" loading="lazy" onerror="this.remove();" class="relative z-[1] w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><div class="absolute inset-0 bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center"><i class="fa-solid fa-headphones-simple text-white/70 text-2xl"></i></div>`
                         : `<div class="w-full h-full bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center"><i class="fa-solid fa-headphones-simple text-white/60 text-2xl"></i></div>`;
                     const hot = i < 3 ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-violet-600/90 text-white text-[10px] font-black backdrop-blur">TOP ${i + 1} 🔥</span>` : '';
                     return `
@@ -6092,8 +6103,10 @@ function calculateTOCFL() {
             dots.innerHTML = '';
             for (let i = 0; i < n; i++) {
                 const b = document.createElement('button');
-                b.className = 'dash-dot h-2 rounded-full transition-all';
+                b.type = 'button';
+                b.className = 'dash-dot h-7 px-1 flex items-center justify-center cursor-pointer';
                 b.setAttribute('aria-label', 'Banner ' + (i + 1));
+                b.innerHTML = '<span class="dash-dot-pill block h-2 rounded-full transition-[width,background-color] w-2 bg-white/50"></span>';
                 b.addEventListener('click', () => { goDashBanner(i); restartDashBannerTimer(); });
                 dots.appendChild(b);
             }
@@ -6118,7 +6131,10 @@ function calculateTOCFL() {
             __dashBannerIdx = i;
             track.style.transform = `translateX(-${i * 100}%)`;
             document.querySelectorAll('#dash-banner-dots .dash-dot').forEach((d, idx) => {
-                d.className = 'dash-dot h-2 rounded-full transition-[width,background-color] ' + (idx === i ? 'w-5 bg-white' : 'w-2 bg-white/50');
+                const pill = d.querySelector('.dash-dot-pill');
+                if (pill) {
+                    pill.className = 'dash-dot-pill block h-2 rounded-full transition-[width,background-color] ' + (idx === i ? 'w-5 bg-white' : 'w-2 bg-white/50');
+                }
             });
         }
 
@@ -7257,7 +7273,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.35' : '/sw.js?v=3.1.35';
+                const swUrl = isGh ? 'sw.js?v=3.1.36' : '/sw.js?v=3.1.36';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

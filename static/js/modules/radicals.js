@@ -283,15 +283,20 @@ let radData = null;          // full array
         });
     }
 
+    function radFold(s) {
+        return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    }
     function renderRadicals() {
         if (!radLoaded) return;
         const term = (document.getElementById('rad-search').value || '').toLowerCase().trim();
+        const termFold = radFold(term);
         const match = (r) => {
             const okTerm = !term ||
                 r.radical.includes(term) ||
-                (r.hanviet || '').toLowerCase().includes(term) ||
-                (r.pinyin || '').toLowerCase().includes(term) ||
-                (r.meaning_vi || '').toLowerCase().includes(term);
+                getChar(r.radical).includes(term) ||
+                radFold(r.hanviet).includes(termFold) ||
+                radFold(r.pinyin).includes(termFold) ||
+                radFold(r.meaning_vi).includes(termFold);
             const okGroup = !radGroupFilter || radGroupOf(r.id) === radGroupFilter;
             return okTerm && okGroup;
         };
@@ -345,7 +350,7 @@ let radData = null;          // full array
             const d = getChar(c);
             return `<div class="relative group/chip">
                 <button onclick="showMoChu('${c}')" class="mo-chu-chip w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-50 ring-1 ring-slate-200 text-xl sm:text-2xl font-bold text-slate-700 hover:bg-primary hover:text-white hover:ring-primary transition-all font-tc" title="Bấm để mổ chữ">${d}</button>
-                <button data-text="${encodeURIComponent(d)}" onclick="event.stopPropagation(); playTTS(this.getAttribute('data-text'), event)" title="Nghe phát âm" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 flex items-center justify-center text-[9px] opacity-0 group-hover/chip:opacity-100 transition-opacity border-0"><i class="fa-solid fa-volume-high"></i></button>
+                <button data-text="${encodeURIComponent(d)}" onclick="event.stopPropagation(); playTTS(this.getAttribute('data-text'), event)" title="Nghe phát âm" aria-label="Nghe phát âm ${d}" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 flex items-center justify-center text-[9px] opacity-80 sm:opacity-0 sm:group-hover/chip:opacity-100 transition-opacity border-0"><i class="fa-solid fa-volume-high"></i></button>
             </div>`;
         }).join('');
 
@@ -578,14 +583,17 @@ let radData = null;          // full array
                 wrap.innerHTML = '<span class="text-xs text-slate-400 italic">Chưa tìm thấy từ ghép.</span>';
                 return;
             }
-            wrap.innerHTML = words.map(w => `
+            wrap.innerHTML = words.map(w => {
+                const hzDisp = getChar(w.hanzi);
+                return `
                 <button onclick="if (typeof dictLookupOpenDetail === 'function') { closeRadDetail(); switchTab('dict-lookup'); dictLookupOpenDetail(${w.dict_id}); }" class="group/word flex items-center gap-1.5 bg-white ring-1 ring-slate-200 rounded-xl pl-3 pr-1.5 py-1.5 hover:ring-primary/40 hover:bg-primary/5 transition-all text-left">
                     <span class="min-w-0">
-                        <span class="block text-sm font-black text-slate-800 font-tc">${w.hanzi}</span>
+                        <span class="block text-sm font-black text-slate-800 font-tc">${hzDisp}</span>
                         <span class="block text-[10px] text-slate-400 font-bold truncate max-w-[110px]">${w.pinyin || ''}${w.first_meaning_vi ? ' · ' + w.first_meaning_vi : ''}</span>
                     </span>
-                    <span data-text="${encodeURIComponent(w.hanzi)}" onclick="event.stopPropagation(); playTTS(this.getAttribute('data-text'), event)" class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 flex items-center justify-center text-[10px] shrink-0 border-0"><i class="fa-solid fa-volume-high"></i></span>
-                </button>`).join('');
+                    <span data-text="${encodeURIComponent(hzDisp)}" onclick="event.stopPropagation(); playTTS(this.getAttribute('data-text'), event)" class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 flex items-center justify-center text-[10px] shrink-0 border-0"><i class="fa-solid fa-volume-high"></i></span>
+                </button>`;
+            }).join('');
         } catch (err) {
             wrap.innerHTML = '<span class="text-xs text-slate-400 italic">Không tải được từ ghép.</span>';
         }

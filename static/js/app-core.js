@@ -477,15 +477,16 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             const map = JSON.parse(localStorage.getItem('hanzi_quiz_progress_v1') || '{}');
             const data = map && map[String(lessonId)];
             if (!data || !Array.isArray(data.order) || data.order.length === 0) return;
-            const currentIds = quizQuestions.map(quizVocabId).slice().sort((a, b) => String(a).localeCompare(String(b)));
-            const savedIds = data.order.slice().sort((a, b) => String(a).localeCompare(String(b)));
+            const currentIds = quizQuestions.map(v => String(quizVocabId(v))).sort();
+            const savedIds = data.order.map(id => String(id)).sort();
             const sameSet = currentIds.length === savedIds.length && currentIds.every((id, i) => id === savedIds[i]);
             if (!sameSet) return;
             const idx = parseInt(data.current_index, 10) || 0;
             if (idx <= 0 || idx >= data.order.length) return;
-            const byId = new Map(quizQuestions.map(v => [quizVocabId(v), v]));
-            quizQuestions = data.order.map(id => byId.get(id)).filter(Boolean);
-            if (quizQuestions.length !== data.order.length) return;
+            const byId = new Map(quizQuestions.map(v => [String(quizVocabId(v)), v]));
+            const restored = data.order.map(id => byId.get(String(id))).filter(Boolean);
+            if (restored.length !== data.order.length) return;
+            quizQuestions = restored;
             currentQuizIdx = idx;
             quizScore = Math.max(0, parseInt(data.score, 10) || 0);
         } catch (e) {}
@@ -580,6 +581,11 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         }
 
         const q = quizQuestions[currentQuizIdx];
+        if (!q || !q.hanzi) {
+            clearQuizProgress();
+            initQuiz(true);
+            return;
+        }
         const currentVId = q.vocab_id || q.id;
 
         // Loại nhiễu trùng nghĩa / trùng từ:
@@ -589,7 +595,8 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         // 4. Dự phòng nếu bài học có ít từ vựng thì lấy thêm từ pool fallback 25 từ độc nhất
         const qHanzi = (q.hanzi || '').split(/[/／]/)[0].trim();
 
-        const candidates = [...vocabData].sort(() => 0.5 - Math.random());
+        const sourcePool = (Array.isArray(vocabData) && vocabData.length > 0) ? vocabData : quizQuestions;
+        const candidates = [...sourcePool].sort(() => 0.5 - Math.random());
         const wrongs = [];
         for (const v of candidates) {
             if (wrongs.length >= 3) break;
@@ -851,6 +858,15 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         }
     }
     function nextQuiz() { clearQuizTimers(); currentQuizIdx++; saveQuizProgress(); renderQuizQuestion(); }
+
+    // Tự phục hồi nếu iPad/Safari mở lại từ nền làm mất nội dung #quiz-container
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden || window.currentTab !== 'quiz') return;
+        const qc = document.getElementById('quiz-container');
+        if (qc && !qc.querySelector('#quiz-options') && !qc.querySelector('.fa-trophy') && Array.isArray(quizQuestions) && quizQuestions.length > 0) {
+            renderQuizQuestion();
+        }
+    });
 
 ;
 
@@ -1179,7 +1195,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.39') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.40') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1834,7 +1850,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.39') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.40') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -3989,7 +4005,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.39';
+            sc.src = 'static/js/opencc-full.js?v=3.1.40';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -7273,7 +7289,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.39' : '/sw.js?v=3.1.39';
+                const swUrl = isGh ? 'sw.js?v=3.1.40' : '/sw.js?v=3.1.40';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {

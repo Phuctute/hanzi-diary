@@ -678,7 +678,10 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         const ttsHanzi = (displayQHanzi || '').split(/[/／]/)[0].trim();
         const safeTextQ = String(ttsHanzi || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
         
-        document.getElementById('quiz-container').innerHTML = `
+        const qCont = document.getElementById('quiz-container');
+        if (!qCont) return;
+        try {
+            qCont.innerHTML = `
             <div class="text-center relative pt-0.5 sm:pt-1" style="margin-bottom: clamp(44px, 6.5vw, 68px);">
                 <h3 class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 sm:mb-1.5 px-8">Chọn nghĩa đúng cho từ:</h3>
                 <div class="h-5 sm:h-6 flex items-center justify-center mb-1">
@@ -698,6 +701,17 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
                     </button>
                 </div>
             </div>`;
+            // Ép Safari/WebKit (iPadOS) reflow & paint lại khung câu hỏi sau khi thay innerHTML
+            void qCont.offsetHeight;
+            requestAnimationFrame(() => {
+                if (qCont && !qCont.querySelector('#quiz-options') && Array.isArray(quizQuestions) && currentQuizIdx < quizQuestions.length) {
+                    renderQuizQuestion();
+                }
+            });
+        } catch (err) {
+            console.error('[Quiz] renderQuizQuestion failed:', err);
+            qCont.innerHTML = `<div class="text-center py-8 text-slate-500"><p class="font-bold mb-3">Không hiển thị được câu hỏi.</p><button onclick="renderQuizQuestion()" class="px-5 py-2.5 bg-primary text-white font-bold rounded-xl">Tải lại câu hỏi</button></div>`;
+        }
     }
 
     let quizAutoRead = localStorage.getItem('td_quiz_autoread') === '1';
@@ -857,7 +871,23 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             }
         }
     }
-    function nextQuiz() { clearQuizTimers(); currentQuizIdx++; saveQuizProgress(); renderQuizQuestion(); }
+    let __quizAdvancing = false;
+    function nextQuiz() {
+        if (__quizAdvancing) return;
+        __quizAdvancing = true;
+        clearQuizTimers();
+        // Gỡ focus khỏi nút bên trong #quiz-container trước khi thay DOM (tránh kẹt layout WebKit/iPadOS)
+        try {
+            const ae = document.activeElement;
+            if (ae && typeof ae.blur === 'function' && ae.closest && ae.closest('#quiz-container')) ae.blur();
+        } catch (e) {}
+        currentQuizIdx++;
+        saveQuizProgress();
+        setTimeout(() => {
+            __quizAdvancing = false;
+            renderQuizQuestion();
+        }, 0);
+    }
 
     // Tự phục hồi nếu iPad/Safari mở lại từ nền làm mất nội dung #quiz-container
     document.addEventListener('visibilitychange', () => {
@@ -1195,7 +1225,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
         useYT = false;
         stopVideoPolling();
         document.getElementById('karaokeVideoContainer').classList.add('hidden');
-        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.40') : "";
+        karaokeAudio.src = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.41') : "";
         karaokeAudio.load();
         resetKaraokeUI();
         // Report #karaoke-stuck-video: sau khi lỗi, YouTube IFrame API giữ nguyên màn hình
@@ -1850,7 +1880,7 @@ let selectedBand = 0; // 0 = tất cả, 1-6 = band cụ thể, -1 = chưa phân
             stopYouTubePlayer();
             document.getElementById('karaokeVideoContainer').classList.add('hidden');
             karaokeAudio.preload = "auto";
-            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.40') : "";
+            const targetAudioSrc = data.audio_url ? (AUDIO_BASE_URL + data.audio_url + (data.audio_url.includes('?') ? '&' : '?') + 'v=3.1.41') : "";
             if (karaokeAudio.src !== targetAudioSrc) {
                 karaokeAudio.src = targetAudioSrc;
                 if (targetAudioSrc) {
@@ -4005,7 +4035,7 @@ function calculateTOCFL() {
             if (window.__openccLoading) return;
             window.__openccLoading = true;
             var sc = document.createElement('script');
-            sc.src = 'static/js/opencc-full.js?v=3.1.40';
+            sc.src = 'static/js/opencc-full.js?v=3.1.41';
             sc.onload = function() {
                 window.__openccLoading = false;
                 var q = window.__openccCallbacks.splice(0);
@@ -7289,7 +7319,7 @@ function calculateTOCFL() {
             window.addEventListener('load', () => {
                 ensureTwStrokeLoader();
                 const isGh = window.location.hostname.includes('github.io');
-                const swUrl = isGh ? 'sw.js?v=3.1.40' : '/sw.js?v=3.1.40';
+                const swUrl = isGh ? 'sw.js?v=3.1.41' : '/sw.js?v=3.1.41';
                 const swScope = isGh ? './' : '/';
                 navigator.serviceWorker.register(swUrl, { scope: swScope })
                     .then((reg) => {
